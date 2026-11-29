@@ -129,6 +129,43 @@ def regresiones(b):
     ok(not ban.is_visible() and 'Conexión recuperada' in pg.text_content('body'), 'T2. Al volver la red el banner se va y avisa «Conexión recuperada»')
     ok(not [e for e in pg.errors if 'pageerror' in e], 'T2. Sin errores de JavaScript', pg.errors[:3])
     ctx.close()
+    # T3 (tarjeta b04): gasto añadido sin red → se queda en la cola → vuelve la red → le llega al otro móvil una sola vez
+    Hn.reset_db()
+    cA, A = Hn.device(b, 'Reg-off-A'); A.goto(URL); A.wait_for_timeout(1500)
+    d = A.evaluate("""async () => { const d = await ZSTORE.crearViaje({titulo:'Off', jefe:'m1', integrantes:[{id:'m1',nombre:'Ana'},{id:'m2',nombre:'Pol'}], fechas:{modo:'mes',mes:7}, dias:4, destinos:[]});
+      localStorage.setItem('zaino.viajes', JSON.stringify([{code:d.code, miembro:'m1', nombre:'Ana', rol:'jefe', titulo:'Off'}]));
+      localStorage.setItem('zaino.ult', JSON.stringify(d.code)); return d; }""")
+    code = d['code']
+    cB, B = Hn.device(b, 'Reg-off-B'); B.goto(URL); B.wait_for_timeout(1500)
+    B.evaluate("""async () => { const r = await ZSTORE.unirse(%s, 'm2');
+      localStorage.setItem('zaino.viajes', JSON.stringify([{code:r.code, miembro:'m2', nombre:'Pol', rol:'grupo', titulo:'Off'}]));
+      localStorage.setItem('zaino.ult', JSON.stringify(r.code)); }""" % json.dumps(d['token']))
+    for pg in (A, B):
+        abrir_viaje(pg); pg.evaluate("document.querySelector('[data-tab=gastos]').click()"); pg.wait_for_timeout(800)
+    cA.set_offline(True); A.wait_for_timeout(300)
+    ok('lo guardaremos en cuanto vuelva la red' in (A.text_content('#red-aviso') or ''), 'T3. Sin red el banner dice «Sin conexión — lo guardaremos en cuanto vuelva la red»', A.text_content('#red-aviso'))
+    A.click('#b-gasto'); A.wait_for_timeout(300); A.fill('#g-c', 'Taxi sin red'); A.fill('#g-i', '18'); A.click('#f-g button[type=submit]'); A.wait_for_timeout(800)
+    ok(A.locator('#sheet').count() == 0 and 'No se pudo guardar' not in A.text_content('body'), 'T3. Añadir un gasto sin red ya no da «No se pudo guardar»: la hoja se cierra')
+    ok('Pendiente de guardar (1)' in (A.text_content('#pend-aviso') or ''), 'T3. Sale «Pendiente de guardar (1)»', A.text_content('#pend-aviso'))
+    ok('Taxi sin red' in A.text_content('#app') and 'pendiente de guardar' in A.text_content('#app'), 'T3. El gasto se ve en este móvil marcado como pendiente')
+    ok(A.evaluate("Object.keys(localStorage).some(k => k === 'zaino.pendientes.%s')" % code), 'T3. La cola vive en localStorage, por viaje (zaino.pendientes.<código>)')
+    B.wait_for_timeout(1500)
+    ok('Taxi sin red' not in B.text_content('#app'), 'T3. Mientras no hay red, al otro móvil no le llega (no se ha guardado aún)')
+    cA.set_offline(False)
+    llego = False
+    for _ in range(40):
+        B.wait_for_timeout(250)
+        if 'Taxi sin red' in B.text_content('#app'): llego = True; break
+    ok(llego, 'T3. Al volver la red se guarda solo y le aparece al otro móvil sin recargar')
+    A.wait_for_timeout(400)
+    ok('Guardado' in (A.text_content('#pend-aviso') or '') or A.evaluate("!localStorage.getItem('zaino.pendientes.%s')" % code), 'T3. y en el primero pasa a «Guardado»', A.text_content('#pend-aviso'))
+    cuenta = "ZSTORE.db.collection('viajes2/%s/gastos').get().then(q => q.docs.filter(x => x.data().concepto === 'Taxi sin red').length)" % code
+    ok(B.evaluate(cuenta) == 1 and B.text_content('#app').count('Taxi sin red') == 1, 'T3. Sin duplicados: una sola fila en el servidor y una sola en pantalla', B.evaluate(cuenta))
+    A.reload(); A.wait_for_timeout(1800)
+    ok(B.evaluate(cuenta) == 1 and A.evaluate("!localStorage.getItem('zaino.pendientes.%s')" % code) and not A.evaluate("(document.getElementById('pend-aviso')||{}).textContent||''"), 'T3. Al recargar no se reenvía nada ni queda nada pendiente')
+    errs = [e for e in A.errors + B.errors if 'pageerror' in e]
+    ok(not errs, 'T3. Sin errores de JavaScript', errs[:3])
+    cA.close(); cB.close()
 
 def main():
     Hn.build_site(); Hn.serve(); Hn.reset_db()

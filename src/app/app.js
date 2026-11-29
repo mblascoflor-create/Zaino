@@ -3,7 +3,7 @@
 'use strict';
 var APP = 'Zaino';
 var $app = document.getElementById('app');
-var db=null, downloads=null, canWrite=true, sinDB=false, errorInicio=null;
+var db=null, cola=null, downloads=null, canWrite=true, sinDB=false, errorInicio=null;
 var ZRAW=[], ZONAS=[], ZMAP={};
 var S = {view:'viajes', code:null, sub:'resumen', flow:false, sheet:false, gastosCode:null, rsvCode:null, rsvSeg:'pend'};
 var live = {code:null, trip:null, resps:{}, gastos:[], unsubs:[], loaded:false};
@@ -61,11 +61,18 @@ function suscribir(code, refrescar){
   if(refrescar && live.code===code) live.unsubs=[];
   else live = {code:code, trip:null, resps:{}, gastos:[], lista:[], res:null, unsubs:[], loaded:false};
   if(!db) return;
-  live.unsubs.push(tripRef(code).onSnapshot(function(s){ live.trip = s.exists ? s.data() : null; live.loaded=true; cambio(); }, function(){ live.loaded=true; cambio(false); }));
+  live.unsubs.push(tripRef(code).onSnapshot(function(s){ live.tripBase = s.exists ? s.data() : null; live.loaded=true; superponerPend(); cambio(); }, function(){ live.loaded=true; cambio(false); }));
   live.unsubs.push(respCol(code).onSnapshot(function(qs){ var r={}; qs.docs.forEach(function(d){ r[d.id]=d.data(); }); live.resps=r; cambio(); }, function(){}));
   live.unsubs.push(db.doc('viajes2/'+code+'/res/actual').onSnapshot(function(s){ live.res = s.exists ? s.data() : null; cambio(); }, function(){}));
-  live.unsubs.push(listaCol(code).onSnapshot(function(qs){ live.lista = qs.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); }).sort(function(a,b){ return (a.ts||0)-(b.ts||0); }); cambio(); }, function(){}));
-  live.unsubs.push(gastoCol(code).onSnapshot(function(qs){ live.gastos = qs.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); }).sort(function(a,b){ return (b.ts||0)-(a.ts||0); }); cambio(); }, function(){}));
+  live.unsubs.push(listaCol(code).onSnapshot(function(qs){ live.listaBase = qs.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); }); superponerPend(); cambio(); }, function(){}));
+  live.unsubs.push(gastoCol(code).onSnapshot(function(qs){ live.gastosBase = qs.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); }); superponerPend(); cambio(); }, function(){}));
+}
+// Lo leído del servidor + lo que este móvil tiene pendiente de guardar (cola sin conexión), para que no «desaparezca».
+function superponerPend(){
+  var c=live.code; function sp(sub, filas){ return cola ? cola.superponer(c, sub, filas||[]) : (filas||[]); }
+  if(live.tripBase!==undefined) live.trip = cola ? cola.superponerViaje(c, live.tripBase) : live.tripBase;
+  if(live.listaBase) live.lista = sp('lista', live.listaBase).sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
+  if(live.gastosBase) live.gastos = sp('gastos', live.gastosBase).sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
 }
 var cambioT=null;
 // Con una hoja abierta no se repinta (se perdería lo que escribes): los datos ya están al día en `live`,
@@ -82,12 +89,30 @@ function avisoRed(){
   var b=$('#red-aviso');
   if(!b){ b=document.createElement('div'); b.id='red-aviso'; b.className='red-aviso'; b.setAttribute('role','status'); document.body.appendChild(b); }
   var off = navigator.onLine===false && !redOculta;
-  if(off && !b.textContent){ b.innerHTML='<span>Sin conexión — lo que añadas no se guardará hasta que vuelva la red</span><button type="button" class="red-x" aria-label="Ocultar aviso">×</button>';
+  if(off && !b.textContent){ b.innerHTML='<span>Sin conexión — lo guardaremos en cuanto vuelva la red</span><button type="button" class="red-x" aria-label="Ocultar aviso">×</button>';
     $('.red-x', b).addEventListener('click', function(){ redOculta=true; avisoRed(); }); }
   else if(!off) b.innerHTML='';
   document.body.classList.toggle('sin-red', off);
 }
 window.addEventListener('offline', function(){ redOculta=false; avisoRed(); });
+// «Pendiente de guardar (n)» mientras haya escrituras en la cola; «Guardado» un momento cuando se vacía.
+var pendT=null, pendAntes=0;
+function avisoPend(n){
+  var b=$('#pend-aviso');
+  if(!b){ b=document.createElement('div'); b.id='pend-aviso'; b.className='pend-aviso'; b.setAttribute('role','status'); document.body.appendChild(b); }
+  clearTimeout(pendT);
+  if(n>0){ b.textContent='Pendiente de guardar ('+n+')'; b.classList.remove('ok'); }
+  else if(pendAntes>0){ b.textContent='Guardado'; b.classList.add('ok'); pendT=setTimeout(function(){ b.textContent=''; b.classList.remove('ok'); }, 2600); }
+  pendAntes=n;
+}
+function alCola(info){
+  avisoPend(info.n);
+  superponerPend(); cambio();
+  var g=info.guardadas||[];
+  if(g.some(function(op){ return /\/resp\//.test(op.path); })){ var cs={}; g.forEach(function(op){ if(/\/resp\//.test(op.path)) cs[op.code]=1; }); Object.keys(cs).forEach(function(c){ ZSTORE.motor(c, 'calcular').catch(function(e){ console.warn('motor', e); }); }); }
+  if(g.length && live.code && db) suscribir(live.code, true); // relee para ver ya lo guardado (y lo de los demás)
+  if((info.fallidas||[]).length) toast('Un cambio hecho sin conexión no se ha podido guardar');
+}
 window.addEventListener('online', function(){ var habia=document.body.classList.contains('sin-red'); redOculta=false; avisoRed();
   if(live.code && db) suscribir(live.code, true); // relee lo que cambió mientras no había red
   if(habia) toast('Conexión recuperada'); });
@@ -143,7 +168,7 @@ async function init(){
   ZONAS.forEach(function(z){ ZMAP[z.id]=z; });
   render(); avisoRed();
   window.ZAINO_ZONAS = ZONAS;
-  try{ await ZSTORE.init(); db = ZSTORE.db; downloads = ZSTORE.downloads; }
+  try{ await ZSTORE.init(); var zc = ZCOLA.navegador(ZSTORE.db, alCola); db = zc.db; cola = zc.cola; downloads = ZSTORE.downloads; if(cola.total()) avisoPend(cola.total()); }
   catch(e){ console.error(e); db=null; errorInicio = (e && (e.message||e.code)) || 'error'; }
   if(!db) sinDB = true;
   var ult = ls('ult'); if(ult && miEntrada(ult)){ S.code = ult; var bd = ls('borrador.'+ult); if(bd && bd._i){ S.view='viaje'; S.sub='resumen'; } }
@@ -822,11 +847,13 @@ async function guardarRespuestas(code, miembro, nombre, a, t){
   var r = respuestaLimpia(a, nombre);
   var partes = SERVIDOR.separar(r);
   try{
-    await db.doc('viajes2/'+code+'/priv/'+miembro).set(partes.priv);
-    await db.doc('viajes2/'+code+'/resp/'+miembro).set(partes.pub);
+    var r1 = await db.doc('viajes2/'+code+'/priv/'+miembro).set(partes.priv);
+    var r2 = await db.doc('viajes2/'+code+'/resp/'+miembro).set(partes.pub);
     ls('borrador.'+code, null); ls('mispriv.'+code, partes.priv);
     pantallaFin(code, t, false, miembro);
-    ZSTORE.motor(code, 'calcular').catch(function(e){ console.warn('motor', e); });
+    // sin red quedan en la cola; el cálculo se pide cuando se guarden (alCola)
+    if((r1 && r1.pendiente) || (r2 && r2.pendiente)) toast('Sin conexión: guardaremos tus respuestas en cuanto vuelva la red');
+    else ZSTORE.motor(code, 'calcular').catch(function(e){ console.warn('motor', e); });
   }catch(e){ console.error(e); toast('No se han podido guardar tus respuestas. Revisa la conexión y dale otra vez a terminar.'); }
 }
 function pantallaFin(code, t, sinPermiso, miembro){
@@ -1272,7 +1299,7 @@ function subLista(t, Z, A){
     (L.length?'<div class="prog"><i style="width:'+Math.round(100*hechos/Math.max(1,L.length))+'%"></i></div>':'')+
     '<p class="muted" style="font-size:14px">La ve todo el grupo. Toca el círculo para marcarlo y la inicial para decir quién se encarga.</p>'+
     '<form id="f-li" class="row" style="gap:8px"><input type="text" id="i-li" maxlength="80" placeholder="Añadir algo…" class="grow" aria-label="Añadir a la lista"><button class="btn sm ink" type="submit">Añadir</button></form>';
-  if(L.length) h += '<ul class="chk">'+L.map(function(x){ return '<li class="'+(x.hecho?'done':'')+'" data-li="'+esc(x.id)+'"><button type="button" class="tick" data-tick="'+esc(x.id)+'" aria-label="'+(x.hecho?'Desmarcar':'Marcar como hecho')+'">'+(x.hecho?'✓':'')+'</button><span class="tx grow">'+esc(x.texto)+'</span><button type="button" class="av xs who" data-quien="'+esc(x.id)+'" aria-label="Quién se encarga">'+(x.quien?inicial(nom(x.quien)):'+')+'</button><button type="button" class="lnk" data-ed="'+esc(x.id)+'" aria-label="Editar">Editar</button></li>'; }).join('')+'</ul>';
+  if(L.length) h += '<ul class="chk">'+L.map(function(x){ return '<li class="'+(x.hecho?'done':'')+'" data-li="'+esc(x.id)+'"><button type="button" class="tick" data-tick="'+esc(x.id)+'" aria-label="'+(x.hecho?'Desmarcar':'Marcar como hecho')+'">'+(x.hecho?'✓':'')+'</button><span class="tx grow">'+esc(x.texto)+(x._pendiente?' <span class="muted" style="font-size:12px">· pendiente de guardar</span>':'')+'</span><button type="button" class="av xs who" data-quien="'+esc(x.id)+'" aria-label="Quién se encarga">'+(x.quien?inicial(nom(x.quien)):'+')+'</button><button type="button" class="lnk" data-ed="'+esc(x.id)+'" aria-label="Editar">Editar</button></li>'; }).join('')+'</ul>';
   else h += '<div class="empty" style="padding:8px 0">'+ART.q('maleta')+'<b>La lista está vacía</b><p class="muted">Empieza con las sugerencias de abajo: salen de vuestro plan.</p></div>';
   h += '</div>';
   if(sug.length) h += '<div class="card stack"><div class="row" style="justify-content:space-between"><div class="lab">Sugerido para este viaje</div><button type="button" class="lnk" id="b-li-all">Añadir todo</button></div><div class="cities">'+sug.map(function(x){ return '<button type="button" class="chip" data-sug="'+esc(x.k)+'">+ '+esc(x.t)+'</button>'; }).join('')+'</div></div>';
@@ -1462,7 +1489,7 @@ function vistaGastos(){
   html += '<button class="btn full" id="b-gasto" style="margin:12px 0">Añadir gasto</button>';
   html += '<div class="card stack"><div class="lab">Balance</div>'+ints.map(function(m){ var v=Math.round((B.neto[m.id]||0)*100)/100; return '<div class="bal"><span class="row"><span class="av s">'+inicial(m.nombre)+'</span>'+esc(m.nombre)+(me&&me.miembro===m.id?' <span class="muted">(tú)</span>':'')+'</span><span class="num '+(v>0.005?'pos':(v<-0.005?'neg':''))+'">'+(v>0.005?'+':'')+dinero(v)+'</span></div>'; }).join('')+'</div>';
   if(B.mov.length) html += '<div class="card stack" style="margin-top:12px"><div class="lab">Para quedar en paz</div>'+B.mov.map(function(x){ return '<div class="bal"><span><b>'+esc(nm[x.de]||'?')+'</b> paga a <b>'+esc(nm[x.a]||'?')+'</b></span><span class="num">'+dinero(x.v)+'</span></div>'; }).join('')+'</div>';
-  html += '<div class="card stack" style="margin-top:12px"><div class="lab">Movimientos</div>'+(G.length?G.map(function(g){ var entre=(g.entre&&g.entre.length&&g.entre.length<ints.length)?g.entre.map(function(id){ return nm[id]||'?'; }).join(', '):'todos'; return '<div class="bal"><span class="grow"><b>'+esc(g.concepto)+'</b><br><span class="muted" style="font-size:13px">Pagó '+esc(nm[g.pagadoPor]||'?')+' · entre '+esc(entre)+'</span></span><span class="num">'+dinero(+g.importe||0)+'</span><button class="btn xs ghost" data-edit-g="'+esc(g.id)+'" aria-label="Editar">Editar</button></div>'; }).join(''):'<p class="muted">Aún no hay gastos. Apunta el primero: el piso, los billetes, la cena…</p>')+'</div>';
+  html += '<div class="card stack" style="margin-top:12px"><div class="lab">Movimientos</div>'+(G.length?G.map(function(g){ var entre=(g.entre&&g.entre.length&&g.entre.length<ints.length)?g.entre.map(function(id){ return nm[id]||'?'; }).join(', '):'todos'; return '<div class="bal"><span class="grow"><b>'+esc(g.concepto)+'</b><br><span class="muted" style="font-size:13px">Pagó '+esc(nm[g.pagadoPor]||'?')+' · entre '+esc(entre)+(g._pendiente?' · <b>pendiente de guardar</b>':'')+'</span></span><span class="num">'+dinero(+g.importe||0)+'</span><button class="btn xs ghost" data-edit-g="'+esc(g.id)+'" aria-label="Editar">Editar</button></div>'; }).join(''):'<p class="muted">Aún no hay gastos. Apunta el primero: el piso, los billetes, la cena…</p>')+'</div>';
   wire(function(){ on('#b-gasto','click',function(){ hojaGasto(t, null); }); on('[data-edit-g]','click',function(e,b){ hojaGasto(t, G.filter(function(g){ return g.id===b.dataset.editG; })[0]); }); });
   return html;
 }
@@ -1479,7 +1506,7 @@ function hojaGasto(t, g, pre){
       var er=$('#g-err',el); if(!c || !(imp>0)){ er.hidden=false; er.textContent='Pon un concepto y un importe mayor que cero.'; return; } if(!en.length){ er.hidden=false; er.textContent='Marca al menos a una persona.'; return; }
       var data={concepto:c, importe:imp, pagadoPor:pg, entre:en.length===ints.length?[]:en, ts:g?g.ts:Date.now()};
       var p = g ? db.doc('viajes2/'+t.code+'/gastos/'+g.id).set(data) : gastoCol(t.code).add(data);
-      escribir(p).then(function(){ cerrarHoja(); toast(g?'Gasto actualizado':'Gasto añadido'); }, function(){ er.hidden=false; er.textContent=''+'No se pudo guardar: revisa la conexión y vuelve a probar.'+''; }); });
+      escribir(p).then(function(r){ cerrarHoja(); toast(r && r.pendiente ? 'Sin conexión: lo guardaremos en cuanto vuelva la red' : (g?'Gasto actualizado':'Gasto añadido')); }, function(){ er.hidden=false; er.textContent=''+'No se pudo guardar: revisa la conexión y vuelve a probar.'+''; }); });
     on('#g-b-del','click',function(){ var z=$('#g-del',el); z.innerHTML='<div class="note">¿Seguro? No se puede deshacer.</div><div class="row" style="margin-top:8px"><button type="button" class="btn grow" id="g-si">Sí, borrar</button><button type="button" class="btn ghost grow" id="g-no">No</button></div>'; on('#g-no','click',cerrarHoja,el); on('#g-si','click',function(){ escribir(db.doc('viajes2/'+t.code+'/gastos/'+g.id).delete()).then(function(){ cerrarHoja(); toast('Gasto borrado'); }); },el); }, el);
   });
 }

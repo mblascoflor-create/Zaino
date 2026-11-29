@@ -75,6 +75,8 @@ var ZSTORE = (function(){
         onSnapshot: function(ok, ko){ var vivo=true, ultimo=null; function f(){ leerCol(r.code, r.sub).then(function(rows){ var j=JSON.stringify(rows); if(!vivo || j===ultimo) return; ultimo=j; ok(snapCol(rows)); }, function(e){ if(vivo && ko) ko(e); }); }
           f(); var off = escuchar(r.code, TABLA[r.sub], f); return function(){ vivo=false; off(); }; },
         add: function(d){ return idDe(r.code).then(function(id){ return sb.from(TABLA[r.sub]).insert({viaje_id:id, data:d}).select('id').single().then(function(x){ return {id:err(x).id}; }); }); },
+        // con id propio (cola sin conexión): si ese id ya está guardado (23505) es que el intento anterior llegó → no se duplica
+        addId: function(docId, d){ return idDe(r.code).then(function(id){ return sb.from(TABLA[r.sub]).insert({id:docId, viaje_id:id, data:d}).then(function(x){ if(x.error && x.error.code==='23505') return {id:docId}; err(x); return {id:docId}; }); }); },
         doc: function(docId){ return db.doc(p+'/'+docId); }
       }; }
     };

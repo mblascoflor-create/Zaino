@@ -11,7 +11,7 @@ SKEL = ('<!doctype html><html><head><meta charset=utf8><meta name=viewport conte
         ':root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}'
         'html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}'
         'img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>')
-PORT = 8765
+PORT = int(os.environ.get('ZAINO_E2E_PUERTO') or 8765)  # otro puerto si el 8765 está ocupado: ZAINO_E2E_PUERTO=8777
 
 def build_site():
     subprocess.run(['node', os.path.join(ROOT, 'tools', 'build.mjs')], check=True, stdout=subprocess.DEVNULL)
