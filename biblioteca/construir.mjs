@@ -9,6 +9,10 @@ const ordenPrevia = fs.existsSync(salida) ? leer(salida).zonas.map(z => z.id) : 
 const orden = [...new Set([...ordenPrevia, ...Object.keys(zonas)])];
 const toursComprobados = new Set(leer(path.join(H, 'investigacion', 'tours-comprobados.json')));
 const informe = { avisos: [], arreglos: [] };
+// Correcciones verificadas (biblioteca/correcciones.json): parches por plan/evento, cada uno con su fuente y fecha de comprobación
+const CORR = fs.existsSync(path.join(H, 'correcciones.json')) ? leer(path.join(H, 'correcciones.json')) : {};
+const HOY = new Date().toISOString().slice(0, 10);
+const esMapa = u => /^https:\/\/(www\.)?google\.com\/maps/.test(u || '');
 // Fichas extra: planes nuevos y paradas concretas dentro de cada plan (biblioteca/extra/d*.mjs)
 const extra = {};
 for (const f of fs.readdirSync(path.join(H, 'extra')).filter(f => /^d\d+\.mjs$/.test(f)).sort()) Object.assign(extra, (await import(path.join(H, 'extra', f))).default);
@@ -67,10 +71,18 @@ for (const id of orden) {
     if (a.meses && (!Array.isArray(a.meses) || !a.meses.every(m => m >= 1 && m <= 12))) { informe.arreglos.push(`${id}/${a.id}: meses inválidos quitados`); delete a.meses; }
     if (a.meses && a.meses.length === 12) delete a.meses;
     if (!/^https:\/\//.test(a.enlace || '')) informe.avisos.push(`${id}/${a.id}: sin enlace https`);
-    a.precio = a.precio || { calidad: 'desconocido' }; // precio en euros: aún no hay datos verificados por actividad
+    const cA = CORR.actividades?.[id]?.[a.id];
+    if (cA) { const { _nota, ...parche } = cA; Object.assign(a, parche); informe.arreglos.push(`${id}/${a.id}: corrección verificada aplicada (${Object.keys(parche).join(', ')})`); }
+    if (!a.fuente || esMapa(a.fuente)) a.fuente_estado = 'sin_verificar'; // una búsqueda de Google Maps o ninguna fuente no verifica nada
+    a.precio = a.precio || { calidad: 'desconocido' }; // precio en euros: solo con fuente y fecha de comprobación (ver correcciones.json)
   }
   for (const n of z.noche || []) { const gg = g.noche && g.noche[n.zona]; if (!n.geo && gg) n.geo = gg; }
-  for (const e of z.eventos || []) { const gg = g.eventos && g.eventos[e.nombre]; if (!e.geo && gg) e.geo = gg; if (!e.proxima_fecha) e.proxima_fecha = null; }
+  for (const e of z.eventos || []) {
+    const gg = g.eventos && g.eventos[e.nombre]; if (!e.geo && gg) e.geo = gg;
+    const cE = CORR.eventos?.[id]?.[e.nombre]; if (cE) { const { _nota, ...parche } = cE; Object.assign(e, parche); informe.arreglos.push(`${id}/evento ${e.nombre}: corrección verificada aplicada (${Object.keys(parche).join(', ')})`); }
+    if (!e.proxima_fecha) e.proxima_fecha = null;
+    if (e.proxima_fecha && e.proxima_fecha < HOY) { informe.arreglos.push(`${id}/evento ${e.nombre}: proxima_fecha ${e.proxima_fecha} ya pasada → null`); e.proxima_fecha = null; }
+  }
   const cf = path.join(H, 'costes', id + '.json');
   z.costes = fs.existsSync(cf) ? leer(cf) : null;
   if (!z.costes) informe.avisos.push(`${id}: sin costes orientativos`);

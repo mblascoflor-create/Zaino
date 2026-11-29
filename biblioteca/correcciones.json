@@ -1,0 +1,1223 @@
+{
+ "actividades": {
+  "lombardia-milan": {
+   "sant-ambrogio": {
+    "fuente": "https://www.basilicasantambrogio.it/",
+    "enlace": "https://www.basilicasantambrogio.it/orari",
+    "enlace_tipo": "oficial",
+    "verificado_en": "2026-11-27",
+    "verificado_via": "fetch",
+    "_nota": "Página abierta con WebFetch: es del lugar indicado."
+   },
+   "san-maurizio": {
+    "fuente": "https://www.italia.it/it/lombardia/milano/chiesa-di-s-maurizio-al-monastero-maggiore",
+    "enlace": "https://www.italia.it/it/lombardia/milano/chiesa-di-s-maurizio-al-monastero-maggiore",
+    "enlace_tipo": "oficial",
+    "verificado_en": "2026-11-27",
+    "verificado_via": "fetch",
+    "_nota": "Página abierta con WebFetch: es del lugar indicado."
+   },
+   "monumentale": {
+    "fuente": "https://monumentale.comune.milano.it/visita-il-monumentale",
+    "enlace": "https://monumentale.comune.milano.it/visita-il-monumentale",
+    "enlace_tipo": "oficial",
+    "verificado_en": "2026-11-27",
+    "verificado_via": "busqueda_url",
+    "_nota": "WebFetch falló (client_error): solo verificada por aparecer en búsqueda."
+   },
+   "san-bernardino-ossa": {
+    "fuente": "https://fondoambiente.it/luoghi/chiesa-di-sbernardino-alle-ossa",
+    "enlace": "https://fondoambiente.it/luoghi/chiesa-di-sbernardino-alle-ossa",
+    "enlace_tipo": "oficial",
+    "verificado_en": "2026-11-27",
+    "verificado_via": "fetch",
+    "_nota": "Página abierta con WebFetch: es del lugar indicado."
+   },
+   "torre-branca": {
+    "fuente": "https://www.yesmilano.it/en/see-and-do/venues/torre-branca",
+    "enlace": "https://www.yesmilano.it/en/see-and-do/venues/torre-branca",
+    "enlace_tipo": "oficial",
+    "verificado_en": "2026-11-27",
+    "verificado_via": "fetch",
+    "_nota": "Página abierta con WebFetch: es del lugar indicado.",
+    "precio": {
+     "calidad": "verificado",
+     "min": 6,
+     "max": 6,
+     "moneda": "EUR",
+     "concepto": "entrada adulto (desde 7 años)",
+     "fuente": "https://www.yesmilano.it/en/see-and-do/venues/torre-branca",
+     "comprobado": "2026-11-27",
+     "nota": "La página no indica fecha de vigencia."
+    }
+   },
+   "citylife": {
+    "fuente": "https://www.italia.it/es/lombardia/milan/city-life",
+    "verificado_en": "2026-11-27",
+    "verificado_via": "busqueda_url",
+    "_nota": ""
+   },
+   "vigevano": {
+    "fuente": "https://www.italia.it/en/lombardy/vigevano",
+    "verificado_en": "2026-11-27",
+    "verificado_via": "busqueda_url",
+    "_nota": "fuente es la ficha de la ciudad/Palazzo Ducale, no de la plaza en concreto"
+   },
+   "monte-isola": {
+    "fuente": "https://visitlakeiseo.info/territorio/monte-isola/",
+    "verificado_en": "2026-11-27",
+    "verificado_via": "fetch",
+    "_nota": "Página abierta con WebFetch: es del lugar indicado."
+   },
+   "accademia-carrara": {
+    "fuente": "https://www.lacarrara.it/en/?p=2144",
+    "enlace": "https://www.lacarrara.it/en/?p=2144",
+    "enlace_tipo": "oficial",
+    "verificado_en": "2026-11-27",
+    "verificado_via": "fetch",
+    "_nota": "Página abierta con WebFetch: precios leídos.",
+    "precio": {
+     "calidad": "verificado",
+     "min": 5,
+     "max": 15,
+     "moneda": "EUR",
+     "concepto": "15 € entrada completa; 13 € reducida; 5 € 'reducida especial' para 6-25 años",
+     "fuente": "https://www.lacarrara.it/en/?p=2144",
+     "comprobado": "2026-11-27",
+     "nota": "La página no indica fecha de vigencia; las exposiciones temporales pueden cambiar el precio."
+    }
+   },
+   "certosa-pavia": {
+    "fuente": "https://museilombardia.cultura.gov.it/en/museums/museo-della-certosa-di-pavia/",
+    "verificado_en": "2026-11-27",
+    "verificado_via": "fetch",
+    "_nota": "Página abierta con WebFetch: es del lugar indicado.",
+    "precio": {
+     "calidad": "verificado",
+     "min": 0,
+     "max": 0,
+     "moneda": "EUR",
+     "concepto": "entrada completa (la ficha la lista como gratuita)",
+     "fuente": "https://museilombardia.cultura.gov.it/en/museums/museo-della-certosa-di-pavia/",
+     "comprobado": "2026-11-27",
+     "nota": "La página no indica fecha de vigencia."
+    }
+   },
+   "crespi-adda": {
+    "fuente": "https://whc.unesco.org/ES/list/730",
+    "verificado_en": "2026-11-27",
+    "verificado_via": "busqueda_url",
+    "_nota": "WebFetch falló (client_error): solo verificada por aparecer en búsqueda."
+   },
+   "novecento": {
+    "fuente": "https://cultura.gov.it/luogo/museo-del-novecento-di-milano",
+    "verificado_en": "2026-11-27",
+    "verificado_via": "busqueda_url",
+    "_nota": ""
+   },
+   "fondazione-prada": {
+    "fuente": "https://www.fondazioneprada.org/servizio-visitatori-en/?lang=en",
+    "enlace": "https://www.fondazioneprada.org/servizio-visitatori-en/?lang=en",
+    "enlace_tipo": "oficial",
+    "verificado_en": "2026-11-27",
+    "verificado_via": "fetch",
+    "_nota": "Página abierta con WebFetch (horario: cierra martes). Sin precio: no hay entrada completa individual en la página."
+   },
+   "castello-sempione": {
+    "fuente": "https://www.italia.it/es/lombardia/milan/castillo-sforzesco",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch",
+    "_nota": "2026-11-29: Ficha de italia.it abierta: es el Castello Sforzesco; remite a milanocastello.it para precios y horarios (no comprobados)."
+   },
+   "cenacolo": {
+    "fuente": "https://cultura.gov.it/luogo/museo-del-cenacolo-vinciano",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch",
+    "_nota": "2026-11-29: Ficha oficial del Ministerio de Cultura abierta (sustituye la búsqueda de GetYourGuide como enlace).",
+    "enlace": "https://cultura.gov.it/luogo/museo-del-cenacolo-vinciano",
+    "enlace_tipo": "oficial",
+    "consejo": "Reserva obligatoria con semanas de antelación; sin entrada no se entra. Cierra los lunes.",
+    "precio": {
+     "calidad": "verificado",
+     "min": 2,
+     "max": 15,
+     "moneda": "EUR",
+     "concepto": "15 € entrada completa; 2 € ciudadanos italianos y de la UE de 18 a 25 años",
+     "fuente": "https://cultura.gov.it/luogo/museo-del-cenacolo-vinciano",
+     "comprobado": "2026-11-29",
+     "nota": "Reserva obligatoria para todos los tipos de entrada."
+    }
+   },
+   "como-lago": {
+    "fuente": "https://atm.it/en/AltriServizi/Trasporto/Pages/FunicolareComoBrunate.aspx",
+    "enlace": "https://atm.it/en/AltriServizi/Trasporto/Pages/FunicolareComoBrunate.aspx",
+    "enlace_tipo": "oficial",
+    "consejo": "El funicular Como-Brunate funciona de 6:00 a medianoche; a veces cierra por obras, miradlo en la web de ATM antes de ir.",
+    "_nota": "Web oficial de ATM abierta: horario 6:00-24:00; cerrado por obras del 9 al 27/11/2026. Tarifas solo en PDF: precio sin verificar.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "monza": {
+    "fuente": "https://cultura.gov.it/luogo/villa-reale-di-monza",
+    "enlace": "https://cultura.gov.it/luogo/villa-reale-di-monza",
+    "enlace_tipo": "oficial",
+    "consejo": "La Villa Real solo abre los fines de semana; el parque abre todos los días.",
+    "precio": {
+     "calidad": "verificado",
+     "min": 8,
+     "max": 10,
+     "moneda": "EUR",
+     "concepto": "Villa Real: 10 € completa, 8 € reducida (de 3 a 26 años, mayores de 65)",
+     "fuente": "https://cultura.gov.it/luogo/villa-reale-di-monza",
+     "comprobado": "2026-11-29",
+     "nota": "La ficha no dice si el parque es gratis."
+    },
+    "_nota": "Ficha del Ministerio de Cultura abierta: Villa abierta solo sábado y domingo 10:30-18:30; parque 7:00-19:00 (invierno).",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "mercadillo-navigli": {
+    "fuente": "https://www.milanofree.it/milano/eventi/mercatone-dellantiquariato-sui-navigli-calendario-2026-orari-e-como-arrivare.html",
+    "consejo": "Suele ser el último domingo del mes, con excepciones (en diciembre de 2026 es el día 20): comprobad la fecha antes de ir.",
+    "_nota": "Página de prensa local (milanofree.it, no oficial) abierta: calendario 2026 del Mercatone dell'Antiquariato organizado por la Associazione del Naviglio Grande. No se ha encontrado web oficial con el calendario.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "san-siro": {
+    "enlace": "https://tickets.sansirostadium.com/en/",
+    "enlace_tipo": "reserva",
+    "fuente": "https://tickets.sansirostadium.com/en/",
+    "precio": {
+     "calidad": "verificado",
+     "min": 24.5,
+     "max": 24.5,
+     "moneda": "EUR",
+     "concepto": "tour Classic (museo y estadio) desde 24,50 €; Skywalk desde 26 €",
+     "fuente": "https://tickets.sansirostadium.com/en/",
+     "comprobado": "2026-11-29",
+     "nota": "Son precios 'desde'; la web la gestiona Fever para el estadio."
+    },
+    "_nota": "Web de entradas oficial del estadio (operada por Fever) abierta. Sustituye la búsqueda de GetYourGuide.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "citta-alta-bergamo": {
+    "fuente": "https://www.atb.bergamo.it/en/atb-network/tourism-in-bergamo/bergamo-funiculars",
+    "_nota": "Web oficial de ATB (transporte de Bérgamo) abierta: sección de funiculares a Città Alta. No da tarifa individual ni horario: sin verificar.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   }
+  },
+  "toscana": {
+   "uffizi": {
+    "precio": {
+     "calidad": "verificado",
+     "min": 25,
+     "max": 29,
+     "moneda": "EUR",
+     "concepto": "entrada general: 29 € si se compra antes, 25 € el mismo día; existe una entrada 'reducida' de 2 € cuya elegibilidad la página no detalla",
+     "fuente": "https://uffizi.it/en/tickets",
+     "comprobado": "2026-11-27",
+     "nota": "Sin fecha de vigencia en la tabla de precios. No se afirma que la reducida sea para 18-25."
+    },
+    "verificado_en": "2026-11-27",
+    "verificado_via": "fetch"
+   },
+   "accademia-david": {
+    "fuente": "https://cultura.gov.it/luogo/galleria-dell-accademia-di-firenze-1",
+    "enlace": "https://cultura.gov.it/luogo/galleria-dell-accademia-di-firenze-1",
+    "enlace_tipo": "oficial",
+    "precio": {
+     "calidad": "verificado",
+     "min": 16,
+     "max": 16,
+     "moneda": "EUR",
+     "concepto": "entrada completa; existe reducida de 2 € (la ficha no dice quién la tiene)",
+     "fuente": "https://cultura.gov.it/luogo/galleria-dell-accademia-di-firenze-1",
+     "comprobado": "2026-11-29",
+     "nota": "Martes a domingo 8:15-18:50; lunes cerrado."
+    },
+    "_nota": "Ficha oficial del Ministerio de Cultura abierta: confirma cierre los lunes.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "duomo-florencia": {
+    "fuente": "https://duomo.firenze.it/en/720/brune",
+    "enlace": "https://duomo.firenze.it/en/720/brune",
+    "enlace_tipo": "oficial",
+    "_nota": "Web oficial de la Opera di Santa Maria del Fiore abierta: el Brunelleschi Pass incluye cúpula (463 escalones, sin ascensor, hora fija), campanario, baptisterio, museo y cripta; desde el 1/3/2025 piden documento de identidad. Sustituye la búsqueda de GetYourGuide. La página de tarifas no muestra precios en texto: precio sin verificar.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "santa-croce": {
+    "fuente": "https://www.santacroceopera.it/en/organise-your-visit",
+    "enlace": "https://www.santacroceopera.it/en/organise-your-visit",
+    "enlace_tipo": "oficial",
+    "consejo": "Entrada de pago (reducida para universitarios). Los domingos y festivos religiosos solo abre por la tarde.",
+    "precio": {
+     "calidad": "verificado",
+     "min": 6,
+     "max": 10,
+     "moneda": "EUR",
+     "concepto": "10 € entrada individual; 6 € reducida (12-17 años y estudiantes universitarios, entre otros)",
+     "fuente": "https://www.santacroceopera.it/en/organise-your-visit",
+     "comprobado": "2026-11-29",
+     "nota": "Sin fecha de vigencia en la página."
+    },
+    "_nota": "Web oficial de la Opera di Santa Croce abierta.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "bargello": {
+    "fuente": "https://cultura.gov.it/luogo/museo-nazionale-del-bargello",
+    "enlace": "https://bargellomusei.it/en/museum/museo-nazionale-del-bargello,",
+    "enlace_tipo": "oficial",
+    "consejo": "De pago; mejor con reserva. Cierra los lunes (martes a domingo 8:15-18:50).",
+    "precio": {
+     "calidad": "verificado",
+     "min": 12,
+     "max": 12,
+     "moneda": "EUR",
+     "concepto": "entrada completa; existe reducida de 2 € (la ficha no dice quién la tiene)",
+     "fuente": "https://cultura.gov.it/luogo/museo-nazionale-del-bargello",
+     "comprobado": "2026-11-29",
+     "nota": "Mismo precio en bargellomusei.it."
+    },
+    "_nota": "Ficha del Ministerio de Cultura y web de Musei del Bargello abiertas.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "santa-maria-novella": {
+    "fuente": "https://www.smn.it/en/visit",
+    "enlace": "https://www.smn.it/en/visit",
+    "enlace_tipo": "oficial",
+    "_nota": "Web oficial abierta: lunes a jueves 9:00-17:30, viernes 11:00-17:30, sábado 9:00-17:00, domingo 13:00-17:00. Las tarifas están en otra página (nuevas desde el 1/11/2026) que no se ha podido leer: precio sin verificar. La web no menciona la botica (Officina Profumo-Farmaceutica).",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "pisa-miracoli": {
+    "enlace": "https://www.opapisa.it/en/tickets/prices/",
+    "enlace_tipo": "oficial",
+    "fuente": "https://opapisa.it/en/tickets/a-few-words-of-advice-before-you-buy-your-ticket",
+    "_nota": "Web oficial de la Opera della Primaziale abierta: la entrada a la Torre es para día y hora fijos; si llegas tarde no entras ni te devuelven el dinero. Los precios están solo en una imagen: precio sin verificar.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "pitti-boboli": {
+    "fuente": "https://cultura.gov.it/luogo/gallerie-degli-uffizi-palazzo-pitti",
+    "enlace": "https://cultura.gov.it/luogo/gallerie-degli-uffizi-palazzo-pitti",
+    "enlace_tipo": "oficial",
+    "consejo": "Entrada de pago; cierra los lunes. El jardín tiene mucha cuesta y poca sombra.",
+    "precio": {
+     "calidad": "verificado",
+     "min": 16,
+     "max": 16,
+     "moneda": "EUR",
+     "concepto": "entrada completa a Palazzo Pitti; existe reducida de 2 €; Boboli tiene su propia entrada (precio no comprobado)",
+     "fuente": "https://cultura.gov.it/luogo/gallerie-degli-uffizi-palazzo-pitti",
+     "comprobado": "2026-11-29",
+     "nota": "Martes a domingo 8:15-18:30."
+    },
+    "_nota": "Ficha oficial del Ministerio de Cultura abierta.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "bardini": {
+    "fuente": "https://www.visittuscany.com/it/attrazioni/villa-e-giardino-bardini/",
+    "enlace": "https://www.visittuscany.com/it/attrazioni/villa-e-giardino-bardini/",
+    "enlace_tipo": "oficial",
+    "_nota": "Ficha de Visit Tuscany (turismo oficial de la región) abierta: es Villa e Giardino Bardini, Costa S. Giorgio 7. No da precio ni horario.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "siena-campo": {
+    "_nota": "Ficha de Visit Tuscany abierta: Piazza del Campo y Torre del Mangia (unos 102 m, con subida). No da precio ni horario.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "mercato-centrale": {
+    "_nota": "Ficha de italia.it abierta: Mercato Centrale (San Lorenzo), entrada libre, domingo a jueves 9:00-23:00, viernes y sábado 9:00-24:00.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   }
+  },
+  "roma": {
+   "galleria-borghese": {
+    "precio": {
+     "calidad": "verificado",
+     "min": 13,
+     "max": 13,
+     "moneda": "EUR",
+     "concepto": "entrada completa 13 € más 2 € de reserva obligatoria; reducida 2 € para ciudadanos UE de 18 a 25 años (según la ficha)",
+     "fuente": "https://cultura.gov.it/luogo/museo-galleria-borghese",
+     "comprobado": "2026-11-27",
+     "nota": "Los precios pueden variar en exposiciones."
+    },
+    "verificado_en": "2026-11-27",
+    "verificado_via": "fetch"
+   },
+   "coliseo-foro": {
+    "fuente": "https://colosseo.it/orari-e-biglietti/",
+    "enlace": "https://colosseo.it/orari-e-biglietti/",
+    "enlace_tipo": "oficial",
+    "_nota": "Web oficial del Parco archeologico del Colosseo abierta: horario de invierno 8:30-16:30 (25/10/2026-28/02/2027), último acceso 15:30. La página no da precios (se venden en ticketing.colosseo.it): precio sin verificar.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "trevi-panteon": {
+    "fuente": "https://cultura.gov.it/luogo/pantheon",
+    "enlace": "https://cultura.gov.it/luogo/pantheon",
+    "enlace_tipo": "oficial",
+    "coste": "bajo",
+    "consejo": "Trevi y Navona son gratis; el Panteón es de pago (2 € de 18 a 25 años, gratis menores de 18).",
+    "precio": {
+     "calidad": "verificado",
+     "min": 0,
+     "max": 7,
+     "moneda": "EUR",
+     "concepto": "Trevi y Navona gratis; Panteón 7 € entrada completa (2 € de 18 a 25 años, gratis menores de 18)",
+     "fuente": "https://cultura.gov.it/luogo/pantheon",
+     "comprobado": "2026-11-29",
+     "nota": "La ficha indica que el precio pasó de 5 a 7 € el 1 de julio de 2026."
+    },
+    "_nota": "Ficha oficial del Ministerio de Cultura abierta. Se corrige coste 'gratis' a 'bajo' porque el Panteón ya es de pago.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "castel-santangelo": {
+    "fuente": "https://cultura.gov.it/luogo/castel-santangelo",
+    "enlace": "https://cultura.gov.it/luogo/castel-santangelo",
+    "enlace_tipo": "oficial",
+    "consejo": "Entrada de pago; cierra los lunes. El puente y la vista desde fuera son gratis.",
+    "precio": {
+     "calidad": "verificado",
+     "min": 18,
+     "max": 18,
+     "moneda": "EUR",
+     "concepto": "entrada completa; existe reducida de 2 € (la ficha remite a cultura.gov.it/agevolazioni para saber quién la tiene); gratis menores de 18",
+     "fuente": "https://cultura.gov.it/luogo/castel-santangelo",
+     "comprobado": "2026-11-29",
+     "nota": "Martes a domingo 9:00-19:30 según la ficha."
+    },
+    "_nota": "Ficha oficial del Ministerio de Cultura abierta.",
+    "coste": "medio",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "caracalla": {
+    "fuente": "https://cultura.gov.it/luogo/terme-di-caracalla",
+    "enlace": "https://cultura.gov.it/luogo/terme-di-caracalla",
+    "enlace_tipo": "oficial",
+    "consejo": "Entrada de pago; cierra los lunes. El horario cambia según la época del año: miradlo en la ficha oficial.",
+    "precio": {
+     "calidad": "verificado",
+     "min": 8,
+     "max": 10,
+     "moneda": "EUR",
+     "concepto": "entrada completa 8 € (10 € con el suplemento de exposición temporal); reducida 18-25 años 2 € (+2 € de suplemento); gratis menores de 18",
+     "fuente": "https://cultura.gov.it/luogo/terme-di-caracalla",
+     "comprobado": "2026-11-29",
+     "nota": "El suplemento de 2 € depende de la exposición en curso."
+    },
+    "_nota": "Ficha oficial del Ministerio de Cultura abierta; en noviembre 2026 da martes a domingo 9:00-16:30.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "mercati-traiano": {
+    "fuente": "https://mercatiditraiano.it/en/informazioni_pratiche/orari_e_indirizzi",
+    "enlace": "https://mercatiditraiano.it/en/informazioni_pratiche/orari_e_indirizzi",
+    "enlace_tipo": "oficial",
+    "_nota": "Web oficial (Musei in Comune) abierta: abre todos los días 9:30-19:30, último acceso una hora antes. La página de horarios no da precios: precio sin verificar.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "piramide-acatolico": {
+    "fuente": "https://www.turismoroma.it/it/luoghi/cimitero-acattolico",
+    "enlace": "https://www.turismoroma.it/it/luoghi/cimitero-acattolico",
+    "enlace_tipo": "oficial",
+    "consejo": "Cierra a las 17:00 (los domingos y festivos a las 13:00). La pirámide se ve desde fuera.",
+    "_nota": "Ficha de Turismo Roma (oficial) abierta con horario. Quitado lo del donativo: la ficha no lo menciona.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "san-pedro-cupula": {
+    "fuente": "https://www.turismoroma.it/it/luoghi/la-cupola-di-san-pietro",
+    "enlace": "https://www.basilicasanpietro.va/it/products/la-cupola",
+    "enlace_tipo": "reserva",
+    "consejo": "Son 537 escalones, con opción de ascensor hasta la terraza. Las colas son más cortas por la tarde, pero cierra antes en invierno (17:00) que en verano (18:00).",
+    "_nota": "Ficha de Turismo Roma abierta (horario y 537 escalones) y página de reserva de la Basílica abierta (ascensor o escaleras). Ninguna da precio: sin verificar.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "ostia-antica": {
+    "fuente": "https://ostiaantica.cultura.gov.it",
+    "_nota": "Web oficial del Parco archeologico di Ostia antica abierta. No muestra precio ni horario en portada: sin verificar.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "aventino": {
+    "_nota": "Ficha de Turismo Roma abierta: menciona el Giardino degli Aranci y el ojo de la cerradura de Piazza dei Cavalieri di Malta.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "testaccio": {
+    "_nota": "Ficha de Turismo Roma abierta: es el Mercato rionale Testaccio. No da horario.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "porta-portese": {
+    "_nota": "Ficha de Turismo Roma abierta: describe el mercadillo como ritual dominical. No da horario.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   }
+  },
+  "napoles": {
+   "pompeya": {
+    "precio": {
+     "calidad": "verificado",
+     "min": 2,
+     "max": 20,
+     "moneda": "EUR",
+     "concepto": "20 € solo la ciudad antigua de Pompeya; 2 € para ciudadanos UE de 18 a menos de 25 años",
+     "fuente": "https://pompeiisites.org/en/visiting-info/timetables-and-tickets/",
+     "comprobado": "2026-11-27",
+     "nota": "Las villas suburbanas no están incluidas."
+    },
+    "verificado_en": "2026-11-27",
+    "verificado_via": "fetch"
+   },
+   "mann": {
+    "fuente": "https://cultura.gov.it/luogo/museo-archeologico-nazionale-di-napoli-1",
+    "enlace": "https://cultura.gov.it/luogo/museo-archeologico-nazionale-di-napoli-1",
+    "enlace_tipo": "oficial",
+    "consejo": "Cierra los martes. El primer domingo de mes suele haber entrada gratis (Domenica al museo); confirmadlo en la web del museo.",
+    "precio": {
+     "calidad": "verificado",
+     "min": 20,
+     "max": 20,
+     "moneda": "EUR",
+     "concepto": "entrada completa; existe reducida de 2 € (la ficha no dice quién la tiene)",
+     "fuente": "https://cultura.gov.it/luogo/museo-archeologico-nazionale-di-napoli-1",
+     "comprobado": "2026-11-29",
+     "nota": "Abierto lunes y de miércoles a domingo 9:00-19:30."
+    },
+    "_nota": "Ficha oficial del Ministerio de Cultura abierta; sustituye la noticia de siviaggia.it como fuente.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "sansevero": {
+    "fuente": "https://www.museosansevero.it/en/opening-hours-and-fees",
+    "enlace": "https://www.museosansevero.it/en/opening-hours-and-fees",
+    "enlace_tipo": "oficial",
+    "consejo": "Comprad la entrada con hora. Cierra los martes.",
+    "precio": {
+     "calidad": "verificado",
+     "min": 8,
+     "max": 12,
+     "moneda": "EUR",
+     "concepto": "12 € entrada normal; 8 € de 18 a 26 años; 6 € de 10 a 17 años",
+     "fuente": "https://www.museosansevero.it/en/opening-hours-and-fees",
+     "comprobado": "2026-11-29",
+     "nota": "Abierto a diario salvo martes, 9:00-19:00."
+    },
+    "_nota": "Web oficial del Museo Cappella Sansevero abierta.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "pio-monte-caravaggio": {
+    "fuente": "https://piomontedellamisericordia.it/en/the-church/",
+    "enlace": "https://piomontedellamisericordia.it/en/the-church/",
+    "enlace_tipo": "oficial",
+    "_nota": "Web oficial abierta: confirma el Caravaggio del altar mayor; lunes a sábado 10:00-18:00, domingo 9:00-14:30. Solo da la tarifa reducida con Artecard (8 €): precio completo sin verificar.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "caserta": {
+    "fuente": "https://reggiadicaserta.cultura.gov.it/orari/",
+    "enlace": "https://reggiadicaserta.cultura.gov.it/orari/",
+    "enlace_tipo": "oficial",
+    "consejo": "Tren regional desde Napoli Centrale; la estación está frente al palacio. Entrada de pago. Cierra los martes, y el parque cierra antes que los apartamentos.",
+    "_nota": "Web oficial de la Reggia di Caserta abierta: cierre semanal los martes; en noviembre apartamentos 8:30-19:15, Bosco Vecchio hasta 15:30 y Jardín Inglés hasta 15:00. No da precios en esa página.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "capodimonte": {
+    "fuente": "https://capodimonte.cultura.gov.it/biglietti/?lang=en",
+    "enlace": "https://capodimonte.cultura.gov.it/biglietti/?lang=en",
+    "enlace_tipo": "oficial",
+    "consejo": "El museo es de pago y cierra los miércoles; el Real Bosco tiene su propio horario (en invierno cierra a las 17:00).",
+    "precio": {
+     "calidad": "verificado",
+     "min": 2,
+     "max": 10,
+     "moneda": "EUR",
+     "concepto": "10 € entrada completa al museo; 2 € de 18 a 25 años; gratis menores de 18",
+     "fuente": "https://capodimonte.cultura.gov.it/biglietti/?lang=en",
+     "comprobado": "2026-11-29",
+     "nota": "La web no dice si el parque es gratis, así que se quita esa afirmación."
+    },
+    "_nota": "Web oficial del Museo e Real Bosco di Capodimonte abierta.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "vomero-santelmo": {
+    "fuente": "https://cultura.gov.it/luogo/castel-sant-elmo-e-museo-del-novecento-a-napoli",
+    "enlace": "https://cultura.gov.it/luogo/castel-sant-elmo-e-museo-del-novecento-a-napoli",
+    "enlace_tipo": "oficial",
+    "consejo": "Los dos son de pago; Castel Sant'Elmo cierra los martes. Funicular desde Via Toledo o Montesanto.",
+    "precio": {
+     "calidad": "verificado",
+     "min": 2,
+     "max": 5,
+     "moneda": "EUR",
+     "concepto": "Castel Sant'Elmo: 5 € completa, 2 € reducida; la Certosa di San Martino no se ha comprobado",
+     "fuente": "https://cultura.gov.it/luogo/castel-sant-elmo-e-museo-del-novecento-a-napoli",
+     "comprobado": "2026-11-29",
+     "nota": "8:30-18:30 según la ficha."
+    },
+    "_nota": "Ficha oficial del Ministerio de Cultura abierta.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "herculano": {
+    "_nota": "Web oficial del Parco Archeologico di Ercolano abierta: horario 8:30-17:00 en cabecera; sin precio.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "napoli-sotterranea": {
+    "_nota": "Web de Napoli Sotterranea abierta (ruta oficial autorizada); reserva online, sin precio en esa página.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "vesubio": {
+    "_nota": "Web oficial del Ente Parco Nazionale del Vesuvio abierta: entradas al Gran Cono solo online; cerrado el 25-26/11/2026 por alerta naranja. Sin precio.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "castello-aragonese": {
+    "precio": {
+     "calidad": "verificado",
+     "min": 6,
+     "max": 15,
+     "moneda": "EUR",
+     "concepto": "15 € entrada completa; 6 € de 10 a 18 años",
+     "fuente": "https://castelloaragoneseischia.com",
+     "comprobado": "2026-11-29",
+     "nota": "Cerrado del 7/1/2027 hasta marzo por mantenimiento; abre de 9:00 al atardecer."
+    },
+    "_nota": "Web oficial del Castello Aragonese abierta.",
+    "consejo": "Abre a diario de 9:00 al atardecer; cierra por mantenimiento de enero a marzo (en 2027 desde el 7 de enero).",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   }
+  },
+  "basilicata-matera": {
+   "sasso-caveoso": {
+    "fuente": "https://www.italia.it/en/basilicata/matera/things-to-do/matera-the-sassi",
+    "verificado_en": "2026-11-27",
+    "verificado_via": "fetch",
+    "_nota": "Guía de Matera/Sassi en italia.it abierta; no es una ficha específica de este Sasso."
+   },
+   "sasso-barisano": {
+    "fuente": "https://www.italia.it/en/basilicata/matera/things-to-do/matera-the-sassi",
+    "verificado_en": "2026-11-27",
+    "verificado_via": "fetch",
+    "_nota": "Igual que sasso-caveoso."
+   },
+   "noche-sassi": {
+    "fuente": "https://www.italia.it/en/basilicata/matera/things-to-do/matera-the-sassi",
+    "verificado_en": "2026-11-27",
+    "verificado_via": "fetch",
+    "_nota": "Fuente general de los Sassi; no dice nada de la visita nocturna."
+   },
+   "chiese-rupestri": {
+    "fuente": "https://whc.unesco.org/en/list/670/",
+    "verificado_en": "2026-11-27",
+    "verificado_via": "busqueda_url",
+    "_nota": "UNESCO: Sassi y Parque de las Iglesias Rupestres de Matera (aparece en búsqueda; contenido no abierto)."
+   },
+   "musma": {
+    "fuente": "https://cultura.gov.it/luogo/musma-museo-della-scultura-contemporanea-matera",
+    "enlace": "https://www.musma.it/",
+    "enlace_tipo": "oficial",
+    "verificado_en": "2026-11-27",
+    "verificado_via": "fetch",
+    "_nota": "musma.it abierta (sin precios en la portada, remite a una web de entradas); ficha del Ministerio solo por búsqueda."
+   },
+   "volo-angelo": {
+    "fuente": "https://www.volodellangelo.com/ita/web/index.asp?nav=prezzo-volodellangelo",
+    "enlace": "https://www.volodellangelo.com/",
+    "enlace_tipo": "oficial",
+    "verificado_en": "2026-11-27",
+    "verificado_via": "fetch",
+    "precio": {
+     "calidad": "verificado",
+     "min": 46,
+     "max": 46,
+     "moneda": "EUR",
+     "concepto": "Volo Singolo: 46 € por persona (dos vuelos, ida y vuelta, con shuttle); en pareja 79 € por los dos",
+     "fuente": "https://www.volodellangelo.com/ita/web/index.asp?nav=prezzo-volodellangelo",
+     "comprobado": "2026-11-27",
+     "nota": "La página no indica temporada ni año."
+    },
+    "_nota": "Página de precios abierta. La portada solo aparece en búsqueda."
+   },
+   "craco": {
+    "fuente": "https://www.basilicataturistica.it/territori/craco-paese-fantasma/",
+    "enlace": "https://www.basilicataturistica.it/territori/craco-paese-fantasma/",
+    "enlace_tipo": "oficial",
+    "verificado_en": "2026-11-27",
+    "verificado_via": "fetch",
+    "_nota": "Página abierta: dice que la visita guiada es con reserva y que se dan cascos; no da precio. Sustituye el enlace de reserva que apuntaba a Maps."
+   },
+   "vittorio-veneto-matera": {
+    "fuente": "https://www.italia.it/en/basilicata/matera/belvedere-luigi-guerricchio",
+    "verificado_en": "2026-11-27",
+    "verificado_via": "busqueda_url",
+    "_nota": "Mirador de los Tres Arcos (título del resultado de búsqueda); contenido no abierto."
+   },
+   "maratea-centro": {
+    "fuente": "https://www.basilicataturistica.it/en/territori/maratea/",
+    "verificado_en": "2026-11-27",
+    "verificado_via": "busqueda_url",
+    "_nota": "Ficha de Maratea (búsqueda); contenido no abierto."
+   }
+  },
+  "costa-amalfitana": {
+   "villa-rufolo": {
+    "fuente": "https://www.fondazioneravello.com/villa-rufolo/",
+    "enlace": "https://www.fondazioneravello.com/villa-rufolo/",
+    "consejo": "Abre todos los días, pero el horario cambia según la temporada (desde el 3/11/2026, de 9:00 a 17:00). La entrada se compra solo en taquilla. Se llega en bus SITA desde Amalfi.",
+    "precio": {
+     "calidad": "verificado",
+     "min": 6,
+     "max": 8,
+     "moneda": "EUR",
+     "concepto": "8 € entrada ordinaria; 6 € mayores de 65 y niños de 5 a 12 años",
+     "fuente": "https://www.fondazioneravello.com/villa-rufolo/",
+     "comprobado": "2026-11-29",
+     "nota": "Venta solo en taquilla; no hace falta reserva."
+    },
+    "_nota": "Web oficial (Fondazione Ravello; villarufolo.com redirige aquí) abierta. Se corrige el horario 9:00-20:00 del consejo, que ya no vale en invierno.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "duomo-amalfi": {
+    "consejo": "Abre a diario de 9:00 a 18:30 según italia.it; el claustro puede tener horario propio.",
+    "_nota": "Ficha de italia.it abierta: lunes a domingo 9:00-18:30. Sin precio.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "paestum": {
+    "fuente": "https://parchipaestumvelia.cultura.gov.it/en/ticket-info",
+    "enlace": "https://parchipaestumvelia.cultura.gov.it/en/ticket-info",
+    "enlace_tipo": "oficial",
+    "precio": {
+     "calidad": "verificado",
+     "min": 10,
+     "max": 15,
+     "moneda": "EUR",
+     "concepto": "billete de los Parques (3 días seguidos): 10 € de diciembre a febrero, 15 € de marzo a noviembre; gratis de 18 a 25 años según la tabla",
+     "fuente": "https://parchipaestumvelia.cultura.gov.it/en/ticket-info",
+     "comprobado": "2026-11-29",
+     "nota": "Abierto a diario 8:30-19:30."
+    },
+    "_nota": "Web oficial de los Parchi archeologici di Paestum e Velia abierta.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "valle-ferriere": {
+    "fuente": "https://www.amalfipapermuseum.com/?p=4666",
+    "enlace": "https://www.amalfipapermuseum.com/?p=4666",
+    "enlace_tipo": "oficial",
+    "_nota": "Web oficial del Museo della Carta abierta: del 3/11 al 23/12 cierra los lunes (10:00-17:00); en enero-febrero abre menos días. Sin precio en esa página.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "grotta-smeraldo": {
+    "fuente": "https://www.italia.it/it/campania/salerno/grotta-dello-smeraldo",
+    "enlace": "https://www.italia.it/it/campania/salerno/grotta-dello-smeraldo",
+    "enlace_tipo": "oficial",
+    "consejo": "Cierra a primera hora de la tarde (italia.it da 9:00-14:40). Con mala mar puede no haber visitas: llamad antes.",
+    "_nota": "Ficha de italia.it abierta: lunes a domingo 9:00-14:40. Sin precio.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "sentiero-degli-dei": {
+    "_nota": "Fuente siviaggia.it abierta: unos 6,5 km de Bomerano a Nocelle (9 km hasta Positano), 3-5 horas según ritmo.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "ferry-amalfi-positano": {
+    "_nota": "Web de Travelmar abierta: servicio todo el año según la portada; horarios y tarifas en páginas aparte (no comprobados).",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "bus-sita-panoramico": {
+    "_nota": "Página de sitabus.it abierta: la línea Salerno-Costa Amalfitana la opera Sita Sud con la tarifa Unico Costiera; horario en PDF (no legible).",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   }
+  },
+  "emilia-romana-gastronomica": {
+   "torre-asinelli": {
+    "fuente": "https://www.bolognawelcome.com/es/lugares/torres-edificios-historicos/las-dos-torres-garisenda-y-asinelli",
+    "_nota": "Ficha de Bologna Welcome (turismo oficial) abierta: 'La Torre Asinelli está cerrada al público por obras en la zona hasta nuevo aviso'. Confirma la descripción. Sustituye la búsqueda de Google Maps como fuente.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "san-luca": {
+    "fuente": "https://www.bolognawelcome.com/en/places/religious-buildings/sanctuary-of-san-luca-eng",
+    "enlace": "https://www.bolognawelcome.com/en/places/religious-buildings/sanctuary-of-san-luca-eng",
+    "enlace_tipo": "oficial",
+    "consejo": "Llevad agua y zapatillas cómodas: son unos 4 km de pórtico (más de 600 arcos) desde Porta Saragozza. El santuario es gratis y cierra a las 18:00 (media hora más tarde de marzo a octubre).",
+    "_nota": "Ficha de Bologna Welcome abierta: entrada libre, 7:00-18:00, más de 600 arcos y 4 km.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "santo-stefano": {
+    "fuente": "https://www.bolognawelcome.com/it/luoghi/edifici-religiosi/complesso-di-santo-stefano",
+    "enlace": "https://www.bolognawelcome.com/it/luoghi/edifici-religiosi/complesso-di-santo-stefano",
+    "enlace_tipo": "oficial",
+    "consejo": "Las iglesias son de entrada libre (se deja la voluntad) y cierran a mediodía; el lunes solo abre por la tarde una de ellas.",
+    "_nota": "Ficha de Bologna Welcome abierta: acceso libre con donativo, cierre de 12:30 a 14:30 aprox.; el horario del lunes y del domingo por la tarde viene contradictorio, por eso no se ponen horas exactas.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "ravena-mosaicos": {
+    "fuente": "https://www.turismo.ra.it/en/?p=82317",
+    "enlace": "https://www.turismo.ra.it/en/?p=82317",
+    "enlace_tipo": "reserva",
+    "precio": {
+     "calidad": "verificado",
+     "min": 28,
+     "max": 32,
+     "moneda": "EUR",
+     "concepto": "visita guiada 'Tessere di Mosaico' con la entrada combinada incluida: 28 € (2 h) o 32 € (los cinco monumentos), adultos desde 18 años",
+     "fuente": "https://www.turismo.ra.it/en/?p=82317",
+     "comprobado": "2026-11-29",
+     "nota": "Es el precio de la visita guiada del turismo oficial; la entrada combinada suelta no aparece en esa página."
+    },
+    "_nota": "Web oficial de turismo de Rávena abierta; sustituye la búsqueda de GetYourGuide.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "ferrari-maranello": {
+    "fuente": "https://www.ferrari.com/en-EN/museums/ferrari-museums-visit-tickets-packages",
+    "enlace": "https://www.ferrari.com/en-EN/museums/ferrari-museums-visit-tickets-packages",
+    "enlace_tipo": "oficial",
+    "_nota": "Web de Ferrari (museos de Maranello y Módena) abierta; sustituye la búsqueda de GetYourGuide. La entrada combinada Módena + Maranello obliga a ver los dos en 48 horas. No muestra precios: sin verificar.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "museo-enzo-ferrari": {
+    "fuente": "https://www.ferrari.com/en-EN/museums/ferrari-museums-visit-tickets-packages",
+    "enlace": "https://www.ferrari.com/en-EN/museums/ferrari-museums-visit-tickets-packages",
+    "enlace_tipo": "oficial",
+    "consejo": "De pago; hay entrada combinada con el museo de Maranello (hay que ver los dos en 48 horas).",
+    "_nota": "Web de Ferrari abierta: confirma la entrada combinada Módena + Maranello. Sin precios en texto.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "lamborghini": {
+    "fuente": "https://www.bolognawelcome.com/en/places/museums-and-private-collections/museo-lamborghini-mudetec-eng",
+    "enlace": "https://lamborghini.com/en-en/museum",
+    "enlace_tipo": "oficial",
+    "precio": {
+     "calidad": "verificado",
+     "min": 14,
+     "max": 18,
+     "moneda": "EUR",
+     "concepto": "18 € entrada completa; 14 € reducida",
+     "fuente": "https://www.bolognawelcome.com/en/places/museums-and-private-collections/museo-lamborghini-mudetec-eng",
+     "comprobado": "2026-11-29",
+     "nota": "Precio según Bologna Welcome; la web de Lamborghini no lo muestra. De octubre a abril abre 9:30-18:00."
+    },
+    "_nota": "Web oficial del museo (lamborghini.com) y ficha de Bologna Welcome abiertas; sustituye la búsqueda de GetYourGuide.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "fellini-museum": {
+    "fuente": "https://fellinimuseum.it/en",
+    "enlace": "https://fellinimuseum.it/en",
+    "enlace_tipo": "oficial",
+    "consejo": "De pago; cierra los lunes que no son festivo. En Castel Sismondo cierra a mediodía.",
+    "_nota": "Web oficial (Comune di Rimini) abierta: Castel Sismondo 10-13 y 16-19, Palazzo del Fulgor 10-19, cerrado los lunes salvo festivos. Precio en otra página no comprobada.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   }
+  },
+  "liguria-cinque-terre": {
+   "sentiero-azzurro": {
+    "enlace": "https://www.parconazionale5terre.it/page.php?id=157",
+    "fuente": "https://www.parconazionale5terre.it/page.php?id=157",
+    "precio": {
+     "calidad": "verificado",
+     "min": 7.5,
+     "max": 14.5,
+     "moneda": "EUR",
+     "concepto": "Cinque Terre Trekking Card adulto: 7,50 € un día, 14,50 € dos días (hay tarifas reducidas para jóvenes, familias y grupos)",
+     "fuente": "https://www.parconazionale5terre.it/page.php?id=157",
+     "comprobado": "2026-11-29",
+     "nota": "La página no distingue temporada alta y baja."
+    },
+    "_nota": "Web del Parco Nazionale delle Cinque Terre abierta; el enlace pasa de la portada a la ficha concreta de la Trekking Card. La ficha no dice explícitamente qué tramos exigen la tarjeta.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "acuario-genova": {
+    "consejo": "Comprad la entrada online para evitar colas en fines de semana. Abre todos los días del año.",
+    "precio": {
+     "calidad": "verificado",
+     "min": 26,
+     "max": 26,
+     "moneda": "EUR",
+     "concepto": "entrada adulto (desde 13 años) desde 26 €",
+     "fuente": "https://www.acquariodigenova.it/en/infos/",
+     "comprobado": "2026-11-29",
+     "nota": "Es precio 'desde': varía según fecha."
+    },
+    "fuente": "https://www.acquariodigenova.it/en/infos/",
+    "enlace": "https://www.acquariodigenova.it/en/infos/",
+    "_nota": "Web oficial del Acquario di Genova abierta: abierto 365 días, 9:00-20:00 (último acceso 18:00); el enlace pasa de la portada a la página de información.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "palazzi-rolli": {
+    "fuente": "https://www.museidigenova.it/en/strada-nuova-museums?tickets=1",
+    "enlace": "https://www.museidigenova.it/en/strada-nuova-museums?tickets=1",
+    "consejo": "Los Musei di Strada Nuova (Palazzo Rosso, Bianco y Tursi) van con una sola entrada; los lunes solo abre Palazzo Rosso.",
+    "precio": {
+     "calidad": "verificado",
+     "min": 2,
+     "max": 14,
+     "moneda": "EUR",
+     "concepto": "entrada combinada Strada Nuova + Sant'Agostino: 14 € completa, 9 € reducida, 2 € de 18 a 25 años",
+     "fuente": "https://www.museidigenova.it/en/strada-nuova-museums?tickets=1",
+     "comprobado": "2026-11-29",
+     "nota": "Horario de invierno (hasta el 18/4/2027) 10:00-18:30."
+    },
+    "_nota": "Web oficial de los Musei di Genova abierta; el enlace pasa de la portada de visitgenoa.it a la ficha de los museos.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "porto-antico": {
+    "fuente": "https://www.italia.it/it/liguria/genova/musei/galata-museo-del-mare",
+    "consejo": "El Galata Museo del Mare cierra los lunes.",
+    "_nota": "Ficha de italia.it del Galata abierta: lunes cerrado; martes a viernes 10:00-17:00, fines de semana 10:00-18:00. Sin precio.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "san-fruttuoso": {
+    "_nota": "Ficha del FAI abierta: la abadía solo se alcanza a pie o por mar (sendero desde Camogli por el parque); entradas en ticket.fondoambiente.it, sin precio ni horario en la ficha.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "barco-cinque-terre": {
+    "enlace": "https://www.navigazionegolfodeipoeti.it/en/harbour-service",
+    "fuente": "https://www.navigazionegolfodeipoeti.it/en/harbour-service",
+    "_nota": "Web del Consorzio Marittimo Turistico Cinque Terre - Golfo dei Poeti abierta: excursiones en barco a las Cinque Terre por temporadas (en 2026 desde el 1 de marzo). Sustituye la búsqueda de GetYourGuide. Sin precios.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   }
+  },
+  "sicilia": {
+   "normanni-palatina": {
+    "fuente": "https://federicosecondo.org/?p=616",
+    "enlace": "https://federicosecondo.org/?p=616",
+    "enlace_tipo": "oficial",
+    "consejo": "Entradas y horarios en la web de la Fondazione Federico II; de martes a jueves la entrada es más barata. Los domingos y festivos el último acceso es a las 12:30.",
+    "precio": {
+     "calidad": "verificado",
+     "min": 13.5,
+     "max": 19,
+     "moneda": "EUR",
+     "concepto": "entrada completa 19 € (viernes a lunes) o 15,50 € (martes a jueves); 17 € / 13,50 € de 18 a 25 años",
+     "fuente": "https://federicosecondo.org/?p=616",
+     "comprobado": "2026-11-29",
+     "nota": "Audioguía 5 € aparte. Lunes a sábado último acceso 16:30."
+    },
+    "_nota": "Web oficial de la Fondazione Federico II abierta; sustituye la noticia de balarm.it como fuente.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "capuchinos": {
+    "fuente": "https://cultura.gov.it/luogo/catacombe-dei-cappuccini",
+    "enlace": "https://cultura.gov.it/luogo/catacombe-dei-cappuccini",
+    "enlace_tipo": "oficial",
+    "consejo": "De pago. De finales de octubre a finales de marzo no se visitan el domingo por la tarde.",
+    "precio": {
+     "calidad": "verificado",
+     "min": 3,
+     "max": 5,
+     "moneda": "EUR",
+     "concepto": "5 € completa, 3 € reducida",
+     "fuente": "https://cultura.gov.it/luogo/catacombe-dei-cappuccini",
+     "comprobado": "2026-11-29",
+     "nota": "La ficha da horario continuo en verano (9:00-17:30); se quita lo de 'cierra a mediodía', que no se puede confirmar."
+    },
+    "_nota": "Ficha del Ministerio de Cultura abierta.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "monreale": {
+    "consejo": "Cierra a mediodía (de 12:45 a 14:00) y el domingo solo abre por la tarde.",
+    "_nota": "Ficha de italia.it abierta: lunes a sábado 9:00-12:45 y 14:00-17:00, domingo 14:00-17:00. Sin precio del claustro.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "monastero-benedettini": {
+    "consejo": "Visitas guiadas todos los días de 10:00 a 17:00 con plazas limitadas: reservad online.",
+    "precio": {
+     "calidad": "verificado",
+     "min": 6,
+     "max": 10,
+     "moneda": "EUR",
+     "concepto": "visita guiada: 10 € general, 6 € estudiantes universitarios, 3 € menores de 19",
+     "fuente": "https://www.monasterodeibenedettini.it/en/contacts-and-info/",
+     "comprobado": "2026-11-29",
+     "nota": "Sin fecha de vigencia en la página."
+    },
+    "_nota": "Web oficial (Officine Culturali) abierta.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "etna": {
+    "_nota": "Web oficial de la Funivia dell'Etna abierta: opción solo teleférico (2.500 m) y 'Tour 3000' con teleférico, bus 4x4 y guía vulcanólogo hasta 3.000 m. No da precios en texto.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "taormina-teatro": {
+    "fuente": "https://www.visitsicily.info/en/il-teatro-greco-di-taormina/",
+    "_nota": "Ficha de Visit Sicily (turismo oficial de la Región) abierta: Teatro Greco del Parque de Naxos y Taormina; sin precio ni horario. La ficha del Ministerio (cultura.gov.it/luogo/teatro-antico) da 10 €/5 € y lunes cerrado pero se contradice en la taquilla: no se guarda precio.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "valle-templos": {
+    "precio": {
+     "calidad": "verificado",
+     "min": 5,
+     "max": 10,
+     "moneda": "EUR",
+     "concepto": "solo Valle de los Templos: 10 € completa, 5 € reducida",
+     "fuente": "https://cultura.gov.it/luogo/parco-archeologico-e-paesaggistico-della-valle-dei-templi",
+     "comprobado": "2026-11-29",
+     "nota": "Según la ficha del Ministerio; el parque lo gestiona la Región de Sicilia. Abre a diario 8:30-20:00, último acceso una hora antes; acceso con cupo, reserva recomendada."
+    },
+    "_nota": "Ficha del Ministerio de Cultura abierta.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "neapolis": {
+    "consejo": "Cierra pronto: según italia.it, de lunes a sábado hasta las 15:30 y el domingo hasta las 12:30.",
+    "_nota": "Ficha de italia.it abierta: lunes a sábado 8:30-15:30, domingo 8:30-12:30. Sin precio.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   }
+  },
+  "veneto-venecia": {
+   "san-marco-ducal": {
+    "fuente": "https://palazzoducale.visitmuve.it/en/visitor-information/",
+    "enlace": "https://palazzoducale.visitmuve.it/en/visitor-information/",
+    "enlace_tipo": "oficial",
+    "precio": {
+     "calidad": "verificado",
+     "min": 30,
+     "max": 35,
+     "moneda": "EUR",
+     "concepto": "billete Museos de Plaza San Marcos (Palacio Ducal, Correr, Arqueológico, salas de la Marciana): 35 € general, 30 € comprándolo online con 30 días de antelación; 15 € reducida (estudiantes de 15 a 25 años, entre otros)",
+     "fuente": "https://palazzoducale.visitmuve.it/en/visitor-information/",
+     "comprobado": "2026-11-29",
+     "nota": "Basílica y campanario van aparte (no comprobados). Invierno 9:00-18:00, verano 9:00-19:00."
+    },
+    "_nota": "Web oficial del Palacio Ducal (MUVE) abierta. Sustituye la búsqueda de Google Maps como fuente.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "gran-canal-vaporetto": {
+    "fuente": "https://www.veneziaunica.it/it/acquista-i-biglietti/trasporto-pubblico-a-venezia/actv-biglietto-ordinario-75",
+    "enlace": "https://www.veneziaunica.it/it/acquista-i-biglietti/trasporto-pubblico-a-venezia/actv-biglietto-ordinario-75",
+    "precio": {
+     "calidad": "verificado",
+     "min": 9.5,
+     "max": 9.5,
+     "moneda": "EUR",
+     "concepto": "billete ACTV de 75 minutos (vaporetto, bus y tranvía en Venecia; no vale para el aeropuerto)",
+     "fuente": "https://www.veneziaunica.it/it/acquista-i-biglietti/trasporto-pubblico-a-venezia/actv-biglietto-ordinario-75",
+     "comprobado": "2026-11-29",
+     "nota": "Sin fecha de vigencia en la página."
+    },
+    "_nota": "El enlace anterior (página general de billetes) falló; sustituido por la ficha oficial del billete de 75 minutos, abierta.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "burano-murano": {
+    "fuente": "https://www.veneziaunica.it/it/acquista-i-biglietti/trasporto-pubblico-a-venezia/actv-biglietto-ordinario-75",
+    "enlace": "https://www.veneziaunica.it/it/acquista-i-biglietti/trasporto-pubblico-a-venezia/actv-biglietto-ordinario-75",
+    "precio": {
+     "calidad": "verificado",
+     "min": 9.5,
+     "max": 9.5,
+     "moneda": "EUR",
+     "concepto": "por trayecto con billete ACTV de 75 minutos; ida y vuelta son dos billetes",
+     "fuente": "https://www.veneziaunica.it/it/acquista-i-biglietti/trasporto-pubblico-a-venezia/actv-biglietto-ordinario-75",
+     "comprobado": "2026-11-29",
+     "nota": "Hay abonos de días que no se han comprobado."
+    },
+    "_nota": "El enlace anterior falló; sustituido por la ficha oficial del billete ACTV de 75 minutos, abierta.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "frari-san-rocco": {
+    "fuente": "https://www.scuolagrandesanrocco.org/en/information/",
+    "enlace": "https://www.scuolagrandesanrocco.org/en/information/",
+    "enlace_tipo": "oficial",
+    "precio": {
+     "calidad": "verificado",
+     "min": 3,
+     "max": 12,
+     "moneda": "EUR",
+     "concepto": "Scuola Grande di San Rocco: 12 € completa, 3 € de 8 a 18 años; la entrada a los Frari no se ha comprobado",
+     "fuente": "https://www.scuolagrandesanrocco.org/en/information/",
+     "comprobado": "2026-11-29",
+     "nota": "Scuola Grande abierta a diario 9:30-17:30 (taquilla hasta 17:00)."
+    },
+    "_nota": "Web oficial de la Scuola Grande di San Rocco abierta.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "museo-storia-naturale": {
+    "enlace": "https://www.veneziaunica.it/it/cosa-fare-a-venezia/musei-civici-di-venezia/museo-di-storia-naturale",
+    "enlace_tipo": "oficial",
+    "fuente": "https://www.veneziaunica.it/it/cosa-fare-a-venezia/musei-civici-di-venezia/museo-di-storia-naturale",
+    "_nota": "Ficha de Venezia Unica abierta: Museo di Storia Naturale en el Fontego dei Turchi; indica 'desde 15 €' sin detallar a qué billete corresponde, así que no se guarda como precio. Sin horario.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "verona-giusti": {
+    "fuente": "https://giardinogiusti.com/opening/?lan=en",
+    "enlace": "https://giardinogiusti.com/opening/?lan=en",
+    "enlace_tipo": "oficial",
+    "precio": {
+     "calidad": "verificado",
+     "min": 10,
+     "max": 14,
+     "moneda": "EUR",
+     "concepto": "14 € entrada general; 10 € estudiantes",
+     "fuente": "https://giardinogiusti.com/opening/?lan=en",
+     "comprobado": "2026-11-29",
+     "nota": "La página da horarios contradictorios (10-17 a diario, y en el pie 10-18 invierno / 9-19 verano): no se guarda horario."
+    },
+    "_nota": "Web oficial del Giardino Giusti abierta.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "vicenza-palladio": {
+    "fuente": "https://www.teatrolimpicovicenza.it/en/visit/info-timetables",
+    "enlace": "https://www.teatrolimpicovicenza.it/en/visit/info-timetables",
+    "enlace_tipo": "oficial",
+    "precio": {
+     "calidad": "verificado",
+     "min": 12,
+     "max": 22,
+     "moneda": "EUR",
+     "concepto": "12 € solo Teatro Olimpico; 17 € Vicenza Silver Card (4 de 11 lugares); 22 € Gold Card (11 lugares)",
+     "fuente": "https://www.teatrolimpicovicenza.it/en/visit/info-timetables",
+     "comprobado": "2026-11-29",
+     "nota": "La página se contradice sobre si abre los lunes: comprobad antes de ir."
+    },
+    "_nota": "Web oficial del Teatro Olimpico abierta.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "verona-san-zeno": {
+    "fuente": "https://chieseverona.it/en/visits",
+    "enlace": "https://chieseverona.it/en/visits",
+    "enlace_tipo": "oficial",
+    "precio": {
+     "calidad": "verificado",
+     "min": 4,
+     "max": 8,
+     "moneda": "EUR",
+     "concepto": "4 € entrada a una iglesia (solo en taquilla); 8 € pase de cuatro iglesias históricas (7 € estudiantes y mayores de 65), válido 90 días",
+     "fuente": "https://chieseverona.it/en/visits",
+     "comprobado": "2026-11-29",
+     "nota": "Audioguía aparte."
+    },
+    "_nota": "Web oficial de Chiese Vive (Verona) abierta.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "padua-santo-prato": {
+    "fuente": "https://www.turismopadova.it/en/places/basilica-of-st-anthony",
+    "enlace": "https://www.turismopadova.it/en/places/basilica-of-st-anthony",
+    "enlace_tipo": "oficial",
+    "consejo": "La basílica es de entrada gratuita y abre desde primera hora de la mañana.",
+    "_nota": "Ficha de Turismo Padova abierta: entrada libre y horario.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "verona-opera-arena": {
+    "_nota": "Web oficial de la Fundación Arena abierta: festival 2027 del 11-12 de junio al 11 de septiembre de 2027; entradas desde 22-25 € según función (no se guarda precio porque depende del sector).",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "bo-universidad-padua": {
+    "_nota": "Web de la Universidad de Padua abierta: visitas al Palazzo del Bo y Teatro Anatómico, con billete combinado; no da precio.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "scrovegni-padua": {
+    "enlace": "https://cappellascrovegni.padovamusei.it/en/cappella-giotto/history",
+    "fuente": "https://cappellascrovegni.padovamusei.it/en/cappella-giotto/history",
+    "_nota": "El enlace antiguo redirige (302) a padovamusei.it; se pone la URL nueva, abierta y oficial (Comune di Padova). No da precio ni horario.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   },
+   "lido-playa": {
+    "_nota": "Web del Consorzio Venezia e il suo Lido abierta (con logos de la Región del Véneto): habla de las playas libres y equipadas del Lido.",
+    "verificado_en": "2026-11-29",
+    "verificado_via": "fetch"
+   }
+  }
+ },
+ "eventos": {
+  "toscana": {
+   "Lucca Comics & Games": {
+    "enlace": "https://www.visittuscany.com/es/eventos/lucca-comics-games-festival",
+    "fuente": "https://www.visittuscany.com/es/eventos/lucca-comics-games-festival",
+    "verificado_en": "2026-11-27",
+    "verificado_via": "fetch",
+    "_nota": "Página abierta: es Lucca Comics & Games pero la ficha muestra las fechas de 2025 (18 oct-2 nov 2025). Una noticia de prensa (senalnews.com, no oficial) anuncia 28 oct-1 nov de 2027: NO se usa como proxima_fecha por no ser fuente oficial.",
+    "enlace_estado": "pagina_con_fechas_2025"
+   }
+  },
+  "roma": {
+   "Festa de' Noantri": {
+    "enlace_estado": "edicion_2026_pasada",
+    "_nota": "Página 2026 existe; edición ya pasada según el verificador. No hay página sin año ni de 2027 localizada."
+   }
+  },
+  "umbria": {
+   "Umbria Jazz": {
+    "enlace_estado": "edicion_2026_pasada",
+    "_nota": "Página abierta con WebFetch: da 'From 3 to 12 July 2026' y no menciona 2027."
+   }
+  },
+  "trento": {
+   "Mercatino di Natale de Trento": {
+    "descripcion": "Mercadillo en el centro; la edición 2026-27 va del 20 de noviembre de 2026 al 6 de enero de 2027. Fechas de la siguiente edición en la web oficial.",
+    "fechas_verificadas": "2026-11-27"
+   },
+   "Mercatino Asburgico de Levico Terme": {
+    "descripcion": "Mercadillo en el Parco Asburgico; la edición 2026-27 va del 21 de noviembre de 2026 al 6 de enero de 2027. Fechas de la siguiente edición en la web oficial.",
+    "fechas_verificadas": "2026-11-27"
+   },
+   "Mercatino di Natale de Arco": {
+    "descripcion": "Mercadillo cerca de Riva del Garda; la edición 2026-27 va del 20 de noviembre de 2026 al 6 de enero de 2027. Fechas de la siguiente edición en la web oficial.",
+    "fechas_verificadas": "2026-11-27",
+    "_nota": "Corrige el dato original (13 nov): visittrentino.info indica 20/11/2026-06/01/2027."
+   }
+  }
+ }
+}
