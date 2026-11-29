@@ -76,7 +76,7 @@ escribas aquí puede acabar literalmente en pantalla, con su enlace. Fecha de ho
     "ferry": [ { "operador":"...", "ruta":"...", "nota":"...", "enlace":"...", "fuente":"..." } ],  // [] si no aplica
     "camper":{ "operador":"...", "nota":"...", "enlace":"...", "fuente":"..." }   // null si no aplica
   },
-  "actividades": [   // 14-20. Es lo más importante del archivo.
+  "actividades": [   // mínimo 14 (hoy 29-40 por zona). Es lo más importante del archivo.
     {
       "id": "uffizi",                    // slug único dentro de la zona
       "nombre": "Galería Uffizi",
@@ -84,7 +84,7 @@ escribas aquí puede acabar literalmente en pantalla, con su enlace. Fecha de ho
       "base": "florencia",               // id de la base desde la que se hace más cómodo
       "tipo": "cultura",                 // cultura|gastronomia|naturaleza|playa|fiesta|aventura|bienestar|compras|postal|agua|musica
       "tipos_extra": ["postal"],         // 0-2 más
-      "duracion": "2h|medio_dia|dia_completo",
+      "duracion": "1h|2h|medio_dia|dia_completo",
       "momento": "manana|tarde|noche|cualquiera",   // mejor franja ("noche" = atardecer en adelante)
       "coste": "gratis|bajo|medio|alto", // gratis; bajo ≈ entrada/transporte barato; medio ≈ tour o entrada cara; alto ≈ actividad premium
       "requiere_coche": false,           // true SOLO si sin coche es impracticable en un día
@@ -137,3 +137,11 @@ escribas aquí puede acabar literalmente en pantalla, con su enlace. Fecha de ho
 2. Pasa el validador y arréglalo hasta que dé OK: `python3 /home/claude/sprint/lib/validate_zone.py /home/claude/sprint/lib/zonas/<id>.json`
 3. Devuelve un informe corto (≤150 palabras por zona): cuántas actividades/comida/eventos, qué enlaces NO pudiste
    verificar y sustituiste por patrón seguro, y qué queda flojo. Sin adornos.
+
+## Añadido por el corrector (2026-11-27)
+- `duracion` admite `1h` (la app ya la usa).
+- `fuente` puede faltar solo si la actividad lleva `"fuente_estado": "sin_verificar"` (construir.mjs lo pone solo si no hay fuente o la fuente es una búsqueda de Google Maps; eso no verifica nada).
+- Campos opcionales de verificación: `verificado_en` (AAAA-MM-DD) y `verificado_via` (`fetch` = página abierta y comprobada; `busqueda_url` = la URL apareció en una búsqueda, contenido no abierto).
+- `precio`: `{calidad:"desconocido"}` o `{calidad:"verificado", min, max, moneda:"EUR", concepto, fuente, comprobado:"AAAA-MM-DD", nota}`. Solo con fuente https y fecha de comprobación.
+- `proxima_fecha` debe ser posterior a hoy o null; construir.mjs la pone a null si ya pasó. Eventos: `enlace_estado` (p. ej. `edicion_2026_pasada`).
+- `biblioteca/correcciones.json` guarda los parches verificados (por zona y plan/evento); `_nota` documenta cada uno.

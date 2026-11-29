@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Valida un archivo de zona contra el esquema v2. Uso: validate_zone.py zonas/<id>.json [...]"""
-import json, sys, re, os
+import json, sys, re, os, datetime
 
 TIPOS = {"cultura","gastronomia","naturaleza","playa","fiesta","aventura","bienestar","compras","postal","agua","musica"}
 PERFIL = ["mar","montana","ciudad","campo","fiesta","calma","cultura","gastronomia","naturaleza","playa","aventura","postal"]
@@ -80,19 +80,28 @@ def check(path):
         if aid in ids: E(f"actividad duplicada: {aid}")
         ids.add(aid)
         for k in ["nombre","donde","base","tipo","duracion","momento","coste","requiere_coche","requiere_reserva","esfuerzo","ambiente","descripcion","enlace","enlace_tipo","maps","fuente"]:
+            if k == "fuente" and a.get("fuente_estado") == "sin_verificar": continue  # fuente ausente pero declarada «sin verificar»
             if k not in a or a[k] in ("", None): E(f"actividad {aid}: falta '{k}'")
         if a.get("base") not in bids: E(f"actividad {aid}: base '{a.get('base')}' no existe en bases")
         if a.get("tipo") not in TIPOS: E(f"actividad {aid}: tipo inválido '{a.get('tipo')}'")
         for t in a.get("tipos_extra", []):
             if t not in TIPOS: E(f"actividad {aid}: tipos_extra inválido '{t}'")
-        if a.get("duracion") not in {"2h","medio_dia","dia_completo"}: E(f"actividad {aid}: duracion inválida")
+        if a.get("duracion") not in {"1h","2h","medio_dia","dia_completo"}: E(f"actividad {aid}: duracion inválida")
         if a.get("momento") not in {"manana","tarde","noche","cualquiera"}: E(f"actividad {aid}: momento inválido")
         if a.get("coste") not in COSTE: E(f"actividad {aid}: coste inválido")
         if a.get("esfuerzo") not in {"bajo","medio","alto"}: E(f"actividad {aid}: esfuerzo inválido")
         if a.get("ambiente") not in {"social","tranquilo","mixto"}: E(f"actividad {aid}: ambiente inválido")
         if a.get("enlace_tipo") not in {"oficial","reserva","mapa"}: E(f"actividad {aid}: enlace_tipo inválido")
+        if a.get("fuente_estado") not in (None, "sin_verificar"): E(f"actividad {aid}: fuente_estado inválido")
+        if a.get("fuente_estado") != "sin_verificar" and (not a.get("fuente") or str(a["fuente"]).startswith("https://www.google.com/maps")): W(f"actividad {aid}: fuente vacía o de Google Maps sin marcar 'sin_verificar'")
         for k in ["enlace","maps","fuente"]:
+            if k == "fuente" and a.get("fuente_estado") == "sin_verificar" and not a.get("fuente"): continue
             if not URL.match(str(a.get(k,""))): E(f"actividad {aid}: {k} no es una URL https")
+        p_ = a.get("precio")
+        if p_ is not None:
+            if p_.get("calidad") != "desconocido":
+                if not (isinstance(p_.get("min"), (int, float)) and isinstance(p_.get("max"), (int, float)) and p_["min"] <= p_["max"]): E(f"actividad {aid}: precio sin min/max numéricos")
+                if not URL.match(str(p_.get("fuente",""))) or not re.match(r"^20\d\d-\d\d-\d\d$", str(p_.get("comprobado",""))): E(f"actividad {aid}: precio sin fuente https o sin fecha de comprobación")
         if not str(a.get("maps","")).startswith("https://www.google.com/maps/search/?api=1&query="): E(f"actividad {aid}: maps no sigue el patrón seguro")
         if not isinstance(a.get("requiere_coche"), bool) or not isinstance(a.get("requiere_reserva"), bool): E(f"actividad {aid}: booleanos inválidos")
         if "meses" in a and (not isinstance(a["meses"], list) or any(not isinstance(x,int) or x<1 or x>12 for x in a["meses"])): E(f"actividad {aid}: meses inválido")
@@ -136,7 +145,11 @@ def check(path):
             if not x.get(k): E(f"evento {x.get('nombre')}: falta '{k}'")
         if "proxima_fecha" not in x: E(f"evento {x.get('nombre')}: falta proxima_fecha (null si no hay)")
         elif x["proxima_fecha"] is not None:
-            if not re.match(r"^20(26-1[12]|2[78]-\d\d)-\d\d$", x["proxima_fecha"]): E(f"evento {x.get('nombre')}: proxima_fecha debe ser futura AAAA-MM-DD o null")
+            try:
+                f_ = datetime.date.fromisoformat(x["proxima_fecha"])
+                if f_ <= datetime.date.today(): E(f"evento {x.get('nombre')}: proxima_fecha {x['proxima_fecha']} ya pasada (usa null o la edición siguiente con fuente)")
+            except Exception:
+                E(f"evento {x.get('nombre')}: proxima_fecha debe ser AAAA-MM-DD futura o null")
         for k in ["enlace","fuente"]:
             if not URL.match(str(x.get(k,""))): E(f"evento {x.get('nombre')}: {k} no es URL https")
     raw = json.dumps(z, ensure_ascii=False)
