@@ -220,6 +220,14 @@ details>summary{cursor:pointer;font-weight:700}
 .opt.row.on{background:#30231F;color:#FFFBF3}
 .opt.row.on .tx .cap{background:#30231F;color:#FFFBF3}
 .opt.row.on::after{top:-10px;right:-6px}
+/* Escenas de paisaje (ILUS): en casillas de opción llenan la casilla como una postal; sueltas, altura limitada
+   para que los botones nunca salgan de pantalla (se encogen en móviles bajos y desaparecen en pantallas muy bajas). */
+.opt .il.esc{width:88%;margin:6% 0;overflow:hidden;border:1.5px solid #30231F;background:#FBF4E6;border-radius:6px}
+.opt .il.esc svg{width:100%;height:100%;display:block}
+.ilus svg *,.opt .il.esc svg *{vector-effect:non-scaling-stroke}
+.flow .ilus{margin:4px auto 0;height:clamp(96px,19vh,160px);aspect-ratio:4/3;max-width:100%;flex:none}
+.flow .ilus svg{display:block;width:100%;height:100%;border-radius:10px}
+@media (max-height:520px){.flow .ilus{display:none}}
 .cities{display:flex;flex-wrap:wrap;gap:8px}
 
 /* swipe */

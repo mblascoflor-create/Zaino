@@ -353,7 +353,7 @@ function optsHtml(st, ans){
   var multi = st.tipo==='multi', sel = ans[st.id], cls = st.layout==='rows'?'one':(st.layout==='three'?'three':(st.layout==='duelo'?'duelo':''));
   return '<div class="opts '+cls+'">'+st.opts.map(function(op){
     var isOn = multi ? (sel||[]).indexOf(op.v)>-1 : sel===op.v;
-    return '<button type="button" class="opt'+(st.layout==='rows'?' row':'')+(isOn?' on':'')+'" data-v="'+esc(op.v)+'" aria-pressed="'+isOn+'"><span class="il">'+(op.svg||ART.q(op.art||'mapa'))+'</span><span><span class="tx"><span class="cap">'+esc(op.label)+'</span></span>'+(op.sub?'<br><span class="sb">'+esc(op.sub)+'</span>':'')+'</span></button>';
+    return '<button type="button" class="opt'+(st.layout==='rows'?' row':'')+(isOn?' on':'')+'" data-v="'+esc(op.v)+'" aria-pressed="'+isOn+'"><span class="il'+(op.escena?' esc':'')+'">'+(op.escena?ILUS.svg(op.escena,{deco:true, recorte:true}):(op.svg||ART.q(op.art||'mapa')))+'</span><span><span class="tx"><span class="cap">'+esc(op.label)+'</span></span>'+(op.sub?'<br><span class="sb">'+esc(op.sub)+'</span>':'')+'</span></button>';
   }).join('')+'</div>';
 }
 function wireOpts(st){
@@ -560,7 +560,9 @@ function pasosPreguntas(t, a){
   }
   var mesConocido = fixedMes || ((a.meses||[]).length && (a.meses||[]).every(function(m){ return ENG.estacion(m)===ENG.estacion(a.meses[0]); }) ? a.meses[0] : 0);
   var est = ENG.estacion(mesConocido);
-  var PRIOS = [{v:'playa', label:'Playa y mar', art:'mar'}, {v:'naturaleza', label:'Naturaleza y rutas', art:'campo'}, {v:'montana', label:'Montaña', art:'montana'}, {v:'ciudad', label:'Ciudad con vida', art:'ciudad'},
+  // Playa, montaña y ciudad llevan escena de paisaje (ILUS, de ChatGPT): son las tres opciones de «tipo de sitio» y así se
+  // distinguen de un vistazo de las de «qué hacer». `art` se queda para la pregunta «innegociable», que usa iconos.
+  var PRIOS = [{v:'playa', label:'Playa y mar', art:'mar', escena:'costa'}, {v:'naturaleza', label:'Naturaleza y rutas', art:'campo'}, {v:'montana', label:'Montaña', art:'montana', escena:'montana'}, {v:'ciudad', label:'Ciudad con vida', art:'ciudad', escena:'ciudad'},
     {v:'cultura', label:'Historia y arte', art:'ruinas'}, {v:'gastronomia', label:'Comer bien', art:'trattoria'}, {v:'fiesta', label:'Fiesta', art:'fiesta'}, {v:'aventura', label:'Adrenalina', art:'cumbre'},
     {v:'relax', label:'Descansar', art:'relax'}, {v:'postal', label:'Sitios de postal', art:'atardecer'}];
   if(est==='invierno' && !ZF) PRIOS = PRIOS.filter(function(x){ return x.v!=='playa'; });
@@ -663,7 +665,7 @@ function cuestionarioCorto(L, a, bg){
   // Textos de la puerta: propuesta de ChatGPT (turno 27-nov 20:30). Enviar va como principal: quien ya ha
   // terminado sale a un toque; afinar es opcional.
   var puerta = {id:'afinar', bg:bg(), t:['Lo básico','ya está'], s:'Con lo que has respondido ya vale. Si afinas ('+extra.length+' preguntas rápidas más), el plan encajará mejor contigo.',
-    html:function(){ return '<div aria-hidden="true" style="width:150px;margin:18px auto 0">'+ART.q('estrella')+'</div>'; },
+    html:function(){ return '<figure class="ilus">'+ILUS.svg('amanecer')+'</figure>'; },
     cta:'Enviar mis respuestas', skip:'Afinar el plan',
     before:function(a){ a._afinar='no'; },
     onSkip:function(a){ a._afinar='si'; }};
