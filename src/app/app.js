@@ -404,12 +404,15 @@ function crearViaje(){
         html:function(a){ return '<label class="f">Tu nombre<input type="text" id="i-yo" maxlength="24" value="'+esc(a.yo)+'" placeholder="Tu nombre"></label><label class="f">Nombre del viaje (opcional)<input type="text" id="i-tit" maxlength="40" value="'+esc(a.titulo)+'" placeholder="Ej. Escapada de Pascua"></label>'; },
         wire:function(el,a,F){ $('#i-yo',el).addEventListener('input',function(e){ a.yo=e.target.value; F.refresh(); }); $('#i-tit',el).addEventListener('input',function(e){ a.titulo=e.target.value; }); },
         valid:function(a){ return (a.yo||'').trim().length>=2; }},
-      {id:'integrantes', bg:colores[1], t:['¿Quién viene?'], s:'Escribe los nombres tal y como los conocéis. Cada uno elegirá el suyo al entrar.',
+      {id:'integrantes', bg:colores[1], t:['¿Quién viene?'], s:'Escribe un nombre y dale a «Añadir», uno a uno, tal y como os conocéis. Cada uno elegirá el suyo al entrar.',
         html:function(a){ return '<div class="row"><input type="text" id="i-nom" maxlength="24" placeholder="Nombre" class="grow"><button class="btn ink sm" id="b-add" type="button">Añadir</button></div><div class="cities" id="lista-int">'+chipsInt(a)+'</div><p class="qs"><span class="cap">'+((a.integrantes.length+1))+' persona'+(a.integrantes.length?'s':'')+' contándote a ti</span></p>'; },
         wire:function(el,a,F){ var inp=$('#i-nom',el); function add(){ var n=inp.value.trim(); if(!n) return; if(n.toLowerCase()===(a.yo||'').trim().toLowerCase() || a.integrantes.some(function(x){ return x.toLowerCase()===n.toLowerCase(); })){ toast('Ese nombre ya está'); return; } a.integrantes.push(n.slice(0,24)); inp.value=''; F.rerender(); setTimeout(function(){ var i=$('#i-nom'); if(i) i.focus(); },30); }
           $('#b-add',el).addEventListener('click',add); inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); add(); } });
+          a._nom=''; inp.addEventListener('input',function(){ a._nom=inp.value.trim(); F.refresh(); });
           on('[data-del]','click',function(e,b){ a.integrantes.splice(+b.dataset.del,1); F.rerender(); }, el); },
-        cta:'Seguir', valid:function(a){ return a.integrantes.length>=1; }},
+        // Si escribe un nombre y da a Seguir sin tocar «Añadir», lo añadimos en vez de perderlo
+        before:function(a, el){ var i=$('#i-nom',el), n=i && i.value.trim(); if(n && n.toLowerCase()!==(a.yo||'').trim().toLowerCase() && !a.integrantes.some(function(x){ return x.toLowerCase()===n.toLowerCase(); })) a.integrantes.push(n.slice(0,24)); a._nom=''; },
+        cta:'Seguir', valid:function(a){ return a.integrantes.length>=1 || !!a._nom; }},
       paso_({id:'destModo', tipo:'single', bg:colores[2], t:['¿Tenéis destino?'], s:'Si no, lo decidirán las respuestas de todos.', layout:'rows', opts:[
         {v:'no', label:'Aún no, que salga solo', sub:'Sale el sitio que mejor os encaje a todos', art:'italia'},
         {v:'uno', label:'Sí, lo tenemos claro', sub:'Las preguntas se centran en ese sitio', art:'mapa'},
@@ -472,7 +475,7 @@ async function guardarViajeNuevo(a){
 }
 function tituloViaje(t, Z){ if(t.titulo) return t.titulo; if(Z) return Z.nombre.split('(')[0].trim(); if(t.destinos && t.destinos.length===1 && zona(t.destinos[0])) return zona(t.destinos[0]).nombre.split('(')[0].trim(); var jefe=(t.integrantes||[]).filter(function(m){ return m.id===t.jefe; })[0]; return 'Viaje de '+(jefe?jefe.nombre:'grupo'); }
 
-function mensajeInvitacion(t){ var jefe=(t.integrantes||[]).filter(function(m){ return m.id===t.jefe; })[0]; return (jefe?jefe.nombre+' te invita':'Te invitan')+' en «'+tituloViaje(t)+'». Entra, elige tu nombre y responde sin registrarte: '+shareLink(t); }
+function mensajeInvitacion(t){ var jefe=(t.integrantes||[]).filter(function(m){ return m.id===t.jefe; })[0]; return (jefe?jefe.nombre+' te invita':'Te invitan')+' a «'+tituloViaje(t)+'». Elige tu nombre y responde unas preguntas rápidas (un par de minutos, sin registrarte). Con lo que digamos todos, Zaino saca el plan: '+shareLink(t); }
 function botonesCompartir(t){
   var msg = mensajeInvitacion(t);
   return '<div class="stack" style="gap:8px">'+
@@ -568,7 +571,7 @@ function pasosPreguntas(t, a){
   L.push(paso_({id:'prioridades', tipo:'multi', max:3, bg:bg(), t: ZF ? ['En '+ZF.corto+',','¿qué es lo tuyo?'] : (SL ? ['Entre '+joinY(SL.map(function(z){ return z.corto; }))+',','¿qué te importa más?'] : ['¿Qué te importa','más del viaje?']), s:'Elige hasta tres. Pesan más que todo lo demás.', layout:'three', opts:PRIOS}));
   if(!ZF && (a.prioridades||[]).length){
     var etq = {}; PRIOS.forEach(function(x){ etq[x.v]=x; });
-    L.push(paso_({id:'innegociable', tipo:'single', bg:bg(), t:['¿Alguna','es innegociable?'], s:'Si la marcas, descarto los destinos que casi no la tienen. Úsalo solo si de verdad no viajarías sin eso.', layout:'rows',
+    L.push(paso_({id:'innegociable', tipo:'single', bg:bg(), t:['¿Alguna','es innegociable?'], s:'Si la marcas, descarto los destinos que casi no la tienen y el grupo verá que para ti es innegociable. Úsalo solo si de verdad no viajarías sin eso.', layout:'rows',
       opts:(a.prioridades||[]).filter(function(v){ return etq[v]; }).map(function(v){ return {v:v, label:'Sin '+etq[v].label.toLowerCase()+' no voy', art:etq[v].art}; }).concat([{v:'nada', label:'Ninguna, me adapto', sub:'Lo más habitual', art:'estrella'}])}));
   }
   if(!ZF){
@@ -820,13 +823,18 @@ async function guardarRespuestas(code, miembro, nombre, a, t){
     await db.doc('viajes2/'+code+'/priv/'+miembro).set(partes.priv);
     await db.doc('viajes2/'+code+'/resp/'+miembro).set(partes.pub);
     ls('borrador.'+code, null); ls('mispriv.'+code, partes.priv);
-    pantallaFin(code, t, false);
+    pantallaFin(code, t, false, miembro);
     ZSTORE.motor(code, 'calcular').catch(function(e){ console.warn('motor', e); });
   }catch(e){ console.error(e); toast('No se han podido guardar tus respuestas. Revisa la conexión y dale otra vez a terminar.'); }
 }
-function pantallaFin(code, t, sinPermiso){
+function pantallaFin(code, t, sinPermiso, miembro){
   S.view='viaje'; S.code=code; S.sub='resumen'; suscribir(code);
-  Flow({ who:tituloViaje(t), ans:{}, bg:'#30231F', steps:function(){ return [{id:'fin', bg:'#4EAAA0', t:['Respuestas guardadas'], s:'Tus respuestas están guardadas. En un momento verás las propuestas de destino; si falta gente, serán provisionales hasta que respondan.', html:function(){ return '<div style="width:60%;margin:0 auto">'+ART.q('maleta')+'</div>'+botonesCompartir(t); }, wire:function(el){ wireCompartir(el,t); }, cta:'Ver cómo va el viaje'}]; }, onDone:function(){ render(); }, onClose:function(){} });
+  // ¿Quién falta? Solo si ya tenemos las respuestas de este viaje cargadas; si no, texto general
+  var faltan = live.code===code && live.loaded ? pendientes(live.trip||t, live.resps, miembro) : null;
+  var txt = faltan===null ? 'En un momento verás las propuestas de destino. Si falta gente, serán provisionales hasta que responda.'
+    : faltan.length ? (faltan.length>1?'Faltan ':'Falta ')+listaNombres(faltan)+' por responder. Ya puedes ver propuestas provisionales; cuanto antes respondan, antes sale el plan. Si quieres, recuérdaselo:'
+    : 'Ya habéis respondido todos. Vamos a ver qué destino os encaja.';
+  Flow({ who:tituloViaje(t), ans:{}, bg:'#30231F', steps:function(){ return [{id:'fin', bg:'#4EAAA0', t:['¡Hecho!'], s:txt, html:function(){ return '<div style="width:'+(faltan&&!faltan.length?60:40)+'%;margin:0 auto">'+ART.q('maleta')+'</div>'+(faltan&&!faltan.length?'':botonesCompartir(t)); }, wire:function(el){ wireCompartir(el,t); }, cta:'Ver cómo va el viaje'}]; }, onDone:function(){ render(); }, onClose:function(){} });
 }
 /* ---------- VIAJE ---------- */
 function abrirViaje(code){ S.code=code; S.view='viaje'; S.sub = S.sub||'resumen'; ls('ult',code); suscribir(code); render(); window.scrollTo(0,0); }
@@ -845,7 +853,7 @@ function vistaViaje(){
     html += '<div class="poster'+(dark?' dark':'')+'" style="--zbg:'+Z.bg+'"><div class="art">'+ART.vista(Z,true)+'</div><div class="tt"><div class="lab" style="color:inherit">'+esc(fechasTexto(t, agregado()))+'</div><div class="d reg" data-t="'+esc(Z.corto)+'" style="--signal:'+Z.inks[2]+'">'+esc(Z.corto)+'</div></div></div>';
     html += '<p class="a" style="font-size:19px;margin:10px 0 2px">'+esc(t.plan ? cap(ENG.frasePlan(Z, t.plan)) : Z.lema)+'</p>';
   } else {
-    var faseTxt = hechos===ints.length ? (destinoFijo(t) ? 'Ya estáis todos. Preparando el plan…' : (soyJefe ? 'Ya estáis todos. Elige propuesta y sale el plan.' : 'Ya estáis todos. Falta que '+esc(nombreDe(t, t.jefe))+' elija destino.')) : (hechos ? 'Con lo respondido ya hay propuestas, pero son provisionales: pueden cambiar cuando responda el resto.' : 'Cuando respondáis, salen las propuestas de destino.');
+    var faseTxt = hechos===ints.length ? (destinoFijo(t) ? 'Ya estáis todos. Preparando el plan…' : (soyJefe ? 'Ya estáis todos. Elige propuesta y sale el plan.' : 'Ya estáis todos. Falta que '+esc(nombreDe(t, t.jefe))+' elija destino.')) : (hechos ? textoFaltan(t, R, me && me.miembro)+' Mientras, las propuestas son provisionales: pueden cambiar cuando responda'+(ints.length-hechos>1?'n':'')+'.' : 'Cuando respondáis, salen las propuestas de destino.');
     html += '<div class="card stack hero-prog"><div class="lab">'+esc(t.code)+' · '+hechos+' de '+ints.length+' han respondido</div><h2 class="d">'+esc(tituloViaje(t))+'</h2><div class="meter"><i style="width:'+Math.round(100*hechos/Math.max(1,ints.length))+'%"></i></div><p style="font-weight:700">'+faseTxt+'</p></div>';
   }
   if(me && !yoHecho) html += '<div class="card stack" style="margin-top:12px;border-color:var(--signal)"><b>Te toca responder</b><p class="muted">'+(ls('borrador.'+code)&&ls('borrador.'+code)._i ? 'Lo dejaste a medias: sigues por donde ibas.' : 'Unas '+pasosPreguntas(t,{}).length+' preguntas rápidas, casi todas de un toque. Cuanto más afines, más tuyo sale el plan.')+'</p><button class="btn full" id="b-resp">'+(ls('borrador.'+code)&&ls('borrador.'+code)._i?'Seguir con mis preguntas':'Responder mis preguntas')+'</button></div>';
@@ -853,9 +861,10 @@ function vistaViaje(){
   if(!me) html += '<div class="card stack" style="margin-top:12px"><b>¿Vas en este viaje?</b><button class="btn full" id="b-soy">Elegir mi nombre</button></div>';
   if(!Z){
     var todos = hechos===ints.length;
-    if(me && yoHecho) html += seccionPropuestas(t, me, soyJefe && todos && !!live.res && !live.res.provisional);
-    html += '<div class="card stack" style="margin-top:12px"><div class="lab">El grupo</div>'+ints.map(function(m){ var r=R[m.id]; return '<div class="row"><span class="av s" style="'+avatarEstilo(r&&r.avatar)+'">'+(avatarOk(r&&r.avatar)?'':inicial(m.nombre))+'</span><span class="grow">'+esc(m.nombre)+(m.id===t.jefe?' <span class="muted">· organiza</span>':'')+'</span>'+(r&&r.done?'<span class="pill ok">Listo</span>':'<span class="pill">Pendiente</span>')+'</div>'; }).join('')+
-      (todos ? '' : '<div class="hr"></div><div class="lab">Invita a los que faltan</div>'+botonesCompartir(t))+
+    // Con todos dentro, primero las propuestas; mientras falte gente, primero quién falta y cómo avisarle (y las propuestas una sola vez)
+    if(me && yoHecho && todos) html += seccionPropuestas(t, me, soyJefe && !!live.res && !live.res.provisional);
+    html += '<div class="card stack" style="margin-top:12px"><div class="lab">'+(todos?'El grupo':'Quién falta por responder')+'</div>'+ints.map(function(m){ var r=R[m.id]; return '<div class="row"><span class="av s" style="'+avatarEstilo(r&&r.avatar)+'">'+(avatarOk(r&&r.avatar)?'':inicial(m.nombre))+'</span><span class="grow">'+esc(m.nombre)+(m.id===t.jefe?' <span class="muted">· organiza</span>':'')+'</span>'+(r&&r.done?'<span class="pill ok">Listo</span>':'<span class="pill">Pendiente</span>')+'</div>'; }).join('')+
+      (todos ? '' : '<div class="hr"></div><div class="lab">Recuérdaselo a los que faltan</div>'+botonesCompartir(t))+
       (soyJefe && destinoFijo(t) && hechos>0 && hechos<ints.length ? '<button class="btn ghost full" id="b-gen">Sacar el plan ya con '+hechos+' respuesta'+(hechos>1?'s':'')+'</button>' : '')+
       '<button class="lnk" id="b-grupo" style="align-self:flex-start">'+(soyJefe?'Añadir o quitar gente · cambiar el enlace':'Ver el grupo · salir del viaje')+'</button>'+
     '</div>';
@@ -879,6 +888,12 @@ function vistaViaje(){
   return html;
 }
 function nombreDe(t, id){ return ((t.integrantes||[]).filter(function(m){ return m.id===id; })[0]||{}).nombre || 'quien organiza'; }
+/* «Leo», «Leo e Iria», «Pol, Leo y Ana» (sin escapar: quien la pinte, que la escape) */
+function listaNombres(ns){ if(ns.length<2) return ns.join(''); var u=ns[ns.length-1]; return ns.slice(0,-1).join(', ')+(/^h?i(?![aeiouáéó])/i.test(u)?' e ':' y ')+u; }
+function textoFaltan(t, R, yo){ var otros=pendientes(t, R, yo), yoFalta = yo && !(R && R[yo] && R[yo].done);
+  if(!otros.length) return yoFalta ? 'Solo faltas tú.' : '';
+  return (yoFalta||otros.length>1 ? 'Faltan ' : 'Falta ')+esc(listaNombres(yoFalta ? otros.concat(['tú']) : otros))+'.'; }
+function pendientes(t, R, excepto){ return (t.integrantes||[]).filter(function(m){ return m.id!==excepto && !(R && R[m.id] && R[m.id].done); }).map(function(m){ return m.nombre; }); }
 var ICON_TIPO = {best:'estrella', budget:'hucha', wildcard:'corazones', fijo:'mapa'};
 function fechaCorta(f){ var m=String(f).match(/^(\d{4})-(\d{2})/); return m ? MESES_LARGO[+m[2]-1]+' de '+m[1] : f; }
 function textoCoste(c){
