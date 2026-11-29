@@ -51,14 +51,14 @@ do $$ begin
 end $$;
 
 -- Conserva los cupos de avisos vigentes de la versión anterior sin duplicar al reaplicar.
-do $ begin
+do $$ begin
   if to_regclass('public.avisos_cupo') is not null then
     insert into public.cupos_sesion(sesion,dia,clase,n)
       select sesion,dia,'aviso',n from public.avisos_cupo where dia >= current_date - 1
       on conflict (sesion,dia,clase) do update set n = greatest(cupos_sesion.n,excluded.n);
     delete from public.avisos_cupo;
   end if;
-end $;
+end $$;
 
 -- Lista cerrada de tipos. Añadir uno nuevo = migración nueva.
 create or replace function public.tipos_evento() returns text[]
