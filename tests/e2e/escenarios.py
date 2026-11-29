@@ -232,6 +232,18 @@ def main():
             dia.click()
         ok(A.locator('.tramo a').count() > 0, 'Los días con trayecto calculado muestran la distancia aproximada y la ruta')
         Hn.shot(A, 'esc-02-dias', full=True)
+        # 9b. aviso de afiliados: arriba del todo en Reservas, solo si hay códigos configurados
+        A.click('[data-tab="reservas"]'); A.wait_for_timeout(700)
+        ok(A.locator('.rsv').count() > 0 and A.locator('.aviso-af').count() == 0, 'Sin códigos de afiliado no sale el aviso de comisión')
+        A.evaluate("window.ZAINO_CONFIG = {afiliados: {'booking.com': {aid: 'PRUEBA'}, 'getyourguide.es': {partner_id: 'PRUEBA'}}}")
+        A.click('[data-tab="reservas"]'); A.wait_for_timeout(700)
+        av = A.evaluate("""() => { const n = document.querySelector('.aviso-af'), b = document.querySelector('#app a.btn, #app a.ext'); if(!n) return null;
+          const cs = getComputedStyle(n); return {txt: n.innerText, fs: parseFloat(cs.fontSize), antes: !!(b && (n.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING))}; }""")
+        ok(av and 'comisión' in av['txt'] and av['fs'] >= 14 and av['antes'], 'Con códigos de afiliado, el aviso sale arriba en Reservas, antes del primer botón y a 14 px', av)
+        ok(A.locator('a[rel*="sponsored"]').count() > 0, 'Los enlaces con código llevan rel="sponsored"')
+        Hn.shot(A, 'esc-03-reservas-afiliados', full=True)
+        A.evaluate("window.ZAINO_CONFIG = null"); A.click('[data-tab="reservas"]'); A.wait_for_timeout(300)
+        abrir(A, code)
         # concurrencia: lista y gastos a la vez desde dos móviles
         for pg in (A, Pp): pg.click('[data-sub="lista"]'); pg.wait_for_timeout(400)
         A.fill('#i-li', 'Comprar adaptador'); Pp.fill('#i-li', 'Reservar cena'); A.click('#f-li button[type=submit]'); Pp.click('#f-li button[type=submit]')

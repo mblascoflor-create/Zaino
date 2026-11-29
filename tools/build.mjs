@@ -45,6 +45,7 @@ cp('public/biblioteca.json', 'biblioteca.json');
 cp('public/vendor', 'vendor');
 cp('public/icons', 'icons');
 cp('public/fotos', 'fotos');
+cp('public/fonts', 'fonts'); // fuentes propias (OFL), sin pedir nada a Google
 cp('src/app/local-db.js', 'local-db.js');
 // config.js: si existe public/config.js (el tuyo, con tus claves públicas) se usa; si no, la plantilla vacía (modo prueba)
 cp(fs.existsSync(path.join(H, 'public/config.js')) ? 'public/config.js' : (process.env.ZAINO_PROD || process.env.WORKERS_CI || process.env.CF_PAGES) ? 'config.produccion.js' : 'config.ejemplo.js', 'config.js');
@@ -61,7 +62,7 @@ fs.writeFileSync(path.join(OUT, '_headers'), `/*
   Referrer-Policy: no-referrer
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-ancestors 'none'; base-uri 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-ancestors 'none'; base-uri 'self'
 /sw.js
   Cache-Control: no-cache
 /config.js
@@ -73,6 +74,7 @@ fs.writeFileSync(path.join(OUTA, 'index.html'), rd('src/app/head.html').replace(
   '<script>window.ZAINO_CONFIG = {urlPublica: ' + JSON.stringify(process.env.ZAINO_URL_ARTEFACTO || '') + '};</script>\n<script>\n' + js + '\n</script>\n');
 fs.copyFileSync(path.join(H, 'public/biblioteca.json'), path.join(OUTA, 'biblioteca.json'));
 fs.cpSync(path.join(H, 'public/fotos'), path.join(OUTA, 'fotos'), {recursive:true});
+fs.cpSync(path.join(H, 'public/fonts'), path.join(OUTA, 'fonts'), {recursive:true});
 const kb = f => Math.round(fs.statSync(path.join(OUT, f)).size / 1024);
 console.log('OK dist/ v' + VERSION + ' · app.js ' + kb('app.js') + ' KB · biblioteca ' + kb('biblioteca.json') + ' KB · núcleo del servidor regenerado');
 
