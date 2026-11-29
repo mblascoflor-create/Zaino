@@ -102,6 +102,13 @@ def main():
             # salir
             Pp.click('[data-tab="viajes"]'); Pp.wait_for_timeout(500); Pp.click('[data-open="%s"]' % code); Pp.wait_for_timeout(800); Pp.click('[data-sub="grupo"]'); Pp.wait_for_timeout(400); Pp.click('#b-gg'); Pp.wait_for_timeout(300); Pp.click('#b-salir'); Pp.click('#b-s-si')
             ok(esperar(Pp, lambda: len(sql("select 1 from miembros where miembro='m2'")) == 0 and len(sql("select 1 from respuestas_privadas where miembro='m2'")) == 0, 8), 'Pol sale del viaje y se borran sus respuestas (también las privadas)')
+            # métricas anónimas y «¿Algo no va?» (migración 20261129000001)
+            ok(esperar(A, lambda: {'viaje_creado', 'union_viaje', 'cuestionario_fin', 'plan_visto'} <= {r['tipo'] for r in sql('select tipo from eventos_dia')}, 8), 'Las métricas anónimas cuentan viaje creado, unión, cuestionario y plan visto', sql('select tipo, n from eventos_dia'))
+            A.click('[data-tab="perfil"]'); A.wait_for_timeout(400); A.click('[data-aviso]'); A.wait_for_timeout(300)
+            ok('No escribas datos personales' in A.text_content('#sheet'), 'El aviso avisa de no escribir datos personales')
+            A.fill('#i-av', 'El botón de gastos tarda mucho'); A.click('#b-av')
+            ok(esperar(A, lambda: '¡Gracias!' in A.text_content('body') and len(sql("select 1 from avisos where texto='El botón de gastos tarda mucho' and pantalla='perfil'")) == 1, 8), 'Un aviso se envía desde el perfil y se guarda sin datos de quién lo manda')
+            A.click('#h-ok'); A.wait_for_timeout(300)
             errs = []
             for pg in (A, Pp, Z): errs += ['%s: %s' % (pg.name, e) for e in pg.errors if 'favicon' not in e and 'realtime' not in e.lower() and 'websocket' not in e.lower() and '503' not in e and 'GoTrueClient' not in e]
             ok(not errs, 'Sin errores de JavaScript', errs[:4])
