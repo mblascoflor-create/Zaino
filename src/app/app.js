@@ -332,7 +332,7 @@ function hojaAviso(pantalla){
   var MAX=500, version = typeof ZAINO_VERSION!=='undefined' ? ZAINO_VERSION : 'beta';
   hoja('<form class="stack" id="f-av" novalidate><h2 class="d">¿Algo no va?</h2><p>Cuéntanos qué ha fallado o qué echas en falta. Lo lee el equipo de Zaino.</p>'+
     '<label class="f">Qué ha pasado<textarea id="i-av" maxlength="'+MAX+'" rows="4" placeholder="Ej.: le doy a «Añadir gasto» y no pasa nada"></textarea></label>'+
-    '<div class="row"><span class="muted grow" style="font-size:13px"><b>No escribas datos personales</b> (nombres, teléfonos, correos…). No sabremos quién lo envía.</span><span class="muted" id="av-n" style="font-size:12px" aria-live="polite">0/'+MAX+'</span></div>'+
+    '<div class="row"><span class="muted grow" style="font-size:13px"><b>No escribas datos personales</b> (nombres, teléfonos, correos…). El aviso se guarda sin tu nombre ni tu cuenta.</span><span class="muted" id="av-n" style="font-size:12px" aria-live="polite">0/'+MAX+'</span></div>'+
     '<div class="err" id="e-av" hidden></div><button class="btn full" type="submit" id="b-av">Enviar</button><button type="button" class="btn ghost full" id="b-av-no">Mejor no</button></form>', function(el){
     var tx=$('#i-av',el), n=$('#av-n',el), er=$('#e-av',el), bt=$('#b-av',el);
     tx.addEventListener('input', function(){ n.textContent=tx.value.length+'/'+MAX; });
