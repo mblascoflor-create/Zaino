@@ -55,6 +55,24 @@ var ZSTORE = (function(){
       }).catch(function(){});
       return function(){ parado=true; if(ch) sb.removeChannel(ch); if(timer) clearInterval(timer); };
     }
+    // Métricas y avisos: si el servidor aún no tiene estas funciones (migración sin aplicar),
+    // se deja de llamar y la app sigue igual. Nunca bloquea ni lanza errores.
+    // Lo de las métricas se recuerda 24 h en este móvil para no repetir la petición fallida en cada carga
+    // (los avisos solo durante esta visita: en cuanto se aplique la migración vuelven a funcionar).
+    var sinFuncion = {};
+    ['registrar_evento'].forEach(function(f){ try{ var t=+localStorage.getItem('zaino.sinfn.'+f); if(t && Date.now()-t < 864e5) sinFuncion[f]=true; }catch(e){} });
+    function marcarSin(f){ sinFuncion[f]=true; try{ localStorage.setItem('zaino.sinfn.'+f, String(Date.now())); }catch(e){} }
+    function faltaFuncion(e){ var t=String((e && (e.code+' '+e.message+' '+e.status)) || ''); return /PGRST202|404|could not find|does not exist/i.test(t); }
+    function evento(tipo){
+      if(sinFuncion.registrar_evento || !uid) return Promise.resolve(false);
+      try{ return sb.rpc('registrar_evento', {p_tipo:tipo}).then(function(r){ if(r.error){ if(faltaFuncion(r.error)) marcarSin('registrar_evento'); return false; } return true; }, function(){ return false; }); }
+      catch(e){ return Promise.resolve(false); }
+    }
+    function aviso(texto, pantalla, version){
+      if(sinFuncion.enviar_aviso) return Promise.reject({code:'no_disponible'});
+      return sb.rpc('enviar_aviso', {p_texto:texto, p_pantalla:pantalla||null, p_version:version||null}).then(function(r){
+        if(r.error){ if(faltaFuncion(r.error)){ sinFuncion.enviar_aviso=true; throw {code:'no_disponible'}; } throw {code: /demasiados_avisos/.test(String(r.error.message||'')) ? 'demasiados_avisos' : 'error'}; }
+        return {ok:true}; }); }
     var db = {
       doc: function(p){ var r=ruta(p); return {
         get: function(){ return (r.sub ? leerDoc(r.code, r.sub, r.id) : leerViaje(r.code)).then(function(d){ return snapDoc(r.id||r.code, d); }); },
@@ -92,7 +110,8 @@ var ZSTORE = (function(){
       salir: function(code){ return sb.rpc('salir_viaje', {p_code:code}).then(err); },
       quitar: function(code, m){ return sb.rpc('quitar_integrante', {p_code:code, p_miembro:m}).then(err); },
       regenerar: function(code){ return sb.rpc('regenerar_invitacion', {p_code:code}).then(function(r){ var t=err(r); tokens[code]=t; return t; }); },
-      borrarMisDatos: function(){ return sb.rpc('borrar_mis_datos').then(err).then(function(){ return sb.auth.signOut(); }); }
+      borrarMisDatos: function(){ return sb.rpc('borrar_mis_datos').then(err).then(function(){ return sb.auth.signOut(); }); },
+      evento: evento, aviso: aviso
     };
   }
 
@@ -140,6 +159,9 @@ var ZSTORE = (function(){
       quitar: function(code, m){ return trip(code).then(function(t){ var p={miembros:{}, integrantes:(t.integrantes||[]).filter(function(i){ return i.id!==m; })}; p.miembros[m]=null;
         return base.doc('viajes2/'+code+'/resp/'+m).delete().catch(function(){}).then(function(){ return base.doc('viajes2/'+code+'/priv/'+m).delete().catch(function(){}); }).then(function(){ return base.doc('viajes2/'+code).update(p); }); }); },
       regenerar: function(code){ var t2=hex(18); return trip(code).then(function(t){ return t && t.token ? base.doc('tokens/'+t.token).delete().catch(function(){}) : null; }).then(function(){ return base.doc('viajes2/'+code).update({token:t2}); }).then(function(){ return base.doc('tokens/'+t2).set({code:code}); }).then(function(){ return t2; }); },
+      // modo prueba: sin servidor no se cuentan eventos ni se envían avisos a nadie
+      evento: function(){ return Promise.resolve(false); },
+      aviso: function(){ return Promise.resolve({ok:true, local:true}); },
       borrarMisDatos: function(){ try{ Object.keys(localStorage).filter(function(k){ return /^zaino\./.test(k); }).forEach(function(k){ localStorage.removeItem(k); }); }catch(e){} return Promise.resolve(); }
     };
     return api;

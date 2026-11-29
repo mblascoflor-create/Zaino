@@ -17,7 +17,7 @@ fs.copyFileSync(path.join(H, 'public/biblioteca.json'), path.join(H, 'supabase/f
 
 // 2. Bundle del navegador
 const js = [nucleo, rd('src/core/art.js'), rd('src/app/marca.js'), rd('src/app/store.js'), rd('src/app/app.js')].join('\n;\n');
-fs.writeFileSync(path.join(OUT, 'app.js'), '/* Zaino ' + VERSION + ' */\n' + js);
+fs.writeFileSync(path.join(OUT, 'app.js'), '/* Zaino ' + VERSION + ' */\nvar ZAINO_VERSION = ' + JSON.stringify(VERSION) + ';\n' + js);
 execFileSync(process.execPath, ['--check', path.join(OUT, 'app.js')]);
 
 // 3. index.html
