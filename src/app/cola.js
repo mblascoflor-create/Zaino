@@ -51,12 +51,12 @@ var ZCOLA = (function(){
     function codigos(){ return alm.keys().filter(function(k){ return k.indexOf(PREFIJO)===0; }).map(function(k){ return k.slice(PREFIJO.length); }); }
     function total(){ return codigos().reduce(function(s,c){ return s+leer(c).length; }, 0); }
     function avisar(x){ if(o.alCambiar) try{ o.alCambiar(Object.assign({n:total()}, x||{})); }catch(e){} }
-    function encolar(op){ var l=leer(op.code); l.push(op); escribirCola(op.code, l); }
+    function encolar(op){ var l=leer(op.code).concat([op]); escribirCola(op.code, l); }
     function quitar(op){ escribirCola(op.code, leer(op.code).filter(function(x){ return x.qid!==op.qid; })); }
     function programar(ms){ if(timer!=null) return; timer = o.programar(function(){ timer=null; vaciar(); }, ms); }
     function esperaSiguiente(){ intento++; return Math.min(maxMs, base*Math.pow(2, intento-1)); }
 
-    function escribir(op){
+    async function escribir(op){
       op = Object.assign({}, op); var r=ruta(op.path); op.code=r.code;
       if(!permitido(op)) return o.ejecutar(op).then(function(){ return {pendiente:false}; });
       op.qid = op.qid || uuid(o.aleatorio); op.ts = op.ts || Date.now();
@@ -136,7 +136,7 @@ var ZCOLA = (function(){
     var W=window;
     var almacen = {
       get:function(k){ try{ var x=localStorage.getItem('zaino.'+k); return x?JSON.parse(x):null; }catch(e){ return null; } },
-      set:function(k,v){ try{ localStorage.setItem('zaino.'+k, JSON.stringify(v)); }catch(e){} },
+      set:function(k,v){ localStorage.setItem('zaino.'+k, JSON.stringify(v)); },
       del:function(k){ try{ localStorage.removeItem('zaino.'+k); }catch(e){} },
       keys:function(){ try{ return Object.keys(localStorage).filter(function(k){ return k.indexOf('zaino.')===0; }).map(function(k){ return k.slice(6); }); }catch(e){ return []; } }
     };

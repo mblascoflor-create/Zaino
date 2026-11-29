@@ -97,16 +97,17 @@ function avisoRed(){
 window.addEventListener('offline', function(){ redOculta=false; avisoRed(); });
 // «Pendiente de guardar (n)» mientras haya escrituras en la cola; «Guardado» un momento cuando se vacía.
 var pendT=null, pendAntes=0;
-function avisoPend(n){
+function avisoPend(n, fallidas){
   var b=$('#pend-aviso');
   if(!b){ b=document.createElement('div'); b.id='pend-aviso'; b.className='pend-aviso'; b.setAttribute('role','status'); document.body.appendChild(b); }
   clearTimeout(pendT);
   if(n>0){ b.textContent='Pendiente de guardar ('+n+')'; b.classList.remove('ok'); }
+  else if(fallidas){ b.textContent='Hay cambios que no se han podido guardar'; b.classList.remove('ok'); }
   else if(pendAntes>0){ b.textContent='Guardado'; b.classList.add('ok'); pendT=setTimeout(function(){ b.textContent=''; b.classList.remove('ok'); }, 2600); }
   pendAntes=n;
 }
 function alCola(info){
-  avisoPend(info.n);
+  avisoPend(info.n, (info.fallidas||[]).length);
   superponerPend(); cambio();
   var g=info.guardadas||[];
   if(g.some(function(op){ return /\/resp\//.test(op.path); })){ var cs={}; g.forEach(function(op){ if(/\/resp\//.test(op.path)) cs[op.code]=1; }); Object.keys(cs).forEach(function(c){ ZSTORE.motor(c, 'calcular').catch(function(e){ console.warn('motor', e); }); }); }
