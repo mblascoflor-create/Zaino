@@ -1480,7 +1480,7 @@ var PASOS_RSV = [
   {k:'otros', t:'Otras cosas', s:'Lo que habéis añadido vosotros.', cats:['extra']}
 ];
 function afiliados(){ return (window.ZAINO_CONFIG && window.ZAINO_CONFIG.afiliados) || {}; }
-// Añade el código de afiliado del dominio si existe en la configuración (p. ej. {"booking.com": {"aid": "123"}})
+// Añade el código de afiliado del dominio si existe en la configuración (afiliados: { dominio: { parámetro: valor } })
 function enlaceAf(u){
   var A = afiliados(), host=''; try{ host = new URL(u).hostname.replace(/^www\./,''); }catch(e){ return {u:u, af:false}; }
   var k = Object.keys(A).filter(function(d){ return host===d || host.slice(-d.length-1)==='.'+d; })[0];
@@ -1504,6 +1504,9 @@ function vistaReservas(){
   var hayAf = false;
   function botones(r, grande){ return (r.enlaces||[]).map(function(l, i){ var e=enlaceAf(l.u); if(e.af) hayAf=true;
       return '<a class="'+(i===0 ? 'btn '+(grande?'':'sm ') : 'ext ')+'" target="_blank" rel="noopener'+(e.af?' sponsored':'')+'" href="'+esc(e.u)+'" data-clic="'+esc(r.key)+'">'+(i===0 ? 'Buscar en '+esc(l.t)+' ↗' : esc(l.t))+'</a>'; }).join(''); }
+  // aviso de afiliados ARRIBA, antes de cualquier botón de reserva (publicidad identificable): solo si de verdad hay enlaces con código
+  if(items.some(function(r){ return (r.enlaces||[]).some(function(l){ return enlaceAf(l.u).af; }); }))
+    html += '<p class="note aviso-af" role="note" style="margin:0 0 12px;font-size:14px;color:var(--ink)"><b>Publicidad:</b> algunos enlaces son de afiliado: si reservas, Zaino puede llevarse una comisión sin coste para ti.</p>';
   // cabecera: progreso y siguiente paso
   html += '<div class="ticket" style="--zbg:'+Z.bg+'"><div class="row" style="justify-content:space-between"><div><div class="lab">'+esc(Z.corto)+' · '+esc(fechasTexto(t,A))+'</div><div class="d" style="font-size:40px">'+hechas.length+' de '+vivos.length+'</div><span class="muted" style="font-size:13px">cosas reservadas</span></div><div style="width:64px">'+ART.q('maleta')+'</div></div><div class="meter" style="margin-top:8px"><i style="width:'+Math.round(100*hechas.length/Math.max(1,vivos.length))+'%"></i></div></div>';
   if(siguiente){ var es=est[siguiente.key]||{};

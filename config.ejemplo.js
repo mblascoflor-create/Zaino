@@ -12,9 +12,11 @@ window.ZAINO_CONFIG = {
   supabaseAnonKey: '',    // la clave "anon" / "publishable"
   ia: false,              // pon true cuando hayas configurado LLM_API_KEY en Supabase
   urlPublica: '',         // opcional: la dirección final, p. ej. https://zaino.pages.dev/
-  // Códigos de afiliado (déjalo vacío hasta que te den de alta en cada programa).
-  // Por dominio, los parámetros que pide cada programa. Ejemplo (valores inventados, NO usar):
-  //   afiliados: { 'booking.com': { aid: 'TU_ID' }, 'getyourguide.es': { partner_id: 'TU_ID' } }
+  // Códigos de afiliado: déjalo vacío hasta que te den de alta en un programa.
+  // Formato: por dominio, los parámetros que pide ese programa (rellénalos con TUS datos, nunca con ejemplos):
+  //   afiliados: {
+  //     // 'dominio.com': { parametro: '' },
+  //   }
   afiliados: {}
 };
 if (!window.ZAINO_CONFIG.supabaseUrl) window.ZAINO_CONFIG = null;
