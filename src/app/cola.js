@@ -82,6 +82,13 @@ var ZCOLA = (function(){
           if(parado) programar(esperaSiguiente()); else { intento=0; if(total()) programar(0); }
           if(hecho.length || fallidos.length) avisar({guardadas:hecho, fallidas:fallidos});
           return {guardadas:hecho.length, fallidas:fallidos.length, pendientes:total()};
+        }, function(e){
+          // Falló el almacenamiento local al quitar una escritura ya enviada (cuota, modo privado…).
+          // Se libera la cola (si no, quedaría bloqueada hasta recargar) y se reintenta con espera creciente.
+          // Lo que no se pudo quitar sigue en la cola: reenviarlo no duplica (set es idempotente y add usa id propio).
+          enCurso=null; programar(esperaSiguiente());
+          avisar({guardadas:hecho, fallidas:fallidos, errorLocal:true});
+          return {guardadas:hecho.length, fallidas:fallidos.length, pendientes:total(), errorLocal:true};
         });
       return enCurso;
     }
@@ -137,7 +144,7 @@ var ZCOLA = (function(){
     var almacen = {
       get:function(k){ try{ var x=localStorage.getItem('zaino.'+k); return x?JSON.parse(x):null; }catch(e){ return null; } },
       set:function(k,v){ localStorage.setItem('zaino.'+k, JSON.stringify(v)); },
-      del:function(k){ try{ localStorage.removeItem('zaino.'+k); }catch(e){} },
+      del:function(k){ localStorage.removeItem('zaino.'+k); },   // sin silenciar: si no se puede quitar, vaciar() lo reintenta más tarde en vez de reenviar en bucle
       keys:function(){ try{ return Object.keys(localStorage).filter(function(k){ return k.indexOf('zaino.')===0; }).map(function(k){ return k.slice(6); }); }catch(e){ return []; } }
     };
     var cola = crear({almacen:almacen, ejecutar:ejecutor(db), offline:function(){ return navigator.onLine===false; },
