@@ -2,19 +2,22 @@
    ZAINO · ¿cuánto fiarse de las propuestas? (tarjeta b16)
    Con pocas respuestas (p. ej. 1 de 4) el motor puede sacar «100 %»: es verdad para quien ha
    respondido, pero no para el grupo. Aquí se decide cómo enseñarlo:
-   - pocas = provisional y han respondido menos de la mitad (o solo una persona).
-   - Con pocas, el % se muestra como orientativo («~100 %», atenuado) y el botón de quien organiza
-     dice «Elegir ya (faltan N)» en vez de un «Elegir» que parece definitivo.
+   - pocas = provisional y todavía no ha respondido la mayoría estricta (ni nunca con una sola persona):
+     3→2, 4→3, 5→3, 6→4, 8→5. Con la mitad justa aún puede faltar la opinión de medio grupo.
+   - Con pocas, el % se muestra como orientativo («~100 %» en gris y nota debajo) y el botón de quien
+     organiza pasa a secundario. Mientras falte alguien (provisional), el botón dice «Elegir (faltan N)».
+   - No se bloquea elegir pronto: solo se avisa.
    Función pura: sin DOM, para poder probarla en node (tests/confianza.test.mjs).
    ============================================================================ */
 var ZCONF = (function(){
   function estado(res){
     var total = Math.max(0, +(res && res.n_total) || 0);
-    var hechos = Math.max(0, ((res && res.respondidos) || []).length);
+    var lista = res && Array.isArray(res.respondidos) ? res.respondidos : [];
+    var hechos = lista.filter(function(x, i){ return lista.indexOf(x) === i; }).length;   // sin repetidos
     if(total && hechos > total) hechos = total;
     var faltan = Math.max(0, total - hechos);
     var provisional = !!(res && res.provisional) && faltan > 0;
-    var pocas = provisional && (hechos < 2 || hechos * 2 < total);
+    var pocas = provisional && hechos < Math.max(2, Math.floor(total / 2) + 1);
     return {
       pocas: pocas,
       provisional: provisional,
@@ -25,8 +28,8 @@ var ZCONF = (function(){
       nota: pocas ? 'Orientativo · ' + hechos + ' de ' + total + ' respuestas' : '',
       // prefijo del número grande
       prefijo: pocas ? '~' : '',
-      // etiqueta del botón de quien organiza (sin el nombre del destino)
-      elegir: pocas ? 'Elegir ya (falta' + (faltan === 1 ? ' 1' : 'n ' + faltan) + ')' : 'Elegir'
+      // texto del botón de quien organiza mientras falte alguien (sin el nombre del destino)
+      elegir: provisional ? 'Elegir (falta' + (faltan === 1 ? ' 1' : 'n ' + faltan) + ')' : 'Elegir'
     };
   }
   return { estado: estado };

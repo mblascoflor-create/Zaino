@@ -975,7 +975,7 @@ function fichaPropuesta(t, p, res, me, soyJefe){
   var c = textoCoste(p.coste), conf = ZCONF.estado(res);
   var h = '<article class="prop card'+(conf.pocas?' prop-pocas':'')+'" data-prop="'+esc(p.zona)+'">';
   h += '<div class="prop-il" style="background:'+Z.bg+'">'+ART.vista(Z,false)+'<span class="prop-tipo">'+ART.q(ICON_TIPO[p.tipo]||'mapa')+esc(p.titulo)+'</span></div>';
-  h += '<div class="stack" style="gap:10px;padding-top:12px"><div class="row" style="align-items:flex-end;gap:12px"><div class="grow"><h3 class="d" style="margin:0">'+esc(p.nombre)+'</h3><p class="a" style="margin:2px 0 0;font-size:16px">'+esc(p.lema||'')+'</p></div><div class="pct'+(conf.pocas?' prov':'')+'" aria-label="'+(conf.pocas?'Compatibilidad orientativa, '+conf.hechos+' de '+conf.total+' respuestas':'Compatibilidad del grupo')+'">'+conf.prefijo+p.compat+'<small>%</small></div></div>';
+  h += '<div class="stack" style="gap:10px;padding-top:12px"><div class="row" style="align-items:flex-end;gap:12px"><div class="grow"><h3 class="d" style="margin:0">'+esc(p.nombre)+'</h3><p class="a" style="margin:2px 0 0;font-size:16px">'+esc(p.lema||'')+'</p></div><div class="pct'+(conf.pocas?' prov':'')+'" aria-label="'+(conf.pocas?'Compatibilidad orientativa del '+p.compat+' por ciento. '+conf.hechos+' de '+conf.total+' han respondido':'Compatibilidad del grupo: '+p.compat+' por ciento')+'">'+conf.prefijo+p.compat+'<small>%</small></div></div>';
   if(conf.pocas) h += '<p class="pct-nota">'+esc(conf.nota)+'</p>';
   h += '<div class="meter"><i style="width:'+p.compat+'%"></i></div>';
   h += '<p style="margin:0">'+esc(p.porque)+'</p>';
@@ -992,7 +992,7 @@ function fichaPropuesta(t, p, res, me, soyJefe){
   '</div></details>';
   if(p.tipo!=='fijo'){
     h += '<div class="row wrap" style="gap:8px"><button class="btn sm '+(misVoto?'':'ghost')+' grow" data-votar="'+esc(p.zona)+'" aria-pressed="'+misVoto+'">'+(misVoto?'♥ Tu voto':'Me apunto a esta')+'</button>'+
-      (soyJefe?'<button class="btn sm grow'+(conf.pocas?' ghost':'')+'" data-elegir="'+esc(p.zona)+'"'+(conf.pocas?' aria-label="Elegir '+esc(p.nombre)+' ya, aunque faltan '+conf.faltan+' por responder"':'')+'>'+(conf.pocas?esc(conf.elegir):'Elegir '+esc(p.nombre))+'</button>':'')+'</div>';
+      (soyJefe?'<button class="btn sm grow'+(conf.pocas?' ghost':'')+'" data-elegir="'+esc(p.zona)+'"'+(conf.provisional?' aria-label="'+esc(conf.elegir)+': '+esc(p.nombre)+'. Faltan '+conf.faltan+' por responder"':'')+'>'+(conf.provisional?esc(conf.elegir):'Elegir '+esc(p.nombre))+'</button>':'')+'</div>';
     if(quien.length) h += '<p class="muted" style="font-size:13px;margin:0">Votos: '+esc(joinY(quien))+'</p>';
   }
   return h+'</div></article>';

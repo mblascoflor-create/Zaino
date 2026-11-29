@@ -9,16 +9,36 @@ const R = (h, n, prov = true) => ({ provisional: prov, n_total: n, respondidos: 
 let e = ZCONF.estado(R(1, 4));
 ok(e.pocas && e.prefijo === '~', '1 de 4: orientativo con «~»', e);
 ok(e.nota === 'Orientativo · 1 de 4 respuestas', '1 de 4: nota con el recuento', e.nota);
-ok(e.elegir === 'Elegir ya (faltan 3)', '1 de 4: botón avisa de que faltan 3', e.elegir);
+ok(e.elegir === 'Elegir (faltan 3)', '1 de 4: botón avisa de que faltan 3', e.elegir);
 
 e = ZCONF.estado(R(1, 2));
-ok(e.pocas && e.elegir === 'Elegir ya (falta 1)', '1 de 2: una sola respuesta nunca basta (singular)', e.elegir);
+ok(e.pocas && e.elegir === 'Elegir (falta 1)', '1 de 2: una sola respuesta nunca basta (singular)', e.elegir);
 
 e = ZCONF.estado(R(2, 5));
 ok(e.pocas, '2 de 5: menos de la mitad → orientativo');
 
-e = ZCONF.estado(R(2, 4));
-ok(!e.pocas && e.provisional && e.prefijo === '' && e.elegir === 'Elegir', '2 de 4: la mitad ya cuenta (sigue «Provisional», sin «~»)', e);
+for (const n of [4, 6, 8]) {
+  e = ZCONF.estado(R(n / 2, n));
+  ok(e.pocas && e.provisional, n / 2 + ' de ' + n + ': empate, sigue orientativo', e);
+  e = ZCONF.estado(R(n / 2 + 1, n));
+  ok(!e.pocas && e.provisional && e.prefijo === '', (n / 2 + 1) + ' de ' + n + ': mayoría, provisional sin «~»', e);
+  ok(e.elegir === 'Elegir (falta' + (n / 2 - 1 === 1 ? ' 1' : 'n ' + (n / 2 - 1)) + ')', (n / 2 + 1) + ' de ' + n + ': el botón sigue avisando de quién falta', e.elegir);
+}
+
+e = ZCONF.estado(R(2, 3));
+ok(!e.pocas && e.provisional && e.faltan === 1, '2 de 3: mayoría, pero sigue provisional', e);
+
+e = ZCONF.estado(R(0, 4));
+ok(e.pocas && e.faltan === 4 && e.hechos === 0, '0 de 4: todas pendientes', e);
+
+e = ZCONF.estado(R(1, 1, false));
+ok(!e.pocas && !e.provisional && e.faltan === 0, 'viaje de una persona: completo', e);
+
+e = ZCONF.estado({ provisional: true, n_total: 4, respondidos: ['a', 'a', 'a'] });
+ok(e.hechos === 1 && e.pocas, 'respondidos repetidos cuentan una vez', e);
+
+e = ZCONF.estado({ provisional: true, n_total: 4, respondidos: 'abc' });
+ok(e.hechos === 0 && e.pocas, 'respondidos que no es lista: cuenta 0, no rompe', e);
 
 e = ZCONF.estado(R(4, 4, false));
 ok(!e.pocas && !e.provisional && e.nota === '' && e.elegir === 'Elegir', 'grupo completo: normal', e);
