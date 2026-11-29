@@ -95,5 +95,15 @@ const nuevos = m => [...m.servidor.keys()].filter(k => k.includes('/gastos/'));
   ok(R({ message: 'TypeError: Failed to fetch' }) && R({ code: 'unavailable' }) && R({ message: 'Load failed' }) && R(null, true), '8. Reconoce los fallos de red (Supabase, artefacto, Safari, sin conexión)');
   ok(!R({ code: '42501', message: 'new row violates row-level security policy' }) && !R({ code: 'invalid_argument' }), '8. Y no confunde un error de permisos con falta de red');
 }
+// 9. Un almacenamiento bloqueado no puede confirmar una escritura pendiente.
+for (const previo of [false,true]) {
+  const mem = new Map(); let bloqueado=false;
+  const cola=ZCOLA.crear({almacen:{get:k=>mem.get(k),set:(k,v)=>{if(bloqueado)throw new Error('QuotaExceededError');mem.set(k,JSON.parse(JSON.stringify(v)));},del:k=>mem.delete(k),keys:()=>[...mem.keys()]},ejecutar:()=>Promise.reject({message:'Failed to fetch'}),programar:()=>1,aleatorio:n=>new Uint8Array(crypto.randomBytes(n))});
+  const op={t:'set',path:'viajes2/ABC123/resp/m1',data:{done:true}};
+  if(previo) await cola.escribir(op);
+  bloqueado=true; let error=false;
+  try { await cola.escribir(op); } catch(e) { error=true; }
+  ok(error && cola.total()===(previo?1:0),'9. Cuota agotada: rechazo sin falso pendiente, cola previa='+previo);
+}
 console.log(fallos ? '\n' + fallos + ' fallos' : '\nCola sin conexión: todo bien');
 process.exit(fallos ? 1 : 0);
