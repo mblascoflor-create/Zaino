@@ -16,7 +16,7 @@ fs.writeFileSync(path.join(H, 'supabase/functions/_shared/zaino-core.mjs'),
 fs.copyFileSync(path.join(H, 'public/biblioteca.json'), path.join(H, 'supabase/functions/_shared/biblioteca.json'));
 
 // 2. Bundle del navegador
-const js = [nucleo, rd('src/core/art.js'), rd('src/app/ilustraciones.js'), rd('src/app/marca.js'), rd('src/app/store.js'), rd('src/app/cola.js'), rd('src/app/app.js')].join('\n;\n');
+const js = [nucleo, rd('src/core/art.js'), rd('src/app/ilustraciones.js'), rd('src/app/marca.js'), rd('src/app/store.js'), rd('src/app/cola.js'), rd('src/app/confianza.js'), rd('src/app/app.js')].join('\n;\n');
 fs.writeFileSync(path.join(OUT, 'app.js'), '/* Zaino ' + VERSION + ' */\nvar ZAINO_VERSION = ' + JSON.stringify(VERSION) + ';\n' + js);
 execFileSync(process.execPath, ['--check', path.join(OUT, 'app.js')]);
 
