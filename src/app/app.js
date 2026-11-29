@@ -319,6 +319,35 @@ function hoja(html, wireFn){
   var f=bg.querySelector('input,textarea,select'); if(f && f.type!=='file') setTimeout(function(){ try{ f.focus(); }catch(e){} }, 60);
 }
 function cerrarHoja(){ var s=$('#sheet'); if(s) s.remove(); if(S.sheet){ S.sheet=false; render(true); } }
+
+/* ---------- métricas anónimas y «¿Algo no va?» ----------
+   metrica(tipo): suma 1 al recuento del día de ese tipo en el servidor. Sin usuario, sin texto.
+   No bloquea nada y si falla (o la migración no está aplicada) no pasa nada. */
+var metN=0, metUna={}, errJs=0;
+function metrica(tipo, unaVez){ try{ if(unaVez){ if(metUna[unaVez]) return; metUna[unaVez]=1; } if(++metN>100 || !ZSTORE.evento) return; var p=ZSTORE.evento(tipo); if(p && p.catch) p.catch(function(){}); }catch(e){} }
+window.addEventListener('error', function(){ if(++errJs<=3) metrica('error_js'); });
+function botonAviso(pantalla){ return '<div style="text-align:center;margin-top:18px"><button type="button" class="btn sm ghost" data-aviso="'+esc(pantalla)+'">¿Algo no va?</button></div>'; }
+function wireAviso(root){ on('[data-aviso]','click',function(e,b){ hojaAviso(b.dataset.aviso); }, root); }
+function hojaAviso(pantalla){
+  var MAX=500, version = typeof ZAINO_VERSION!=='undefined' ? ZAINO_VERSION : 'beta';
+  hoja('<form class="stack" id="f-av" novalidate><h2 class="d">¿Algo no va?</h2><p>Cuéntanos qué ha fallado o qué echas en falta. Lo lee el equipo de Zaino.</p>'+
+    '<label class="f">Qué ha pasado<textarea id="i-av" maxlength="'+MAX+'" rows="4" placeholder="Ej.: le doy a «Añadir gasto» y no pasa nada"></textarea></label>'+
+    '<div class="row"><span class="muted grow" style="font-size:13px"><b>No escribas datos personales</b> (nombres, teléfonos, correos…). No sabremos quién lo envía.</span><span class="muted" id="av-n" style="font-size:12px" aria-live="polite">0/'+MAX+'</span></div>'+
+    '<div class="err" id="e-av" hidden></div><button class="btn full" type="submit" id="b-av">Enviar</button><button type="button" class="btn ghost full" id="b-av-no">Mejor no</button></form>', function(el){
+    var tx=$('#i-av',el), n=$('#av-n',el), er=$('#e-av',el), bt=$('#b-av',el);
+    tx.addEventListener('input', function(){ n.textContent=tx.value.length+'/'+MAX; });
+    on('#b-av-no','click',cerrarHoja,el);
+    $('#f-av',el).addEventListener('submit', function(e){ e.preventDefault(); var texto=tx.value.trim().slice(0,MAX);
+      if(!texto){ er.hidden=false; er.textContent='Escribe algo primero.'; tx.focus(); return; }
+      er.hidden=true; bt.disabled=true; bt.textContent='Enviando…';
+      var p; try{ p = ZSTORE.aviso ? ZSTORE.aviso(texto, pantalla, version) : Promise.reject({code:'no_disponible'}); }catch(x){ p = Promise.reject(x); }
+      p.then(function(r){ var sh=el.querySelector('.sheet'); if(!sh) return;
+        sh.innerHTML='<div class="grab"></div><div class="stack"><h2 class="d">¡Gracias!</h2><p>Nos llega tal cual y lo miramos.</p>'+(r && r.local ? '<p class="muted" style="font-size:13px">Ojo: en el modo prueba no se envía a nadie.</p>' : '')+'<button class="btn full" id="h-ok">Vale</button></div>';
+        on('#h-ok','click',cerrarHoja,el); }, function(x){
+        var c = x && x.code; bt.disabled=false; bt.textContent='Enviar'; er.hidden=false;
+        er.textContent = c==='demasiados_avisos' ? 'Por hoy ya nos has mandado unos cuantos. ¡Gracias! Si es otra cosa, prueba mañana.' : c==='no_disponible' ? 'Ahora mismo no se pueden enviar avisos. Prueba más tarde.' : 'No se pudo enviar: revisa la conexión y vuelve a probar.'; }); });
+  });
+}
 function hojaCrearUnirse(){
   hoja('<div class="stack"><h2 class="d">¿Qué hacemos?</h2>'+
     '<button class="btn full" id="h-crear">Crear un viaje nuevo</button>'+
@@ -494,6 +523,7 @@ async function guardarViajeNuevo(a){
   var code;
   try{ var cr = await ZSTORE.crearViaje(t); code = cr.code; t.code = code; t.token = cr.token; }
   catch(e){ console.error(e); toast('No se pudo crear el viaje. Revisa la conexión y vuelve a probar.'); render(); return; }
+  metrica('viaje_creado');
   var p=perfil(); if(!p.nombre){ p.nombre=a.yo.trim(); ls('perfil',p); }
   ls('borrador.crear', null);
   guardarMiViaje({code:code, miembro:'m1', nombre:a.yo.trim(), rol:'jefe', titulo:tituloViaje(t), estado:'Esperando respuestas'});
@@ -544,6 +574,7 @@ async function unirseToken(token){
       var r=null;
       try{ r = await ZSTORE.unirse(token, a.m, a.m ? null : a.nuevo.trim()); }
       catch(e){ var c=String((e&&(e.message||e.code))||''); toast(/ocupad/.test(c)?'Esa plaza ya la ha cogido otra persona':'No se pudo entrar: revisa la conexión'); unirseToken(token); return; }
+      metrica('union_viaje');
       var nombre = a.m ? ((ints.filter(function(x){ return x.id===a.m; })[0]||{}).nombre || 'Tú') : a.nuevo.trim();
       guardarMiViaje({code:r.code, miembro:r.miembro, nombre:nombre, rol: r.miembro===p.jefe?'jefe':'grupo', titulo:p.titulo||'Viaje'});
       var pf=perfil(); if(!pf.nombre){ pf.nombre=nombre; ls('perfil',pf); }
@@ -699,7 +730,7 @@ function cuestionarioCorto(L, a, bg){
     html:function(){ return '<figure class="ilus">'+ILUS.svg('amanecer')+'</figure>'; },
     cta:'Enviar mis respuestas', skip:'Afinar el plan',
     before:function(a){ a._afinar='no'; },
-    onSkip:function(a){ a._afinar='si'; }};
+    onSkip:function(a){ a._afinar='si'; metrica('afinar'); }};
   return nucleo.concat([puerta]).concat(abierto ? extra : []);
 }
 function mazoAbierto(t, a, mes){
@@ -831,6 +862,7 @@ function empezarPreguntas(code, miembro, tPre){
     delete ans.done; delete ans.updatedAt; delete ans.nombre; delete ans.avatar;
     if(ans._editando && ans.presMax==null && ans.presIdeal) ans.presSinMax = true;
   }
+  if(!(ans._i>0) && !ans._editando) metrica('cuestionario_inicio', 'ini.'+code);
   Flow({ who:m.nombre+' · '+tituloViaje(t), ans:ans, start:Math.max(0, (ans._i||0)), confirmClose:true, onStep:function(a, i){ a._i=i; ls('borrador.'+code, a); },
     steps:function(a){ return pasosPreguntas(t, a); },
     onDone:function(a){ guardarRespuestas(code, miembro, m.nombre, a, t); },
@@ -853,6 +885,7 @@ async function guardarRespuestas(code, miembro, nombre, a, t){
     var r1 = await db.doc('viajes2/'+code+'/priv/'+miembro).set(partes.priv);
     var r2 = await db.doc('viajes2/'+code+'/resp/'+miembro).set(partes.pub);
     ls('borrador.'+code, null); ls('mispriv.'+code, partes.priv);
+    metrica('cuestionario_fin');
     pantallaFin(code, t, false, miembro);
     // sin red quedan en la cola; el cálculo se pide cuando se guarden (alCola)
     if((r1 && r1.pendiente) || (r2 && r2.pendiente)) toast('Sin conexión: guardaremos tus respuestas en cuanto vuelva la red');
@@ -913,7 +946,9 @@ function vistaViaje(){
     else if(S.sub==='grupo') html += subGrupo(t, Z, A, soyJefe);
     else if(S.sub==='tarjeta') html += subTarjeta(t, Z, A);
     else html += subResumen(t, Z, A);
-    wire(function(){ on('[data-sub]','click',function(e,b){ S.sub=b.dataset.sub; render(); var tb=$('.tabs'); if(tb && window.scrollY>tb.offsetTop) window.scrollTo(0, tb.offsetTop-8); }); on('#b-regen','click',function(){ generar(null); }); });
+    html += botonAviso('plan-'+(S.sub||'resumen'));
+    metrica('plan_visto', 'plan.'+code);
+    wire(function(){ wireAviso(document); on('[data-sub]','click',function(e,b){ S.sub=b.dataset.sub; render(); var tb=$('.tabs'); if(tb && window.scrollY>tb.offsetTop) window.scrollTo(0, tb.offsetTop-8); }); on('#b-regen','click',function(){ generar(null); }); });
   }
   if(me && ZSTORE.iaActiva) html += '<button class="btn coral full" id="b-ia" style="margin-top:14px">'+ART.q('nota')+' Pregúntale a Zaino</button>';
   wire(function(){ on('#b-ia','click',function(){ hojaIA(t); }); on('#b-back','click',function(){ S.view='viajes'; render(); }); on('#b-resp','click',function(){ empezarPreguntas(code, me.miembro, t); }); on('#b-soy','click',function(){ if(t && t.token) unirseToken(t.token); else hojaCodigo(); }); });
@@ -1509,7 +1544,7 @@ function hojaGasto(t, g, pre){
       var er=$('#g-err',el); if(!c || !(imp>0)){ er.hidden=false; er.textContent='Pon un concepto y un importe mayor que cero.'; return; } if(!en.length){ er.hidden=false; er.textContent='Marca al menos a una persona.'; return; }
       var data={concepto:c, importe:imp, pagadoPor:pg, entre:en.length===ints.length?[]:en, ts:g?g.ts:Date.now()};
       var p = g ? db.doc('viajes2/'+t.code+'/gastos/'+g.id).set(data) : gastoCol(t.code).add(data);
-      escribir(p).then(function(r){ cerrarHoja(); toast(r && r.pendiente ? 'Sin conexión: lo guardaremos en cuanto vuelva la red' : (g?'Gasto actualizado':'Gasto añadido')); }, function(){ er.hidden=false; er.textContent=''+'No se pudo guardar: revisa la conexión y vuelve a probar.'+''; }); });
+      escribir(p).then(function(r){ if(!g && !(r && r.pendiente)) metrica('gasto_creado'); cerrarHoja(); toast(r && r.pendiente ? 'Sin conexión: lo guardaremos en cuanto vuelva la red' : (g?'Gasto actualizado':'Gasto añadido')); }, function(){ er.hidden=false; er.textContent=''+'No se pudo guardar: revisa la conexión y vuelve a probar.'+''; }); });
     on('#g-b-del','click',function(){ var z=$('#g-del',el); z.innerHTML='<div class="note">¿Seguro? No se puede deshacer.</div><div class="row" style="margin-top:8px"><button type="button" class="btn grow" id="g-si">Sí, borrar</button><button type="button" class="btn ghost grow" id="g-no">No</button></div>'; on('#g-no','click',cerrarHoja,el); on('#g-si','click',function(){ escribir(db.doc('viajes2/'+t.code+'/gastos/'+g.id).delete()).then(function(){ cerrarHoja(); toast('Gasto borrado'); }); },el); }, el);
   });
 }
@@ -1607,9 +1642,11 @@ function vistaPerfil(){
   html += '<div class="card stack" style="margin-top:12px"><div class="lab">Mis viajes</div>'+(L.length?L.map(function(v){ return '<div class="row"><button class="lnk grow" style="text-align:left" data-open="'+esc(v.code)+'">'+esc(v.titulo||v.code)+'</button><span class="m muted" style="font-size:12px">'+esc(v.code)+'</span><span id="q-'+esc(v.code)+'"><button class="btn xs ghost" data-q="'+esc(v.code)+'">Quitar</button></span></div>'; }).join(''):'<p class="muted">Ninguno todavía.</p>')+'</div>';
   html += '<details class="card" style="margin-top:12px"><summary><b>Cómo invitar a tu grupo</b></summary><div class="stack" style="margin-top:10px;font-size:14px"><p>Abre el viaje y dale a <b>Enviar por WhatsApp</b> (o copia el enlace). Quien lo abra elige su nombre y responde desde su móvil: no hace falta registrarse ni instalar nada.</p><p>Para tenerla como app: en el iPhone, Safari → Compartir → «Añadir a pantalla de inicio». En Android, Chrome → menú → «Instalar app».</p></div></details>';
   html += '<details class="card" style="margin-top:12px"><summary><b>Tus datos</b></summary><div class="stack" style="margin-top:10px;font-size:14px">'+(ZSTORE.modo==='supabase' ? '<p>Tu presupuesto y tus fechas imposibles son privados: nadie del grupo los ve, ni quien organiza. Solo se usan para calcular las propuestas.</p>' : '<p>Tu presupuesto y tus fechas imposibles no salen en ninguna pantalla: solo se usan para calcular las propuestas. Ojo: en esta versión de prueba se guardan junto al resto del viaje; en la versión final, con servidor propio, son privados de verdad.</p>')+'<p>El resto de respuestas, tus gastos y la lista sí los ve tu grupo.</p><p>Zaino no usa tus datos para publicidad ni los vende.</p><div id="z-bm"><button class="btn ghost full" id="b-borrarme">Borrar todos mis datos de Zaino</button></div></div></details>';
+  html += botonAviso('perfil');
   html += '<div id="reset" style="margin-top:12px"><button class="btn ghost full" id="b-reset">Borrar los datos de este móvil</button></div>';
   html += '<p class="muted" style="font-size:12px;margin-top:14px;text-align:center">Los planes son sitios reales con su enlace o su mapa; algunos aún sin fuente oficial. Horarios y precios cambian: comprobadlos siempre en el enlace antes de ir o pagar.</p>';
   wire(function(){
+    wireAviso(document);
     var inp=$('#i-nombre'); inp.addEventListener('change',function(){ var q=perfil(); q.nombre=inp.value.trim(); ls('perfil',q); toast('Nombre guardado'); });
     $('#i-foto').addEventListener('change',function(e){ var f=e.target.files&&e.target.files[0]; if(!f) return; var rd=new FileReader(); rd.onload=function(){ var im=new Image(); im.onload=function(){ var c=document.createElement('canvas'); c.width=c.height=128; var x=c.getContext('2d'); var s=Math.min(im.width,im.height); x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,128,128); var q=perfil(); q.foto=c.toDataURL('image/jpeg',0.78); ls('perfil',q); render(); toast('Foto guardada'); }; im.src=rd.result; }; rd.readAsDataURL(f); });
     on('#b-sinfoto','click',function(){ var q=perfil(); q.foto=''; ls('perfil',q); render(); });
