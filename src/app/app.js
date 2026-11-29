@@ -18,7 +18,7 @@ function idOk(s){ return /^m[0-9]{1,3}$/.test(String(s)); }
 function $(sel, root){ return (root||document).querySelector(sel); }
 function $$(sel, root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
 function on(sel, ev, fn, root){ $$(sel, root).forEach(function(el){ el.addEventListener(ev, function(e){ fn(e, el); }); }); }
-function ls(k, v){ try{ if(v===undefined){ var x=localStorage.getItem('zaino.'+k); return x?JSON.parse(x):null; } if(v===null) localStorage.removeItem('zaino.'+k); else localStorage.setItem('zaino.'+k, JSON.stringify(v)); }catch(e){ return null; } }
+// ls(k[, v]) y lsAvisa(k, v, avisar): en src/app/almacen.js (guardar devuelve true/false).
 function toast(msg){ var t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(function(){ t.remove(); }, 2600); }
 function genCode(){ var A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s=''; var arr=new Uint8Array(6); try{ crypto.getRandomValues(arr); }catch(e){ for(var j=0;j<6;j++) arr[j]=Math.floor(Math.random()*256); } for(var i=0;i<6;i++) s+=A[arr[i]%A.length]; return s; }
 function cap(s){ s=String(s||''); return s.charAt(0).toUpperCase()+s.slice(1); }
@@ -455,7 +455,7 @@ function crearViaje(){
   var p=perfil();
   var ans = ls('borrador.crear') || {yo:p.nombre||'', titulo:'', integrantes:[], destModo:'no', destinos:[], fModo:'abierto', inicio:'', fin:'', mes:0, dias:0, presupuesto:350, presSin:false, obs:''};
   var colores=['#EFC65B','#4EAAA0','#F47762','#22B8A7','#F28C28','#8E7CFF'];
-  Flow({ who:'Nuevo viaje', ans:ans, confirmClose:true, onStep:function(a){ ls('borrador.crear', a); },
+  Flow({ who:'Nuevo viaje', ans:ans, confirmClose:true, onStep:function(a){ lsAvisa('borrador.crear', a, toast); },
     steps:function(a){ return [
       {id:'yo', bg:colores[0], t:['Vamos a montar','el viaje'], s:'Primero, ¿cómo te llamas? Tú serás quien organiza.',
         html:function(a){ return '<label class="f">Tu nombre<input type="text" id="i-yo" maxlength="24" value="'+esc(a.yo)+'" placeholder="Tu nombre"></label><label class="f">Nombre del viaje (opcional)<input type="text" id="i-tit" maxlength="40" value="'+esc(a.titulo)+'" placeholder="Ej. Escapada de Pascua"></label>'; },
@@ -863,7 +863,7 @@ function empezarPreguntas(code, miembro, tPre){
     if(ans._editando && ans.presMax==null && ans.presIdeal) ans.presSinMax = true;
   }
   if(!(ans._i>0) && !ans._editando) metrica('cuestionario_inicio', 'ini.'+code);
-  Flow({ who:m.nombre+' · '+tituloViaje(t), ans:ans, start:Math.max(0, (ans._i||0)), confirmClose:true, onStep:function(a, i){ a._i=i; ls('borrador.'+code, a); },
+  Flow({ who:m.nombre+' · '+tituloViaje(t), ans:ans, start:Math.max(0, (ans._i||0)), confirmClose:true, onStep:function(a, i){ a._i=i; lsAvisa('borrador.'+code, a, toast); },
     steps:function(a){ return pasosPreguntas(t, a); },
     onDone:function(a){ guardarRespuestas(code, miembro, m.nombre, a, t); },
     onClose:function(){} });
@@ -1648,8 +1648,8 @@ function vistaPerfil(){
   html += '<p class="muted" style="font-size:12px;margin-top:14px;text-align:center">Los planes son sitios reales con su enlace o su mapa; algunos aún sin fuente oficial. Horarios y precios cambian: comprobadlos siempre en el enlace antes de ir o pagar.</p>';
   wire(function(){
     wireAviso(document);
-    var inp=$('#i-nombre'); inp.addEventListener('change',function(){ var q=perfil(); q.nombre=inp.value.trim(); ls('perfil',q); toast('Nombre guardado'); });
-    $('#i-foto').addEventListener('change',function(e){ var f=e.target.files&&e.target.files[0]; if(!f) return; var rd=new FileReader(); rd.onload=function(){ var im=new Image(); im.onload=function(){ var c=document.createElement('canvas'); c.width=c.height=128; var x=c.getContext('2d'); var s=Math.min(im.width,im.height); x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,128,128); var q=perfil(); q.foto=c.toDataURL('image/jpeg',0.78); ls('perfil',q); render(); toast('Foto guardada'); }; im.src=rd.result; }; rd.readAsDataURL(f); });
+    var inp=$('#i-nombre'); inp.addEventListener('change',function(){ var q=perfil(); q.nombre=inp.value.trim(); toast(ls('perfil',q) ? 'Nombre guardado' : 'No se ha podido guardar en este móvil'); });
+    $('#i-foto').addEventListener('change',function(e){ var f=e.target.files&&e.target.files[0]; if(!f) return; var rd=new FileReader(); rd.onload=function(){ var im=new Image(); im.onload=function(){ var c=document.createElement('canvas'); c.width=c.height=128; var x=c.getContext('2d'); var s=Math.min(im.width,im.height); x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,128,128); var q=perfil(); q.foto=c.toDataURL('image/jpeg',0.78); var okf=ls('perfil',q); render(); toast(okf ? 'Foto guardada' : 'No se ha podido guardar la foto en este móvil (¿sin espacio?)'); }; im.src=rd.result; }; rd.readAsDataURL(f); });
     on('#b-sinfoto','click',function(){ var q=perfil(); q.foto=''; ls('perfil',q); render(); });
     on('[data-open]','click',function(e,b){ abrirViaje(b.dataset.open); });
     on('[data-q]','click',function(e,b){ var c=b.dataset.q; var z=$('#q-'+c); z.innerHTML='<button class="btn xs" data-qs="'+esc(c)+'">Sí, quitar</button>'; on('[data-qs]','click',function(){ quitarMiViaje(c); render(); toast('Quitado de este móvil'); }, z); });
