@@ -96,13 +96,15 @@ function avisoRed(){
 }
 window.addEventListener('offline', function(){ redOculta=false; avisoRed(); });
 // «Pendiente de guardar (n)» mientras haya escrituras en la cola; «Guardado» un momento cuando se vacía.
-var pendT=null, pendAntes=0;
+var pendT=null, pendAntes=0, huboFallo=false;
 function avisoPend(n, fallidas){
+  if(fallidas) huboFallo=true;   // se recuerda entre lotes: si algo se descartó, no decimos solo «Guardado»
   var b=$('#pend-aviso');
   if(!b){ b=document.createElement('div'); b.id='pend-aviso'; b.className='pend-aviso'; b.setAttribute('role','status'); document.body.appendChild(b); }
   clearTimeout(pendT);
   if(n>0){ b.textContent='Pendiente de guardar ('+n+')'; b.classList.remove('ok'); }
   else if(fallidas){ b.textContent='Hay cambios que no se han podido guardar'; b.classList.remove('ok'); }
+  else if(pendAntes>0 && huboFallo){ huboFallo=false; b.textContent='Guardado lo demás · un cambio no se pudo guardar'; b.classList.remove('ok'); pendT=setTimeout(function(){ b.textContent=''; }, 5000); }
   else if(pendAntes>0){ b.textContent='Guardado'; b.classList.add('ok'); pendT=setTimeout(function(){ b.textContent=''; b.classList.remove('ok'); }, 2600); }
   pendAntes=n;
 }

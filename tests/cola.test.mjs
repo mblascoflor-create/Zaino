@@ -105,5 +105,28 @@ for (const previo of [false,true]) {
   try { await cola.escribir(op); } catch(e) { error=true; }
   ok(error && cola.total()===(previo?1:0),'9. Cuota agotada: rechazo sin falso pendiente, cola previa='+previo);
 }
+// 10. Si falla el almacenamiento local DURANTE el vaciado, la cola no se queda bloqueada y se recupera.
+{ const mem = new Map(), servidor = new Map(), timers = [], avisos = []; let bloqueado=false, online=false;
+  const cola=ZCOLA.crear({almacen:{get:k=>mem.has(k)?JSON.parse(mem.get(k)):null,set:(k,v)=>{if(bloqueado)throw new Error('QuotaExceededError');mem.set(k,JSON.stringify(v));},del:k=>{if(bloqueado)throw new Error('SecurityError');mem.delete(k);},keys:()=>[...mem.keys()]},
+    ejecutar:op=>online?(servidor.set(op.path,op.data),Promise.resolve()):Promise.reject({message:'Failed to fetch'}),
+    offline:()=>!online, programar:(fn,ms)=>{timers.push({fn,ms});return timers.length;}, cancelar:()=>{}, alCambiar:i=>avisos.push(i), aleatorio:n=>new Uint8Array(crypto.randomBytes(n))});
+  await cola.escribir({t:'set',path:'viajes2/ABC123/resp/m1',data:{a:1}});
+  await cola.escribir({t:'set',path:'viajes2/ABC123/resp/m2',data:{a:2}});
+  online=true; bloqueado=true; timers.length=0;
+  let r, error=false; try { r = await cola.vaciar(); } catch(e) { error=true; }
+  ok(!error && r.errorLocal && cola.total()===2 && timers.length===1, '10. Fallo local al vaciar: no lanza, no pierde nada y programa un reintento', r);
+  ok(avisos.at(-1).errorLocal && avisos.at(-1).n===2, '10. y avisa con lo que sigue pendiente');
+  bloqueado=false; const r2 = await cola.vaciar();
+  ok(r2.pendientes===0 && cola.total()===0 && servidor.size===2, '10. Al recuperarse el almacenamiento, la siguiente vuelta lo guarda todo (no queda bloqueada)', r2);
+}
+// 11. Si no se puede borrar la última escritura de la cola, no se reenvía en bucle
+{ const mem = new Map(); let envios=0, bloqueado=true;
+  const cola=ZCOLA.crear({almacen:{get:k=>mem.has(k)?JSON.parse(mem.get(k)):null,set:(k,v)=>mem.set(k,JSON.stringify(v)),del:k=>{if(bloqueado)throw new Error('SecurityError');mem.delete(k);},keys:()=>[...mem.keys()]},
+    ejecutar:()=>{ envios++; return envios===1?Promise.reject({message:'Failed to fetch'}):Promise.resolve(); }, offline:()=>false,
+    programar:()=>1, cancelar:()=>{}, aleatorio:n=>new Uint8Array(crypto.randomBytes(n))});
+  await cola.escribir({t:'set',path:'viajes2/ABC123/resp/m1',data:{a:1}});
+  const r = await cola.vaciar();
+  ok(envios===2 && r.errorLocal && cola.total()===1, '11. Sin poder borrar la última: un solo reenvío y queda para el reintento (sin bucle)', {envios});
+}
 console.log(fallos ? '\n' + fallos + ' fallos' : '\nCola sin conexión: todo bien');
 process.exit(fallos ? 1 : 0);
