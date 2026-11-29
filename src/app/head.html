@@ -320,6 +320,10 @@ details>summary{cursor:pointer;font-weight:700}
 .sheet-nuevo:empty{display:none}
 .red-aviso{position:fixed;top:0;left:0;right:0;z-index:95;display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:env(safe-area-inset-top,0px) 4px 0 16px;background:var(--ink);color:var(--paper);font-weight:800;font-size:14px;text-align:center}
 .red-aviso:empty{display:none}
+.pend-aviso{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:8px;z-index:96;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:6px 12px;font-weight:800;font-size:13px;max-width:60vw}
+.pend-aviso:empty{display:none}
+.pend-aviso.ok{background:var(--ink);color:var(--paper)}
+body.sin-red .pend-aviso{top:calc(52px + env(safe-area-inset-top,0px))}
 .red-x{min-width:44px;min-height:44px;appearance:none;border:0;background:transparent;color:inherit;font-size:22px;line-height:1;cursor:pointer}
 body.sin-red .sheet-nuevo{top:calc(56px + env(safe-area-inset-top,0px))}
 body.sin-red #app{margin-top:44px}
