@@ -51,7 +51,7 @@ var ZCOLA = (function(){
     function codigos(){ return alm.keys().filter(function(k){ return k.indexOf(PREFIJO)===0; }).map(function(k){ return k.slice(PREFIJO.length); }); }
     function total(){ return codigos().reduce(function(s,c){ return s+leer(c).length; }, 0); }
     function avisar(x){ if(o.alCambiar) try{ o.alCambiar(Object.assign({n:total()}, x||{})); }catch(e){} }
-    function encolar(op){ var l=leer(op.code); l.push(op); escribirCola(op.code, l); }
+    function encolar(op){ var l=leer(op.code).concat([op]); escribirCola(op.code, l); }
     function quitar(op){ escribirCola(op.code, leer(op.code).filter(function(x){ return x.qid!==op.qid; })); }
     function programar(ms){ if(timer!=null) return; timer = o.programar(function(){ timer=null; vaciar(); }, ms); }
     function esperaSiguiente(){ intento++; return Math.min(maxMs, base*Math.pow(2, intento-1)); }
