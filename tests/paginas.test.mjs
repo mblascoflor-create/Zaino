@@ -1,6 +1,8 @@
 // Páginas guía (SEO): se generan en dist/ con FAQ, JSON-LD válido, sin recursos externos y en el sitemap.
 import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert/strict'; import { execFileSync } from 'node:child_process';
-const H = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+import { fileURLToPath } from 'node:url';
+import { datosExplorador, renderExplorador, tarifasVigentes } from '../tools/explorar-italia.mjs';
+const H = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 execFileSync(process.execPath, [path.join(H, 'tools/build.mjs')], { stdio: 'ignore' });
 const D = f => fs.readFileSync(path.join(H, 'dist', f), 'utf8');
 
@@ -31,3 +33,23 @@ const app = D('app.js');
 assert.ok(app.includes('href="organizar-viaje-en-grupo.html"'), 'la portada enlaza la guía');
 assert.ok(fs.existsSync(path.join(H, 'dist', 'organizar-viaje-en-grupo.html')), 'el enlace apunta a una página que existe');
 console.log('OK enlace a la guía desde la portada');
+
+const biblioteca = JSON.parse(D('biblioteca.json'));
+assert.equal(datosExplorador(biblioteca).size, 30);
+const template = fs.readFileSync(path.join(H, 'src/paginas/explorar-italia.html'), 'utf8');
+const italia = renderExplorador(template, biblioteca, '2026-12-02');
+assert.equal([...italia.matchAll(/data-ciudad="[^"]+"/g)].length, 30);
+assert.match(italia, /Bologna Centrale → Firenze Santa Maria Novella/);
+assert.match(italia, /Consulta tarifa y horarios del tren/);
+assert.match(italia, /Consulta tarifa<\/a>/);
+assert.match(italia, /<strong>0\s?€<\/strong>/);
+assert.match(italia, /<strong>30\s?€<\/strong>/);
+assert.doesNotMatch(italia, /__(?:FOTO|TREN|PILOTO|RUTAS|CIUDADES)__/);
+assert.match(app, /href="explorar-italia\.html"/);
+assert.match(sm, /\/explorar-italia<\/loc>/);
+const precio = {calidad:'verificado', min:0, max:0, concepto:'Entrada general', moneda:'EUR', comprobado:'2026-12-02', fuente:'https://example.com/producto'};
+assert.equal(tarifasVigentes(precio, '2026-12-02').length, 1);
+assert.equal(tarifasVigentes(precio, '2027-01-02').length, 0);
+assert.equal(tarifasVigentes({...precio, fuente:'javascript:alert(1)'}, '2026-12-02').length, 0);
+assert.equal(tarifasVigentes({...precio, max:9}, '2026-12-02').length, 0);
+console.log('OK explorador de Italia: 30 ciudades, ruta piloto y tarifas verificadas');

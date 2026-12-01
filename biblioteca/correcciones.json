@@ -130,11 +130,11 @@
     "_nota": "2026-11-29: Ficha de italia.it abierta: es el Castello Sforzesco; remite a milanocastello.it para precios y horarios (no comprobados)."
    },
    "cenacolo": {
-    "fuente": "https://cultura.gov.it/luogo/museo-del-cenacolo-vinciano",
-    "verificado_en": "2026-11-29",
+    "fuente": "https://cenacolovinciano.org/info/",
+    "verificado_en": "2026-12-02",
     "verificado_via": "fetch",
-    "_nota": "2026-11-29: Ficha oficial del Ministerio de Cultura abierta (sustituye la búsqueda de GetYourGuide como enlace).",
-    "enlace": "https://cultura.gov.it/luogo/museo-del-cenacolo-vinciano",
+    "_nota": "Se abrió la ficha oficial de la actividad. La disponibilidad de cada fecha se consulta con el operador.",
+    "enlace": "https://cenacolovinciano.org/info/",
     "enlace_tipo": "oficial",
     "consejo": "Reserva obligatoria con semanas de antelación; sin entrada no se entra. Cierra los lunes.",
     "precio": {
@@ -142,10 +142,20 @@
      "min": 2,
      "max": 15,
      "moneda": "EUR",
-     "concepto": "15 € entrada completa; 2 € ciudadanos italianos y de la UE de 18 a 25 años",
-     "fuente": "https://cultura.gov.it/luogo/museo-del-cenacolo-vinciano",
-     "comprobado": "2026-11-29",
-     "nota": "Reserva obligatoria para todos los tipos de entrada."
+     "concepto": "General · última cena / Reducida · según requisitos del museo",
+     "fuente": "https://cenacolovinciano.org/info/",
+     "comprobado": "2026-12-02",
+     "nota": "Reserva obligatoria. Las actividades guiadas pueden llevar suplemento.",
+     "tarifas": [
+      {
+       "importe": 15,
+       "concepto": "General · última cena"
+      },
+      {
+       "importe": 2,
+       "concepto": "Reducida · según requisitos del museo"
+      }
+     ]
     }
    },
    "como-lago": {
@@ -206,22 +216,76 @@
     "_nota": "Web oficial de ATB (transporte de Bérgamo) abierta: sección de funiculares a Città Alta. No da tarifa individual ni horario: sin verificar.",
     "verificado_en": "2026-11-29",
     "verificado_via": "fetch"
+   },
+   "duomo-terrazas": {
+    "fuente": "https://www.duomomilano.it/aggiornamenti-modalita-di-accesso-complesso-monumentale-2025/",
+    "enlace": "https://www.duomomilano.it/aggiornamenti-modalita-di-accesso-complesso-monumentale-2025/",
+    "enlace_tipo": "oficial",
+    "verificado_en": "2026-12-02",
+    "verificado_via": "fetch",
+    "precio": {
+     "calidad": "verificado",
+     "min": 16,
+     "max": 26,
+     "moneda": "EUR",
+     "concepto": "Combo · acceso por escalera / Combo · acceso por ascensor / Solo terrazas · escalera, adulto / Solo terrazas · ascensor, adulto",
+     "fuente": "https://www.duomomilano.it/aggiornamenti-modalita-di-accesso-complesso-monumentale-2025/",
+     "comprobado": "2026-12-02",
+     "nota": "La taquilla electrónica mostró una cola durante la revisión. Comprueba plaza y franja en la web del Duomo.",
+     "tarifas": [
+      {
+       "importe": 22,
+       "concepto": "Combo · acceso por escalera"
+      },
+      {
+       "importe": 26,
+       "concepto": "Combo · acceso por ascensor"
+      },
+      {
+       "importe": 16,
+       "concepto": "Solo terrazas · escalera, adulto"
+      },
+      {
+       "importe": 18,
+       "concepto": "Solo terrazas · ascensor, adulto"
+      }
+     ]
+    },
+    "_nota": "Se abrió la ficha oficial de la actividad. La disponibilidad de cada fecha se consulta con el operador."
    }
   },
   "toscana": {
    "uffizi": {
     "precio": {
      "calidad": "verificado",
-     "min": 25,
+     "min": 2,
      "max": 29,
      "moneda": "EUR",
-     "concepto": "entrada general: 29 € si se compra antes, 25 € el mismo día; existe una entrada 'reducida' de 2 € cuya elegibilidad la página no detalla",
-     "fuente": "https://uffizi.it/en/tickets",
-     "comprobado": "2026-11-27",
-     "nota": "Sin fecha de vigencia en la tabla de precios. No se afirma que la reducida sea para 18-25."
+     "concepto": "General · compra el día de la visita / General · compra por adelantado / Reducida · categorías admitidas",
+     "fuente": "https://www.uffizi.it/pagine/prezzi-biglietti",
+     "comprobado": "2026-12-02",
+     "nota": "El portal oficial confirma disponibilidad y horario al seleccionar fecha.",
+     "tarifas": [
+      {
+       "importe": 25,
+       "concepto": "General · compra el día de la visita"
+      },
+      {
+       "importe": 29,
+       "concepto": "General · compra por adelantado"
+      },
+      {
+       "importe": 2,
+       "concepto": "Reducida · categorías admitidas"
+      }
+     ]
     },
-    "verificado_en": "2026-11-27",
-    "verificado_via": "fetch"
+    "verificado_en": "2026-12-02",
+    "verificado_via": "fetch",
+    "fuente": "https://www.uffizi.it/pagine/prezzi-biglietti",
+    "enlace": "https://www.uffizi.it/biglietti",
+    "enlace_tipo": "oficial",
+    "_nota": "Se abrió la ficha oficial de la actividad. La disponibilidad de cada fecha se consulta con el operador."
    },
    "accademia-david": {
     "fuente": "https://cultura.gov.it/luogo/galleria-dell-accademia-di-firenze-1",
@@ -242,12 +306,36 @@
     "verificado_via": "fetch"
    },
    "duomo-florencia": {
-    "fuente": "https://duomo.firenze.it/en/720/brune",
-    "enlace": "https://duomo.firenze.it/en/720/brune",
-    "enlace_tipo": "oficial",
-    "_nota": "Web oficial de la Opera di Santa Maria del Fiore abierta: el Brunelleschi Pass incluye cúpula (463 escalones, sin ascensor, hora fija), campanario, baptisterio, museo y cripta; desde el 1/3/2025 piden documento de identidad. Sustituye la búsqueda de GetYourGuide. La página de tarifas no muestra precios en texto: precio sin verificar.",
-    "verificado_en": "2026-11-29",
-    "verificado_via": "fetch"
+    "fuente": "https://duomo.firenze.it/it/visita/organizza-la-tua-visita",
+    "enlace": "https://tickets.duomo.firenze.it/it/prodotto/biglietti/brunelleschi-pass/3006/13344",
+    "enlace_tipo": "reserva",
+    "_nota": "Se abrió la ficha oficial de la actividad. La disponibilidad de cada fecha se consulta con el operador.",
+    "verificado_en": "2026-12-02",
+    "verificado_via": "fetch",
+    "precio": {
+     "calidad": "verificado",
+     "min": 0,
+     "max": 30,
+     "moneda": "EUR",
+     "concepto": "Brunelleschi Pass · general / Brunelleschi Pass · de 7 a 14 años / Brunelleschi Pass · de 0 a 6 años",
+     "fuente": "https://duomo.firenze.it/it/visita/organizza-la-tua-visita",
+     "comprobado": "2026-12-02",
+     "nota": "El pase es nominativo y el horario seleccionado corresponde a la cúpula. La entrada a la catedral es gratuita.",
+     "tarifas": [
+      {
+       "importe": 30,
+       "concepto": "Brunelleschi Pass · general"
+      },
+      {
+       "importe": 12,
+       "concepto": "Brunelleschi Pass · de 7 a 14 años"
+      },
+      {
+       "importe": 0,
+       "concepto": "Brunelleschi Pass · de 0 a 6 años"
+      }
+     ]
+    }
    },
    "santa-croce": {
     "fuente": "https://www.santacroceopera.it/en/organise-your-visit",
@@ -357,12 +445,32 @@
     "verificado_via": "fetch"
    },
    "coliseo-foro": {
-    "fuente": "https://colosseo.it/orari-e-biglietti/",
-    "enlace": "https://colosseo.it/orari-e-biglietti/",
+    "fuente": "https://colosseo.it/en/tickets/colosseum-roman-forum-palatine/",
+    "enlace": "https://colosseo.it/en/tickets/colosseum-roman-forum-palatine/",
     "enlace_tipo": "oficial",
-    "_nota": "Web oficial del Parco archeologico del Colosseo abierta: horario de invierno 8:30-16:30 (25/10/2026-28/02/2027), último acceso 15:30. La página no da precios (se venden en ticketing.colosseo.it): precio sin verificar.",
-    "verificado_en": "2026-11-29",
-    "verificado_via": "fetch"
+    "_nota": "Se abrió la ficha oficial de la actividad. La disponibilidad de cada fecha se consulta con el operador.",
+    "verificado_en": "2026-12-02",
+    "verificado_via": "fetch",
+    "precio": {
+     "calidad": "verificado",
+     "min": 2,
+     "max": 18,
+     "moneda": "EUR",
+     "concepto": "General · Coliseo, Foro y Palatino (24 h) / Reducida UE · requisitos de edad del parque",
+     "fuente": "https://colosseo.it/en/tickets/colosseum-roman-forum-palatine/",
+     "comprobado": "2026-12-02",
+     "nota": "Entrada nominativa y con hora. Este producto no incluye la arena.",
+     "tarifas": [
+      {
+       "importe": 18,
+       "concepto": "General · Coliseo, Foro y Palatino (24 h)"
+      },
+      {
+       "importe": 2,
+       "concepto": "Reducida UE · requisitos de edad del parque"
+      }
+     ]
+    }
    },
    "trevi-panteon": {
     "fuente": "https://cultura.gov.it/luogo/pantheon",
@@ -475,16 +583,30 @@
    "pompeya": {
     "precio": {
      "calidad": "verificado",
-     "min": 2,
-     "max": 20,
+     "min": 20,
+     "max": 25,
      "moneda": "EUR",
-     "concepto": "20 € solo la ciudad antigua de Pompeya; 2 € para ciudadanos UE de 18 a menos de 25 años",
-     "fuente": "https://pompeiisites.org/en/visiting-info/timetables-and-tickets/",
-     "comprobado": "2026-11-27",
-     "nota": "Las villas suburbanas no están incluidas."
+     "concepto": "Pompeii Express · ciudad antigua / Pompeii+ · incluye recintos suburbanos",
+     "fuente": "https://pompeiisites.org/info-per-la-visita/orari-e-tariffe/",
+     "comprobado": "2026-12-02",
+     "nota": "Tarifas de adulto publicadas. Una entrada nominativa y un único acceso.",
+     "tarifas": [
+      {
+       "importe": 20,
+       "concepto": "Pompeii Express · ciudad antigua"
+      },
+      {
+       "importe": 25,
+       "concepto": "Pompeii+ · incluye recintos suburbanos"
+      }
+     ]
     },
-    "verificado_en": "2026-11-27",
-    "verificado_via": "fetch"
+    "verificado_en": "2026-12-02",
+    "verificado_via": "fetch",
+    "fuente": "https://pompeiisites.org/info-per-la-visita/orari-e-tariffe/",
+    "enlace": "https://pompeiisites.org/acquista-i-biglietti/",
+    "enlace_tipo": "oficial",
+    "_nota": "Se abrió la ficha oficial de la actividad. La disponibilidad de cada fecha se consulta con el operador."
    },
    "mann": {
     "fuente": "https://cultura.gov.it/luogo/museo-archeologico-nazionale-di-napoli-1",
@@ -771,9 +893,25 @@
     "enlace": "https://www.bolognawelcome.com/en/places/religious-buildings/sanctuary-of-san-luca-eng",
     "enlace_tipo": "oficial",
     "consejo": "Llevad agua y zapatillas cómodas: son unos 4 km de pórtico (más de 600 arcos) desde Porta Saragozza. El santuario es gratis y cierra a las 18:00 (media hora más tarde de marzo a octubre).",
-    "_nota": "Ficha de Bologna Welcome abierta: entrada libre, 7:00-18:00, más de 600 arcos y 4 km.",
-    "verificado_en": "2026-11-29",
-    "verificado_via": "fetch"
+    "_nota": "Se abrió la ficha oficial de la actividad. La disponibilidad de cada fecha se consulta con el operador.",
+    "verificado_en": "2026-12-02",
+    "verificado_via": "fetch",
+    "precio": {
+     "calidad": "verificado",
+     "min": 0,
+     "max": 0,
+     "moneda": "EUR",
+     "concepto": "Entrada general · santuario",
+     "fuente": "https://www.bolognawelcome.com/en/places/religious-buildings/sanctuary-of-san-luca-eng",
+     "comprobado": "2026-12-02",
+     "nota": "La cúpula es un producto distinto. La visita puede limitarse durante los oficios.",
+     "tarifas": [
+      {
+       "importe": 0,
+       "concepto": "Entrada general · santuario"
+      }
+     ]
+    }
    },
    "santo-stefano": {
     "fuente": "https://www.bolognawelcome.com/it/luoghi/edifici-religiosi/complesso-di-santo-stefano",
@@ -845,6 +983,62 @@
     "_nota": "Web oficial (Comune di Rimini) abierta: Castel Sismondo 10-13 y 16-19, Palazzo del Fulgor 10-19, cerrado los lunes salvo festivos. Precio en otra página no comprobada.",
     "verificado_en": "2026-11-29",
     "verificado_via": "fetch"
+   },
+   "torre-reloj-bolonia": {
+    "fuente": "https://www.bolognawelcome.com/en/experiences/300685/Visita-alla-Torre-dell-Orologio-e-alle-Collezioni-Comunali-d-Arte",
+    "enlace": "https://www.bolognawelcome.com/en/experiences/300685/Visita-alla-Torre-dell-Orologio-e-alle-Collezioni-Comunali-d-Arte",
+    "enlace_tipo": "oficial",
+    "verificado_en": "2026-12-02",
+    "verificado_via": "fetch",
+    "precio": {
+     "calidad": "verificado",
+     "min": 7,
+     "max": 10,
+     "moneda": "EUR",
+     "concepto": "General · Torre y Colecciones / Reducida · universitarios y otras categorías",
+     "fuente": "https://www.bolognawelcome.com/en/experiences/300685/Visita-alla-Torre-dell-Orologio-e-alle-Collezioni-Comunali-d-Arte",
+     "comprobado": "2026-12-02",
+     "nota": "Reserva obligatoria. La última terraza se alcanza por una escalera estrecha.",
+     "tarifas": [
+      {
+       "importe": 10,
+       "concepto": "General · Torre y Colecciones"
+      },
+      {
+       "importe": 7,
+       "concepto": "Reducida · universitarios y otras categorías"
+      }
+     ]
+    },
+    "_nota": "Se abrió la ficha oficial de la actividad. La disponibilidad de cada fecha se consulta con el operador."
+   },
+   "plaza-maggiore": {
+    "fuente": "https://www.bolognawelcome.com/en/places/religious-buildings/basilica-of-san-petronio-eng",
+    "enlace": "https://www.basilicadisanpetronio.org/en/info-and-opening-hours/",
+    "enlace_tipo": "oficial",
+    "verificado_en": "2026-12-02",
+    "verificado_via": "fetch",
+    "precio": {
+     "calidad": "verificado",
+     "min": 0,
+     "max": 2,
+     "moneda": "EUR",
+     "concepto": "Entrada individual · basílica de San Petronio / Grupos de intercambio y otros grupos · consultar exenciones",
+     "fuente": "https://www.bolognawelcome.com/en/places/religious-buildings/basilica-of-san-petronio-eng",
+     "comprobado": "2026-12-02",
+     "nota": "Importes de la basílica: visitas especiales aparte. Entrada accesible por Via de’ Pignattari.",
+     "tarifas": [
+      {
+       "importe": 0,
+       "concepto": "Entrada individual · basílica de San Petronio"
+      },
+      {
+       "importe": 2,
+       "concepto": "Grupos de intercambio y otros grupos · consultar exenciones"
+      }
+     ]
+    },
+    "_nota": "Se abrió la ficha oficial de la actividad. La disponibilidad de cada fecha se consulta con el operador."
    }
   },
   "liguria-cinque-terre": {
@@ -1178,6 +1372,36 @@
     "_nota": "Web del Consorzio Venezia e il suo Lido abierta (con logos de la Región del Véneto): habla de las playas libres y equipadas del Lido.",
     "verificado_en": "2026-11-29",
     "verificado_via": "fetch"
+   }
+  },
+  "piamonte": {
+   "museo-egizio": {
+    "fuente": "https://www.museoegizio.it/it/visita/organizza-la-tua-visita/",
+    "enlace": "https://www.museoegizio.it/it/visita/organizza-la-tua-visita/biglietti/",
+    "enlace_tipo": "oficial",
+    "verificado_en": "2026-12-02",
+    "verificado_via": "fetch",
+    "precio": {
+     "calidad": "verificado",
+     "min": 3,
+     "max": 18,
+     "moneda": "EUR",
+     "concepto": "General · Museo Egizio / Reducida · estudiantes universitarios, edad 15–18 o Carta Giovani Nazionale",
+     "fuente": "https://www.museoegizio.it/it/visita/organizza-la-tua-visita/",
+     "comprobado": "2026-12-02",
+     "nota": "Consulta las condiciones y la franja en la taquilla del museo.",
+     "tarifas": [
+      {
+       "importe": 18,
+       "concepto": "General · Museo Egizio"
+      },
+      {
+       "importe": 3,
+       "concepto": "Reducida · estudiantes universitarios, edad 15–18 o Carta Giovani Nazionale"
+      }
+     ]
+    },
+    "_nota": "Se abrió la ficha oficial de la actividad. La disponibilidad de cada fecha se consulta con el operador."
    }
   }
  },

@@ -21,6 +21,33 @@ var ENG = (function(){
   function iataDe(s){ var m=String(s||'').match(/\(([A-Z]{3})\)/); return m?m[1]:(/^[A-Z]{3}$/.test(s)?s:null); }
 
   /* ---------- 1. Normalizar una zona (acepta biblioteca v73 y v2) ---------- */
+  function enlaceSeguro(valor){
+    if(typeof valor!=='string' || !/^https:\/\/[^\s]+$/i.test(valor)) return '';
+    var host=valor.slice(8).split(/[\/?#]/)[0];
+    return /^(?:[a-z0-9-]+\.)+[a-z0-9-]+(?::\d+)?$/i.test(host) ? valor : '';
+  }
+  function fechaTarifa(fecha){
+    if(typeof fecha!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return NaN;
+    var ms=Date.parse(fecha+'T00:00:00Z');
+    return isFinite(ms) && new Date(ms).toISOString().slice(0,10)===fecha ? ms : NaN;
+  }
+  function tarifasPublicadas(precio, hoy){
+    if(!precio || precio.calidad!=='verificado') return [];
+    var fechaHoy = fechaTarifa(hoy || new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()));
+    var registros = Array.isArray(precio.tarifas) ? precio.tarifas : [];
+    if(!registros.length && precio.min===precio.max) registros=[{importe:precio.min}];
+    return registros.reduce(function(out, reg){
+      if(!reg || typeof reg.importe!=='number' || !isFinite(reg.importe) || reg.importe<0) return out;
+      var moneda=reg.moneda || precio.moneda, concepto=reg.concepto || precio.concepto;
+      var fuente=enlaceSeguro(reg.fuente || precio.fuente), comprobado=reg.comprobado || precio.comprobado;
+      var vigente=reg.vigente_hasta || precio.vigente_hasta;
+      var edad=fechaHoy-fechaTarifa(comprobado);
+      if(!/^[A-Z]{3}$/.test(moneda||'') || !concepto || !fuente || !(edad>=0 && edad<=30*86400000)) return out;
+      if(vigente && !(fechaTarifa(vigente)>=fechaHoy)) return out;
+      out.push({importe:reg.importe, moneda:moneda, concepto:concepto, fuente:fuente, comprobado:comprobado, nota:reg.nota||precio.nota||''});
+      return out;
+    }, []);
+  }
   function normalizar(z){
     var M = (typeof META!=='undefined' && META[z.id]) || {};
     var baseNombre = (typeof BASE_FALLBACK!=='undefined' && BASE_FALLBACK[z.id]) || z.nombre;
@@ -66,6 +93,7 @@ var ENG = (function(){
         tipo:tipoOk(a.tipo), tipos:(a.tipos_extra||[]).map(tipoOk), duracion:a.duracion||'medio_dia', momento:a.momento||'cualquiera',
         coste:a.coste||'bajo', coche:!!a.requiere_coche, reserva:!!a.requiere_reserva, esfuerzo:a.esfuerzo||'medio', ambiente:a.ambiente||'mixto',
         meses:a.meses||null, descripcion:a.descripcion||'', consejo:a.consejo||'', enlace:a.enlace||'', enlace_tipo:a.enlace_tipo||'mapa', maps:a.maps||maps(a.nombre+', '+(a.donde||bases[0].nombre)), fuente:a.fuente||'', consejoGuia:a.consejo_guia||'', fuentesGuia:a.fuentes_guia||[], tours:a.tours||[], geo:geoOk(a.geo), extra:!!a.extra, icono:!!a.icono,
+        precio:a.precio||null, enlace_abierto:a.verificado_via==='fetch',
         paradas:(a.paradas||[]).filter(function(p){ return p && p.nombre && geoOk(p.geo); }).map(function(p){ return {nombre:p.nombre, geo:geoOk(p.geo), nota:p.nota||'', maps:p.maps||maps(p.nombre+', '+(a.donde||bases[0].nombre))}; })}; });
     } else {
       (z.excursiones||[]).forEach(function(e){
@@ -301,7 +329,6 @@ var ENG = (function(){
   var COSTE_N = {gratis:0, bajo:1, medio:2, alto:3};
   var NO_VEG = /carne|cerdo|ternera|cordero|salchich|speck|embutid|jamon|salami|porchetta|norcin|cinghial|jabali|lardo|lard |pancetta|guanciale|bresaola|coppa|nduja|ventricina|tripa|trippa|lampredotto|bistec|bistecca|ragu|carbonara|amatriciana|arrosticin|meusa|boudin|carbonade|mortadel|prosciutto|crudo|pollo|conejo|pato|higado|pescad|marisc|atun|anchoa|sardin|bacalao|baccala|stoccafisso|pulpo|polpo|vongol|cozze|mejillon|gamba|gamber|calamar|sepia|pez espada|brodetto|frutti di mare|crudo di mare|caviar|bottarga|erizo/;
   var CON_PESCADO = /pescad|marisc|atun|anchoa|sardin|bacalao|baccala|stoccafisso|pulpo|polpo|vongol|cozze|mejillon|gamba|gamber|calamar|sepia|pez espada|brodetto|frutti di mare|crudo di mare|bottarga|erizo|cuscus de pescado/;
-  var CON_GLUTEN = /pasta|pizza|\bpan\b|harina de trigo|focacc|rebozad|empanad|panzerott|strudel|tarta|bizcoch|canederli|gnocchi|pici|orecchiette|croissant|brioche|panzanella/;
   function puntuarAct(a, A, ctx){
     if(a.coche && !A.tieneCoche) return -99;
     if(a.meses && a.meses.length && ctx.mes && a.meses.indexOf(ctx.mes)===-1) return -99;
@@ -605,8 +632,13 @@ var ENG = (function(){
       if(A.sinAlcohol) lista = lista.filter(function(c){ return !/vino|spritz|cerveza|licor/i.test(c.plato); });
       if(A.vegetariano){ var lv=lista.filter(function(x){ return !NO_VEG.test(norm(x.plato+' '+x.que_es)); }); lista=lv; }
       if(A.dieta && A.dieta.sin_pescado){ var lp=lista.filter(function(x){ return !CON_PESCADO.test(norm(x.plato+' '+x.que_es)); }); lista=lp; }
-      if(A.dieta && A.dieta.sin_gluten) lista = lista.filter(function(x){ return !CON_GLUTEN.test(norm(x.plato+' '+x.que_es)); });
       var libre = {k:'comida', momento:momento, libre:true, nombre:(momento==='cena'?'Cena':(momento==='merienda'?'Merienda':'Comida'))+' a vuestro aire en '+sitio, lugar:sitio, descripcion:'Mirad la carta y consultad los ingredientes antes de pedir si hay restricciones en el grupo.', maps:maps((momento==='cena'?'dónde cenar ':'dónde comer ')+sitio+', Italia'), por_que:''};
+      if(A.dieta && A.dieta.sin_gluten){
+        if(momento==='merienda') return null;
+        libre.verificar_dieta=true;
+        libre.descripcion='Buscad una opción sin gluten y confirmad la carta, los ingredientes y la contaminación cruzada con el local antes de pedir.';
+        return libre;
+      }
       if(!lista.length) return momento==='merienda' ? null : libre;
       var c = lista.map(function(x, i){ var loc=localidad(x, punto), v = (loc==='aqui'?4:(loc==='region'?1.5:-3)) - i*0.05;
           if(loc!=='aqui' && tocaDespues(x, iDia)) v-=6; // guardarlo para el día que estemos donde es típico
@@ -620,7 +652,6 @@ var ENG = (function(){
       var pq = por || '';
       if(gusta.length && A.n>1 && gusta.length<A.n) pq = 'Para '+joinY(gusta.slice(0,3))+': '+(ESTILO_TXT[x.estilo]||'típico');
       else if(!pq) pq = (ESTILO_TXT[x.estilo]||'típico de aquí');
-      if(A.dieta && A.dieta.sin_gluten) pq += ' · consultad ingredientes y trazas en el local';
       if(c.loc==='lejos') return {k:'comida', momento:momento, sugerencia:true, lugar:sitio, nombre:(momento==='cena'?'Cenar en ':'Comer en ')+sitio,
         descripcion:'Para pedir si lo veis en carta: '+x.plato+' ('+x.que_es+'). Es más típico de otra parte de la región.', plato:x.plato, estilo:x.estilo, coste:x.coste,
         maps:maps((momento==='cena'?'dónde cenar ':'dónde comer ')+sitio+', Italia'), por_que:pq};
@@ -644,7 +675,7 @@ var ENG = (function(){
         var TOPE = N>4 ? 2 : 1;
         if(actN && (i%2===1 || !cand.length || (usoNoche[cand[0].zona]||0)>=1)){ usadosN[actN.id]=1; usoNoche[actN.nombre]=1; usoNoche['act:'+actN.nombre]=1; var sa=slotAct(actN, A, 'noche'); if(/aperitiv/i.test(actN.nombre)) sa.antes=true; if(actN.tipo==='postal' || /atardecer|tramonto|puesta de sol/.test(txt(actN))){ sa.antes=true; sa.sol=true; } return sa; }
         if(cand.length && (usoNoche[cand[0].zona]||0)<TOPE){ var n=cand[0], otra=!!usoNoche[n.zona]; usoNoche[n.zona]=(usoNoche[n.zona]||0)+1; usoNoche['act:'+n.zona]=1;
-          var sn={k:'noche', momento:'noche', nombre:n.zona, descripcion:n.descripcion, plan:n.plan, maps:n.maps, por_que: otra ? 'Otra noche por la zona que ya conocéis' : (pref==='fiesta' ? 'Queríais salir' : 'Aperitivo, como se hace aquí')}; if(n.plan==='aperitivo') sn.antes=true; return sn; }
+          var sn={k:'noche', momento:'noche', nombre:n.zona, descripcion:n.descripcion, plan:n.plan, geo:n.geo, maps:n.maps, por_que: otra ? 'Otra noche por la zona que ya conocéis' : (pref==='fiesta' ? 'Queríais salir' : 'Aperitivo, como se hace aquí')}; if(n.plan==='aperitivo') sn.antes=true; return sn; }
         var sl={k:'libre', momento:'noche', nombre: pref==='fiesta' ? 'Salir por '+bn : 'Aperitivo por '+bn, descripcion: pref==='fiesta' ? 'Noche sin plan cerrado: volved a la zona que más os gustó o probad otra; el mapa enseña los bares de alrededor.' : 'A la hora del aperitivo (sobre las 18–20 h) muchos bares del centro sacan algo de picar con la bebida.', maps:maps((pref==='fiesta'?'bares':'aperitivo')+' '+bn+', Italia'), por_que:''};
         if(pref!=='fiesta') sl.antes=true; return sl;
       }
@@ -756,42 +787,78 @@ var ENG = (function(){
   var DUR_MIN = {'1h':60, '2h':120, medio_dia:210, dia_completo:420};
   function cronograma(Z, plan, d){
     var acts={}; Z.actividades.forEach(function(a){ acts[a.id]=a; });
-    var gb = geo(d.base||plan.base), coche=!!plan.coche;
-    var t = plan.inicio || 600, reloj = !d.slots.some(function(s){ return s.k==='llegada' || s.k==='traslado'; }), prev=gb, desdeBase=true, out=[], ultimo=null;
-    function hhmm(m){ m=Math.round(m/15)*15; var h=Math.floor(m/60)%24, mm=m%60; return h+':'+(mm<10?'0':'')+mm+(m>=1440?' (+1 día)':''); }
-    function volverBase(o){
-      if(!ultimo || !gb || km(ultimo,gb)<3) return;
-      var dist=km(ultimo,gb), modo=coche?'driving':'transit';
-      o.tramo={km:dist, modo:modo, desde:'anterior', maps:dirPts(ultimo,gb,modo)};
-      t += coche ? 10+dist*1.1 : (dist<5 ? 10+dist*3 : 20+dist*0.9);
-      prev=gb; ultimo=null;
+    var gb=geo(d.base||plan.base), coche=!!plan.coche;
+    var t=plan.inicio||600, reloj=!d.slots.some(function(s){ return s.k==='llegada' || s.k==='traslado'; });
+    var prev=gb, desdeBase=true, salidaDia=null, jornada=null, out=[];
+    function hhmm(m){
+      m=Math.ceil(m/5)*5;
+      var dias=Math.floor(m/1440), h=Math.floor(m/60)%24, mm=m%60;
+      return h+':'+(mm<10?'0':'')+mm+(dias?' (+'+dias+' día'+(dias===1?'':'s')+')':'');
+    }
+    function trayecto(origen, destino, desde, vuelta){
+      var dist=km(origen,destino);
+      if(dist==null || dist < (vuelta ? 3 : 0.3)) return null;
+      var modo=dist<1.3 ? 'walking' : (coche ? 'driving' : 'transit');
+      var mins=modo==='walking' ? Math.max(5,dist*14) : coche ? 10+dist*1.1 : dist<5 ? 10+dist*3 : 20+dist*0.9;
+      return {km:dist, minutos:Math.ceil(mins/5)*5, modo:modo, desde:desde, maps:dirPts(origen,destino,modo)};
+    }
+    function ir(o, g, vuelta){
+      var tr=trayecto(prev,g,desdeBase?'base':'anterior',vuelta);
+      if(tr){
+        o.tramo=tr;
+        if(!vuelta && desdeBase && tr.km>=12 && reloj) o.salida=hhmm(t);
+        t+=tr.minutos;
+      }
+      prev=g;
+      desdeBase=!!vuelta;
     }
     d.slots.forEach(function(s){
-      var a = s.ref && acts[s.ref], o = {hora:null, tramo:null};
-      if(a && s.momento!=='noche'){
-        var g=a.geo;
-        if(g && prev){ var kmv=km(prev, g);
-          if(kmv>=0.3 || !desdeBase){ var modo = kmv<1.3 ? 'walking' : (coche ? 'driving' : 'transit');
-            o.tramo = {km:kmv, modo:modo, desde: desdeBase ? 'base' : 'anterior', maps:dirPts(prev, g, modo)};
-            var mins = modo==='walking' ? Math.max(5, kmv*14) : (coche ? 10+kmv*1.1 : (kmv<5 ? 10+kmv*3 : 20+kmv*0.9));
-            if(desdeBase && kmv>=12 && reloj) o.salida = hhmm(t);
-            t += mins; } }
-        if(s.momento==='tarde' && reloj) t = Math.max(t, 15*60);
-        if(reloj) o.hora = hhmm(t);
-        t += DUR_MIN[a.duracion]||120; prev=g; desdeBase=false; ultimo=g;
+      var a=s.ref && acts[s.ref], o={hora:null,tramo:null};
+      if(s.k==='llegada' || s.k==='traslado'){
+        o.etiqueta='Horario por confirmar';
+      } else if(s.k==='vuelta'){
+        salidaDia=true;
+        o.etiqueta='Según vuestro billete';
+        reloj=false;
+      } else if(a){
+        ir(o, a.geo);
+        if(s.momento==='noche'){
+          t=Math.max(t,(s.antes?19:22.5)*60);
+          if(s.sol) o.etiqueta='Atardecer · consultad la hora';
+        } else if(s.momento==='tarde') t=Math.max(t,15*60);
+        if(reloj && !o.etiqueta) o.hora=hhmm(t);
+        var duracion=DUR_MIN[a.duracion]||120;
+        o.duracion=duracion;
+        jornada=s.momento==='dia' ? {inicio:t,fin:t+duracion} : null;
+        t+=duracion;
       } else if(s.k==='comida'){
-        if(s.momento==='cena') volverBase(o);
-        if(s.momento==='comida'){ if(s.durante){ if(reloj) o.hora = hhmm(13.5*60); } else { t = Math.max(t, 13.25*60); if(reloj) o.hora = hhmm(t); t += 75; } }
-        else if(s.momento==='merienda'){ t = Math.max(t, 17*60); if(reloj) o.hora = hhmm(t); t += 30; }
-        else { t = Math.max(t, 20.5*60); o.hora = hhmm(t); t += 90; }
+        if(s.momento==='cena') ir(o,gb,true);
+        if(s.momento==='comida' && s.durante && jornada){
+          o.etiqueta='Pausa durante la visita';
+          if(reloj) o.hora=hhmm(Math.max(jornada.inicio+30,Math.min(13.5*60,jornada.fin-30)));
+        } else {
+          var tarde=s.momento==='merienda', noche=s.momento==='cena';
+          t=Math.max(t,(tarde?17:noche?20.5:13.25)*60);
+          if(reloj) o.hora=hhmm(t);
+          o.duracion=tarde?30:noche?90:75;
+          t+=o.duracion;
+        }
       } else if(s.momento==='noche'){
-        if(s.antes){ if(!a) volverBase(o); t = Math.max(t, 19*60); if(s.sol) o.etiqueta='Atardecer'; else o.hora = hhmm(t); t += 75; } else { t = Math.max(t, 22.5*60); o.hora = hhmm(t); }
-      } else if(s.k==='libre' && reloj){ if(s.momento==='tarde') t=Math.max(t, 16*60); o.hora = hhmm(t); t += 120; }
-      else if(s.k==='vuelta'){ reloj=false; }
+        if(s.geo) ir(o,geoOk(s.geo));
+        else if(s.antes) ir(o,gb,true);
+        else prev=null;
+        t=Math.max(t,(s.antes?19:22.5)*60);
+        if(s.sol) o.etiqueta='Atardecer · consultad la hora';
+        else if(reloj) o.hora=hhmm(t);
+        if(s.antes) t+=75;
+      } else if(s.k==='libre'){
+        if(s.momento==='tarde') t=Math.max(t,16*60);
+        if(reloj) o.hora=hhmm(t);
+        t+=120;
+      }
       out.push(o);
     });
-    var regreso = (ultimo && gb && km(ultimo, gb)>=3 && !d.slots.some(function(s){ return s.k==='vuelta'; })) ? {km:km(ultimo, gb), modo: coche?'driving':'transit', maps:dirPts(ultimo, gb, coche?'driving':'transit')} : null;
-    return {slots:out, regreso:regreso};
+    return {slots:out, regreso:salidaDia?null:trayecto(prev,gb,'anterior',true)};
   }
 
   /* alternativas para cambiar un hueco del plan */
@@ -929,7 +996,7 @@ var ENG = (function(){
   }
 
   /* ---------- 7b. El plan contado en corto: por qué es VUESTRO plan ---------- */
-  var VERSION = 'm6';
+  var VERSION = 'm7';
   function relato(Z, A, plan, trip){
     var out=[], acts={}; Z.actividades.forEach(function(a){ acts[a.id]=a; });
     var nombres = (A.resps||[]).map(function(r){ return r.nombre; });
@@ -993,6 +1060,6 @@ var ENG = (function(){
   }
 
   return {_enTemporada:enTemporada, _alcanzable:alcanzable, _KW:KW, _txt:txt, _km:km, _geo:geo, _elegirBase:elegirBase, _joinY:joinY, _corto:corto,
-    normalizar:normalizar, agregar:agregar, elegirDestino:elegirDestino, puntuarZona:puntuarZona, construirPlan:construirPlan, cronograma:cronograma, alternativas:alternativas, km:km, _pt:pt,
+    normalizar:normalizar, tarifasPublicadas:tarifasPublicadas, enlaceSeguro:enlaceSeguro, agregar:agregar, elegirDestino:elegirDestino, puntuarZona:puntuarZona, construirPlan:construirPlan, cronograma:cronograma, alternativas:alternativas, km:km, _pt:pt,
     identidad:identidad, reservas:reservas, opinion:opinion, reparto:reparto, frasePlan:frasePlan, relato:relato, paraDia:paraDia, VERSION:VERSION, encaje:encaje, fans:fans, slug:slug, norm:norm, maps:maps, estacion:estacion, diasEntre:diasEntre, iso:iso, hash:hash, ETQ_INT:ETQ_INT, ETQ_PAISAJE:ETQ_PAISAJE, proximoMes:proximoMes};
 })();
