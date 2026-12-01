@@ -107,7 +107,7 @@ var ZSTORE = (function(){
       previa: function(token){ return sb.rpc('previa_invitacion', {p_token:token}).then(err); },
       unirse: function(token, miembro, nombre){ return sb.rpc('unirse_viaje', {p_token:token, p_miembro:miembro||null, p_nombre:nombre||null}).then(err); },
       token: function(code){ return tokens[code] || null; },
-      motor: function(code, accion, zona){ return sb.functions.invoke('motor', {body:{code:code, accion:accion, zona:zona||null}}).then(function(r){ if(r.error) throw r.error; return r.data; }); },
+      motor: function(code, accion, zona, tramos){ return sb.functions.invoke('motor', {body:{code:code, accion:accion, zona:zona||null, tramos:tramos||null}}).then(function(r){ if(r.error) throw r.error; return r.data; }); },
       ia: function(code, pregunta, historial){ return sb.functions.invoke('zaino-ia', {body:{code:code, pregunta:pregunta, historial:historial||[]}}).then(function(r){ if(r.error) return {error:'ia_no_disponible'}; return r.data; }, function(){ return {error:'ia_no_disponible'}; }); },
       salir: function(code){ return sb.rpc('salir_viaje', {p_code:code}).then(err); },
       quitar: function(code, m){ return sb.rpc('quitar_integrante', {p_code:code, p_miembro:m}).then(err); },
@@ -144,15 +144,16 @@ var ZSTORE = (function(){
         patch.miembros[nuevo]=uid; patch.integrantes=(t.integrantes||[]).concat([{id:nuevo, nombre:String(nombre||'').trim().slice(0,24)}]);
         return base.doc('viajes2/'+p.code).update(patch).then(function(){ return {code:p.code, miembro:nuevo}; }); }); }); },
       token: function(code){ return null; },
-      motor: function(code, accion, zona){ // en el modo prueba el "servidor" corre aquí mismo
+      motor: function(code, accion, zona, tramos){ // en el modo prueba el "servidor" corre aquí mismo
         return Promise.all([trip(code), col(code,'resp'), col(code,'priv')]).then(function(x){ var t=x[0], pub=x[1], privs={}; x[2].forEach(function(p){ privs[p.miembro]=p; });
           var ZS = W.ZAINO_ZONAS || [];
           if(accion==='calcular') return base.doc('viajes2/'+code+'/res/actual').set(SERVIDOR.calcular(ZS, t, pub, privs));
-          var destino = (t.destinos||[]).length===1 ? t.destinos[0] : zona;
+          var multi = Array.isArray(tramos) && tramos.length>1;
+          var destino = multi ? 'multi' : ((t.destinos||[]).length===1 ? t.destinos[0] : zona);
           if(!destino) throw {code:'falta_destino'};
           var mm=t.miembros||{}, yo=Object.keys(mm).filter(function(k){ return mm[k]===uid; })[0];
-          if((t.destinos||[]).length!==1 && yo!==t.jefe) throw {code:'solo_organizador'};
-          var x = SERVIDOR.elegir(ZS, t, pub, privs, destino); x.eleccion.por = yo;
+          if(((t.destinos||[]).length!==1 || multi) && yo!==t.jefe) throw {code:'solo_organizador'};
+          var x = SERVIDOR.elegir(ZS, t, pub, privs, destino, multi ? tramos : null); x.eleccion.por = yo;
           return base.doc('viajes2/'+code).update({plan:null}).then(function(){ return base.doc('viajes2/'+code).update(x); });
         }); },
       ia: function(){ return Promise.resolve({disponible:false}); },

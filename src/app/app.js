@@ -122,6 +122,7 @@ window.addEventListener('online', function(){ var habia=document.body.classList.
 
 /* ---------- zonas ---------- */
 function zona(id){ return ZMAP[id]||null; }
+function zonaPlan(p){ return p ? ENG.zonaDePlan(ZONAS, p) : null; } // con varias ciudades junta sus actividades y bases
 function respsArr(){ return Object.keys(live.resps).map(function(k){ return Object.assign({miembro:k}, live.resps[k]); }); }
 // Con plan hecho, días, mes y gasto salen del plan (los calculó el servidor con las respuestas privadas, que este móvil no ve).
 function agregado(){ var A=ENG.agregar(live.trip||{}, respsArr()), p=live.trip && live.trip.plan;
@@ -132,10 +133,10 @@ function todosRespondieron(){ var t=live.trip; if(!t) return false; var R=live.r
 
 // Las propuestas y el plan se calculan en el servidor (motor), que es el único que ve las respuestas privadas.
 var pidiendo = {};
-function pedirMotor(accion, zonaId){
+function pedirMotor(accion, zonaId, tramos){
   var code = live.code; if(!code || !db) return Promise.resolve();
-  var k = accion+':'+code+':'+(zonaId||''); if(pidiendo[k]) return pidiendo[k];
-  pidiendo[k] = ZSTORE.motor(code, accion, zonaId).then(function(x){ if(accion==='calcular') delete calcFallos[code]; return x; }, function(e){ console.warn('motor', e); if(accion==='calcular') falloCalculo(code); else { delete ultimaFirmaPedida['p'+code]; toast('No se pudo calcular ahora. Revisa la conexión y vuelve a intentarlo.'); } return null; }).then(function(x){ delete pidiendo[k]; return x; });
+  var k = accion+':'+code+':'+(zonaId||'')+(tramos?':'+JSON.stringify(tramos):''); if(pidiendo[k]) return pidiendo[k];
+  pidiendo[k] = ZSTORE.motor(code, accion, zonaId, tramos).then(function(x){ if(accion==='calcular') delete calcFallos[code]; return x; }, function(e){ console.warn('motor', e); if(accion==='calcular') falloCalculo(code); else { delete ultimaFirmaPedida['p'+code]; toast('No se pudo calcular ahora. Revisa la conexión y vuelve a intentarlo.'); } return null; }).then(function(x){ delete pidiendo[k]; return x; });
   return pidiendo[k];
 }
 // Si el cálculo falla no se queda «Calculando…» para siempre: se olvida la firma pedida y se reintenta
@@ -150,7 +151,7 @@ function falloCalculo(code){
   if(live.code===code && !S.flow && !S.sheet) render(true);
 }
 function reintentarCalculo(){ var code=live.code; if(!code) return; if(calcFallos[code]) clearTimeout(calcFallos[code].t); delete calcFallos[code]; delete ultimaFirmaPedida['c'+code]; delete ultimaFirmaPedida['p'+code]; autoPlan(); render(true); }
-function generar(forzar){ return pedirMotor('planear', forzar || (live.trip && live.trip.eleccion && live.trip.eleccion.zona) || null); }
+function generar(forzar){ var e = live.trip && live.trip.eleccion; if(!forzar && e && e.tramos && e.tramos.length>1) return pedirMotor('planear', null, e.tramos); return pedirMotor('planear', forzar || (e && e.zona) || null); }
 function destinoFijo(t){ return (t.destinos||[]).length===1 ? t.destinos[0] : null; }
 var ultimaFirmaPedida = {};
 function autoPlan(){
@@ -161,7 +162,7 @@ function autoPlan(){
   var cf = calcFallos[live.code]; if(cf && cf.f===f && Date.now()<cf.next) return; // esperando para reintentar
   if((!live.res || live.res.firma!==f) && ultimaFirmaPedida['c'+live.code]!==f){ ultimaFirmaPedida['c'+live.code]=f; pedirMotor('calcular'); }
   // Con el destino fijado al crear el viaje, el plan sale solo en cuanto responde todo el grupo.
-  if(destinoFijo(t) && todosRespondieron() && (!t.plan || (!t.plan.editado && (t.plan.firmaRespuestas!==f || t.plan.motor!==ENG.VERSION))) && ultimaFirmaPedida['p'+live.code]!==f){ ultimaFirmaPedida['p'+live.code]=f; pedirMotor('planear'); }
+  if(destinoFijo(t) && !(t.plan && t.plan.tramos) && todosRespondieron() && (!t.plan || (!t.plan.editado && (t.plan.firmaRespuestas!==f || t.plan.motor!==ENG.VERSION))) && ultimaFirmaPedida['p'+live.code]!==f){ ultimaFirmaPedida['p'+live.code]=f; pedirMotor('planear'); }
 }
 
 /* ---------- arranque ---------- */
@@ -910,7 +911,7 @@ function vistaViaje(){
   if(live.code!==code) suscribir(code);
   if(!live.loaded) return cabecera()+'<div class="card"><p class="muted">Cargando viaje…</p></div>';
   if(!t) return cabecera()+'<div class="empty">'+ART.q('mapa')+'<b>No encontramos este viaje</b><p class="muted">'+'Puede que se haya borrado o que el enlace esté mal copiado.'+'</p><button class="btn" id="b-quitar">Quitarlo de mi lista</button></div>'+(function(){ wire(function(){ on('#b-quitar','click',function(){ quitarMiViaje(code); S.view='viajes'; render(); }); }); return ''; })();
-  var Z = t.plan && zona(t.plan.zona);
+  var Z = t.plan && zonaPlan(t.plan);
   if(me) guardarMiViaje({code:code, titulo:tituloViaje(t, Z), zona:Z?Z.id:null, estado: estadoTexto(t)});
   var R = live.resps, ints=t.integrantes||[], hechos = ints.filter(function(m){ return R[m.id]&&R[m.id].done; }).length;
   var soyJefe = me && me.miembro===t.jefe, yoHecho = me && R[me.miembro] && R[me.miembro].done;
@@ -1019,14 +1020,53 @@ function seccionPropuestas(t, me, soyJefe){
   if(!res.propuestas.length) h += '<div class="card note"><b>Ningún destino cumple todo lo que habéis marcado.</b><p style="margin:6px 0 0">Mirad abajo por qué se descartan. Lo más habitual: un presupuesto máximo muy bajo o algo marcado como innegociable.</p></div>';
   res.propuestas.forEach(function(p){ h += fichaPropuesta(t, p, res, me, soyJefe); });
   if((res.descartados||[]).length && (t.destinos||[]).length!==1) h += '<details class="card"><summary><b>Descartados y por qué</b></summary><ul class="lst" style="margin-top:8px">'+res.descartados.map(function(d){ var z=zona(d.zona); return z?'<li><b>'+esc(z.corto)+'</b>: '+esc((d.motivos||[]).join('; '))+'</li>':''; }).join('')+'</ul></details>';
+  if(soyJefe) h += '<div class="card stack"><div class="lab">Varias ciudades</div><p style="margin:0;font-size:14px">¿Preferís recorrer dos o tres ciudades en tren, como Bolonia y Florencia? Armad la ruta y el plan se reparte entre ellas.</p><button class="btn ghost" id="b-ruta" type="button">Armar una ruta con varias ciudades</button></div>';
   if(res.sinComprobarPresupuesto) h += '<p class="muted" style="font-size:12px;margin:0">En algún destino no tenemos datos de alojamiento, así que no hemos podido comprobar el presupuesto máximo. Revisadlo antes de reservar.</p>';
   h += '</section>';
   wire(function(){
     on('[data-votar]','click',function(e,b){ var z=b.dataset.votar, v={}; v[me.miembro] = (t.votos||{})[me.miembro]===z ? null : z; escribir(tripRef(t.code).update({votos:v})).catch(function(){ toast('No se pudo guardar el voto'); }); });
     on('[data-elegir]','click',function(e,b){ hojaElegir(t, b.dataset.elegir, res); });
+    on('#b-ruta','click',function(){ hojaRuta(t); });
   });
   return h;
 }
+/* ---------- Explorador de ciudades: buscar, combinar y ver rutas compatibles ---------- */
+function hojaRuta(t){
+  var A=agregado(), total=Math.max(2, A.dias||3), R={q:'', sel:[]};
+  function ids(){ return R.sel.map(function(x){ return x.ciudad; }); }
+  function reparte(lista){ R.sel = ENG.repartirDias(lista, Math.max(total, lista.length)); }
+  function suma(){ return R.sel.reduce(function(s,x){ return s+x.dias; }, 0); }
+  function nom(id){ var c=ENG.ciudad(id); return c ? c.nombre : id; }
+  function pinta(){
+    var cont=$('#r-cont'); if(!cont) return;
+    var sel=ids(), compat=ENG.rutasCompatibles(sel);
+    var busc=ENG.buscarCiudades(R.q).filter(function(c){ return sel.indexOf(c.id)<0; }).slice(0, R.q ? 12 : 30);
+    var h='<label class="f">Buscar ciudad<input type="search" id="r-q" autocomplete="off" value="'+esc(R.q)+'" placeholder="Bolonia, Florencia, Siena…"></label>'+
+      '<div class="row wrap" style="gap:6px">'+(busc.length ? busc.map(function(c){ return '<button type="button" class="chip" data-add-c="'+esc(c.id)+'">+ '+esc(c.nombre)+'</button>'; }).join('') : '<span class="muted" style="font-size:14px">Ninguna ciudad con ese nombre.</span>')+'</div>';
+    if(R.sel.length){
+      h += '<div class="lab" style="margin-top:12px">Vuestra ruta · '+suma()+' días</div><ol class="lst" style="list-style:none;padding:0;margin:6px 0">'+R.sel.map(function(x, i){
+        return '<li class="row" style="align-items:center;gap:6px;margin:4px 0"><b class="grow">'+esc(nom(x.ciudad))+'</b>'+
+          '<button type="button" class="btn xs ghost" data-dd="'+i+'.-1" aria-label="Un día menos en '+esc(nom(x.ciudad))+'">−</button><span class="num" aria-live="polite">'+x.dias+(x.dias===1?' día':' días')+'</span>'+
+          '<button type="button" class="btn xs ghost" data-dd="'+i+'.1" aria-label="Un día más en '+esc(nom(x.ciudad))+'">+</button>'+
+          '<button type="button" class="btn xs ghost" data-quita-c="'+i+'" aria-label="Quitar '+esc(nom(x.ciudad))+'">Quitar</button></li>'; }).join('')+'</ol>';
+      if(R.sel.length>1){
+        h += (compat.length ? '<p class="muted" style="font-size:13px;margin:4px 0">Ruta compatible: '+esc(compat[0].nombre)+'. Es una propuesta del equipo, no un horario.</p>'
+          : '<p class="note" style="font-size:13px;margin:4px 0">Estas ciudades no comparten ninguna ruta de las que proponemos. Se puede armar igual, pero tendréis que mirar los trenes en el operador.</p>');
+        h += '<ul class="lst" style="font-size:13px;margin:6px 0">'+R.sel.slice(1).map(function(x, i){ var tr=ENG.tramoTren(R.sel[i].ciudad, x.ciudad);
+          return '<li><b>'+esc(nom(R.sel[i].ciudad))+' → '+esc(nom(x.ciudad))+'</b>: '+(tr.verificado ? 'tren directo, unos '+tr.min+'–'+tr.max+' min · <a target="_blank" rel="noopener" href="'+esc(tr.fuentes[0].url)+'">fuente</a>' : 'sin horario comprobado, se consulta en el operador')+'</li>'; }).join('')+'</ul>';
+      }
+    } else h += '<p class="muted" style="font-size:14px;margin:12px 0 0">Añadid al menos dos ciudades.</p>';
+    h += '<button class="btn full" id="r-ok" type="button"'+(R.sel.length<2?' disabled':'')+'>Proponer esta ruta</button>';
+    cont.innerHTML = h;
+    var q=$('#r-q', cont); if(q){ q.addEventListener('input', function(){ R.q=q.value; var pos=q.selectionStart; pinta(); var q2=$('#r-q'); if(q2){ q2.focus(); try{ q2.setSelectionRange(pos,pos); }catch(e){} } }); }
+    on('[data-add-c]','click',function(e,b){ var lista=ids().concat([b.dataset.addC]), c=ENG.rutasCompatibles(lista); if(c.length) lista=c[0].orden; reparte(lista); R.q=''; pinta(); }, cont);
+    on('[data-quita-c]','click',function(e,b){ var lista=ids(); lista.splice(Number(b.dataset.quitaC),1); reparte(lista); pinta(); }, cont);
+    on('[data-dd]','click',function(e,b){ var p=b.dataset.dd.split('.'), i=Number(p[0]), d=Number(p[1]); R.sel[i].dias=Math.max(1, Math.min(14, R.sel[i].dias+d)); pinta(); }, cont);
+    on('#r-ok','click',function(e,b){ b.disabled=true; b.textContent='Armando la ruta…'; pedirMotor('planear', null, R.sel.map(function(x){ return {ciudad:x.ciudad, dias:x.dias}; })).then(function(x){ cerrarHoja(); if(x!==null){ S.sub='resumen'; toast('Ruta propuesta'); } else toast('No se pudo armar la ruta'); }); }, cont);
+  }
+  hoja('<div class="stack"><h2 class="d">Una ruta con varias ciudades</h2><p style="margin:0;font-size:14px">Elegid las ciudades y los días de cada una. Los trenes que no hemos comprobado salen como provisionales: la hora depende del billete que elijáis.</p><div id="r-cont"></div></div>', function(){ pinta(); });
+}
+
 function hojaElegir(t, zonaId, res){
   var Z = zona(zonaId); if(!Z) return;
   var faltan = res.n_total - res.respondidos.length;
@@ -1068,9 +1108,9 @@ function hojaIA(t){
   }
   hoja(pinta(), conectar);
 }
-function nombreAct(t, id){ var Z = t.plan && zona(t.plan.zona); var a = Z && Z.actividades.filter(function(x){ return x.id===id; })[0]; return a ? a.nombre : ''; }
+function nombreAct(t, id){ var Z = t.plan && zonaPlan(t.plan); var a = Z && Z.actividades.filter(function(x){ return x.id===id; })[0]; return a ? a.nombre : ''; }
 function aplicarPropuestaIA(t, pr, ok){
-  var Z = t.plan && zona(t.plan.zona); if(!Z){ toast('Todavía no hay plan'); return; }
+  var Z = t.plan && zonaPlan(t.plan); if(!Z){ toast('Todavía no hay plan'); return; }
   var a = pr.actividad_id && Z.actividades.filter(function(x){ return x.id===pr.actividad_id; })[0];
   var nuevo = a ? {k:'act', momento:'tarde', ref:a.id, nombre:a.nombre, por_que:'Sugerido por Zaino: '+(pr.motivo||''), editado:true} : null;
   editarPlan(t, function(plan){ var d = plan.dias[pr.dia-1]; if(!d) return; var sl=d.slots;
@@ -1081,7 +1121,7 @@ function aplicarPropuestaIA(t, pr, ok){
   }, 'Plan actualizado');
   ok();
 }
-function estadoTexto(t){ var R=live.resps, ints=t.integrantes||[]; var h=ints.filter(function(m){ return R[m.id]&&R[m.id].done; }).length; if(t.plan){ var Z=zona(t.plan.zona); return 'Plan listo'+(Z?': '+Z.corto:'')+' · '+t.plan.dias.length+' días'; } if(h && h===ints.length) return (destinoFijo(t)?'Preparando el plan':'Todos han respondido · toca elegir destino'); return h+' de '+ints.length+' han respondido'; }
+function estadoTexto(t){ var R=live.resps, ints=t.integrantes||[]; var h=ints.filter(function(m){ return R[m.id]&&R[m.id].done; }).length; if(t.plan){ var Z=zonaPlan(t.plan); return 'Plan listo'+(Z?': '+Z.corto:'')+' · '+t.plan.dias.length+' días'; } if(h && h===ints.length) return (destinoFijo(t)?'Preparando el plan':'Todos han respondido · toca elegir destino'); return h+' de '+ints.length+' han respondido'; }
 function fechasTexto(t, A){
   var f=t.fechas||{}; var dias = A ? A.dias : t.dias;
   if(f.modo==='fijas' && f.inicio && f.fin){ var a=new Date(f.inicio+'T12:00:00'), b=new Date(f.fin+'T12:00:00'); return a.getDate()+(a.getMonth()!==b.getMonth()?' '+MESES_CORTO[a.getMonth()]:'')+' – '+b.getDate()+' '+MESES_CORTO[b.getMonth()]+' '+b.getFullYear()+' · '+dias+' días'; }
@@ -1142,6 +1182,19 @@ var MOM = {manana:'Mañana', dia:'Todo el día', comida:'Comida', tarde:'Tarde',
 function kmTxt(k){ return k<10 ? k.toFixed(1).replace('.',',') : String(Math.round(k)); }
 function tramoTxt(tr){ if(!tr) return ''; var m = tr.modo==='walking' ? 'a pie' : (tr.modo==='driving' ? 'en coche' : 'en transporte'); var mins = tr.modo==='walking' ? Math.max(5, tr.km*14) : (tr.modo==='driving' ? 10+tr.km*1.1 : (tr.km<5 ? 10+tr.km*3 : 20+tr.km*0.9)); mins = mins<60 ? Math.round(mins/5)*5+' min' : (Math.round(mins/15)/4).toString().replace('.',',')+' h';
   return (tr.km<0.5 ? 'A un paseo' : '≈ '+kmTxt(tr.km)+' km '+m+' · unos '+mins)+(tr.desde==='base'?' desde el alojamiento':'')+' · <a target="_blank" rel="noopener" href="'+esc(tr.maps)+'">ver ruta</a>'; }
+/* Tren entre ciudades: estaciones, tiempo y fuente si están comprobados; si no, solo el operador. La tarifa nunca se inventa. */
+function bloqueTren(tr, provisional){
+  var h='<div class="tren" style="margin:6px 0"><div class="row wrap" style="gap:6px">';
+  if(tr.verificado) h += '<span class="pill">Sale de '+esc(tr.desde)+'</span><span class="pill">Llega a '+esc(tr.hasta)+'</span><span class="pill">≈ '+tr.min+'–'+tr.max+' min</span>';
+  else h += '<span class="pill warn">Horario sin comprobar</span>';
+  h += '<span class="pill">'+esc(tr.precio.texto)+'</span>'+(provisional?'<span class="pill warn">Provisional</span>':'')+'</div>';
+  if(tr.nota) h += '<p class="muted" style="font-size:13px;margin:6px 0">'+esc(tr.nota)+'</p>';
+  h += '<div class="lk">'+tr.operadores.map(function(o){ return '<a class="ext" target="_blank" rel="noopener" href="'+esc(o.url)+'">'+esc(o.nombre)+'</a>'; }).join('')+'<a class="ext map" target="_blank" rel="noopener" href="'+esc(tr.mapa)+'">Cómo llegar a la estación</a>'+
+    (tr.fuentes||[]).map(function(f, i){ return '<a class="ext" target="_blank" rel="noopener" href="'+esc(f.url)+'">Fuente '+(i+1)+'</a>'; }).join('')+'</div>';
+  if(tr.consultado) h += '<p class="muted" style="font-size:12px;margin:4px 0 0">Datos consultados el '+esc(tr.consultado)+'. Horario y tarifa los confirma el operador al elegir fecha.</p>';
+  return h+'</div>';
+}
+
 function subDias(t, Z, A){
   var porId={}; Z.actividades.forEach(function(x){ porId[x.id]=x; });
   var basePorId={}; Z.bases.forEach(function(b){ basePorId[b.id]=b; });
@@ -1155,6 +1208,7 @@ function subDias(t, Z, A){
   var elegido=S.diaClave===claveDia ? S.dia : (hoy ? hoy.n : 1);
   if(!plan.dias.some(function(d){ return d.n===elegido; })) elegido=plan.dias[0].n;
   var h = '<nav class="agenda-nav" aria-label="Días del viaje">'+plan.dias.map(function(d){ return '<button type="button" class="chip'+(d.n===elegido?' on':'')+'" aria-pressed="'+(d.n===elegido)+'" data-ir-dia="'+d.n+'">Día '+d.n+(hoy && hoy.n===d.n?' · hoy':'')+'</button>'; }).join('')+'</nav>';
+  if(plan.editorial) h += '<p class="note" style="font-size:13px;margin:6px 0">Ruta propuesta por el equipo. Los trenes con «provisional» no tienen horario comprobado; la hora la fija el billete que elijáis.</p>';
   if((plan.ruta||[]).length>1) h += '<details class="agenda-bases"><summary>Dónde dormís</summary><div>'+plan.ruta.filter(function(r){ return r.desde<plan.dias.length; }).map(function(r){
     var hasta=Math.min(r.hasta,plan.dias.length-1);
     return '<span><b>'+esc(r.nombre)+'</b> · '+(hasta>r.desde?'noches ':'noche ')+r.desde+(hasta>r.desde?'–'+hasta:'')+'</span>';
@@ -1193,7 +1247,7 @@ function subDias(t, Z, A){
       if(o.tramo) h += '<div class="tramo">'+tramoTxt(o.tramo)+'</div>';
       var cls = s.k==='comida'?' food':(s.k==='libre'?' free':'');
       var hora = o.salida ? 'Salida '+o.salida+(o.hora?' · '+o.hora:'') : (o.hora || o.etiqueta || '');
-      var mom = s.k==='llegada'?'Llegada':(s.k==='vuelta'?'Vuelta':(s.k==='traslado'?'Cambio de alojamiento':(s.antes&&!s.sol?'Aperitivo':(MOM[s.momento]||''))));
+      var mom = s.k==='llegada'?'Llegada':(s.k==='vuelta'?'Vuelta':(s.k==='traslado'?(s.tren?'Tren':'Cambio de alojamiento'):(s.antes&&!s.sol?'Aperitivo':(MOM[s.momento]||''))));
       var detalleId='agenda-'+esc(t.code)+'-'+d.n+'-'+si;
       h += '<div class="slot'+cls+(s===destacado?' agenda-destacado':'')+(s.editado?' edited':'')+'"><details class="agenda-slot" id="'+detalleId+'">'+
         '<summary><span class="agenda-slot-hora">'+esc(hora||mom)+'</span><strong>'+esc(s.nombre)+'</strong>'+
@@ -1217,6 +1271,7 @@ function subDias(t, Z, A){
         h += '<div class="lk">'+(a.enlace && a.enlace!==a.maps?'<a class="ext" target="_blank" rel="noopener" href="'+esc(a.enlace)+'">'+(a.enlace_tipo==='oficial'?'Web oficial':(a.enlace_tipo==='reserva'?'Ver y reservar':'Ver'))+'</a>':'')+'<a class="ext map" target="_blank" rel="noopener" href="'+esc(a.maps)+'">Mapa</a><a class="ext" target="_blank" rel="noopener" href="https://www.tripadvisor.es/Search?q='+encodeURIComponent(a.nombre.split(':')[0]+' '+String(a.donde||'').split(/[\/,(]/)[0])+'">Opiniones</a></div>';
       } else {
         if(s.descripcion) h += '<p style="font-size:14px">'+esc(s.descripcion)+'</p>';
+        if(s.tren) h += bloqueTren(s.tren, d.provisional);
         if(s.k==='comida' && s.donde && !s.sugerencia && !s.libre) h += '<p class="muted" style="font-size:13px">Dónde: '+esc(s.donde)+'</p>';
         if(s.k==='comida'){
           var localidad=ENG.norm(s.lugar || (s.momento==='cena'&&bd?bd.nombre:d.lugar||''));
@@ -1228,7 +1283,7 @@ function subDias(t, Z, A){
               x.fuentes.map(function(url){ return '<a class="ext" href="'+esc(url)+'" target="_blank" rel="noopener">Fuente</a>'; }).join('');
           }).join('')+'</details>';
         }
-        if(s.maps) h += '<div class="lk"><a class="ext map" target="_blank" rel="noopener" href="'+esc(s.maps)+'">'+(s.k==='comida'?'Dónde comer cerca':(s.k==='llegada'||s.k==='vuelta'||s.k==='traslado'?'Ruta':'Mapa'))+'</a></div>';
+        if(s.maps && !s.tren) h += '<div class="lk"><a class="ext map" target="_blank" rel="noopener" href="'+esc(s.maps)+'">'+(s.k==='comida'?'Dónde comer cerca':(s.k==='llegada'||s.k==='vuelta'||s.k==='traslado'?'Ruta':'Mapa'))+'</a></div>';
       }
       if(s.por_que) h += '<span class="why'+(s.de?' de':'')+'">'+(s.de?'<span class="av xs">'+esc(inicial(s.de))+'</span>':'')+esc(s.por_que)+'</span>';
       h += '</div></details></div>';
@@ -1392,80 +1447,76 @@ function hojaGestionGrupo(t){
 
 /* ---------- TARJETA para stories ---------- */
 function subTarjeta(t, Z, A){
-  return '<div class="stack"><div class="cardwrap" style="--zbg:'+Z.bg+'"><canvas id="cv" width="1080" height="1920" aria-label="Tarjeta del viaje a '+esc(Z.corto)+'"></canvas></div>'+
+  var modo = S.postalModo==='momentos' ? 'momentos' : 'portada';
+  return '<div class="stack"><div class="row wrap" role="group" aria-label="Formato de la postal" style="gap:6px">'+
+      '<button type="button" class="chip'+(modo==='portada'?' on':'')+'" data-postal="portada" aria-pressed="'+(modo==='portada')+'">Portada</button>'+
+      '<button type="button" class="chip'+(modo==='momentos'?' on':'')+'" data-postal="momentos" aria-pressed="'+(modo==='momentos')+'">Tres momentos</button></div>'+
+    '<div class="cardwrap" style="--zbg:'+Z.bg+'"><canvas id="cv" width="1080" height="1920" role="img" aria-label="Postal del viaje a '+esc(Z.corto)+', formato '+(modo==='portada'?'portada':'tres momentos')+'"></canvas></div>'+
     '<button class="btn full" id="b-save">Guardar imagen para stories</button>'+
     '<div class="row"><a class="btn ghost grow sm" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('Nos vamos a '+Z.corto+' ('+fechasTexto(t,A)+'). Mira el plan: '+shareLink(t))+'">Mandar el plan</a><button class="btn ghost grow sm" id="b-cpl" type="button">Copiar enlace</button></div>'+
-    '<p class="muted" style="font-size:13px">1080×1920, con márgenes pensados para que no la tapen los botones de Instagram ni de TikTok.</p><div id="img-fb"></div></div>';
+    '<p class="muted" style="font-size:13px">1080×1920, con márgenes para que no la tapen los botones de Instagram ni de TikTok. La imagen no lleva nombres, presupuestos ni el código del viaje; el enlace se comparte aparte.</p><div id="img-fb"></div></div>';
 }
 var fuentesOK=null;
 function cargarFuentes(){ if(fuentesOK) return fuentesOK; fuentesOK = Promise.race([Promise.all(['900 100px "TikTok Sans"','800 100px "TikTok Sans"','italic 500 60px "Bodoni Moda"','700 40px "IBM Plex Mono"'].map(function(f){ return document.fonts ? document.fonts.load(f) : null; })), new Promise(function(r){ setTimeout(r,2500); })]).catch(function(){}); return fuentesOK; }
 function pintarTarjeta(){
-  var cv=$('#cv'); if(!cv) return; var t=live.trip; if(!t||!t.plan) return; var Z=zona(t.plan.zona); var A=agregado();
-  dibujarTarjeta(cv, Z, t, A).then(function(){
+  var cv=$('#cv'); if(!cv) return; var t=live.trip; if(!t||!t.plan) return; var Z=zonaPlan(t.plan); var A=agregado();
+  var pintar=function(){ return dibujarTarjeta(cv, Z, t, A).then(function(){ var tg=$('.cardwrap'); }); };
+  pintar().then(function(){
     on('#b-save','click',function(){ guardarImagen(cv, Z); });
     on('#b-cpl','click',function(){ copiar(shareLink(t),'Enlace copiado'); });
+    on('[data-postal]','click',function(e,b){ S.postalModo=b.dataset.postal; render(); });
   });
 }
 function cargarImg(src){ return new Promise(function(res, rej){ var im=new Image(); im.onload=function(){ res(im); }; im.onerror=rej; im.src=src; }); }
 async function dibujarTarjeta(cv, Z, t, A){
   await cargarFuentes();
+  var modo = S.postalModo==='momentos' ? 'momentos' : 'portada';
+  var foto = ENG.fotoExportable(t.plan.tramos ? null : FOTOS_ZONA[t.plan.zona]);
+  var spec = ENG.postalSpec(t.plan, Z, modo, t, foto);
   var ctx=cv.getContext('2d'); var W=1080, H=1920;
-  try{ var im = await cargarImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ART.card(Z))); ctx.drawImage(im,0,0,W,H); }catch(e){ ctx.fillStyle=Z.bg; ctx.fillRect(0,0,W,H); }
-  var dark = ART.lum(Z.bg)<0.35, ink = dark?'#FBF4E6':'#30231F', acc = Z.inks[2]===Z.bg?Z.inks[1]:Z.inks[2];
-  if(ART.lum(acc)>0.8) acc = Z.inks[1];
-  function font(px, w, fam, it){ ctx.font=(it?'italic ':'')+w+' '+px+'px '+fam; }
-  var cond = 'fontStretch' in ctx; if(cond) ctx.fontStretch='condensed';
-  ctx.textBaseline='alphabetic'; ctx.textAlign='left';
-  // etiqueta
-  if('letterSpacing' in ctx) ctx.letterSpacing='6px';
-  font(40,700,'"IBM Plex Mono", ui-monospace, monospace'); ctx.fillStyle=ink; ctx.fillText(({erasmus:'FIN DE ERASMUS EN', cumple:'CUMPLE EN', reencuentro:'REENCUENTRO EN', despedida:'DESPEDIDA EN'})[t.ocasion]||'NOS VAMOS A', 72, 268);
-  if('letterSpacing' in ctx) ctx.letterSpacing='0px';
-  // nombre del destino
-  var nombre = Z.corto.toUpperCase(); var lineas=[nombre];
-  var fam = '"TikTok Sans", "Arial Narrow", Arial, sans-serif';
-  var size=250; font(size,900,fam); if(cond) ctx.fontStretch='condensed';
-  if(ctx.measureText(nombre).width>936 && /[\s-]/.test(nombre)){ var cut = nombre.search(/[\s-]/); lineas=[nombre.slice(0,cut+(nombre[cut]==='-'?1:0)).trim(), nombre.slice(cut+1).trim()]; }
-  var widest = function(){ return Math.max.apply(null, lineas.map(function(l){ return ctx.measureText(l).width; })); };
-  while(widest()>936 && size>110){ size-=6; font(size,900,fam); if(cond) ctx.fontStretch='condensed'; }
-  var y = 268 + size*0.92;
-  lineas.forEach(function(l){ ctx.globalAlpha=.92; ctx.fillStyle=acc; ctx.fillText(l, 72+9, y+7); ctx.globalAlpha=1; ctx.fillStyle=ink; ctx.fillText(l, 72, y); y += size*0.86; });
-  y -= size*0.86;
-  // lema
-  font(58,500,'"Bodoni Moda", Didot, Georgia, serif', true); if(cond) ctx.fontStretch='normal'; ctx.fillStyle=ink;
-  var frase = cap(ENG.frasePlan(Z, t.plan)); wrap(frase, 72, y+86, 900, 66, 2);
-  // fechas
-  font(36,700,'"IBM Plex Mono", ui-monospace, monospace'); if('letterSpacing' in ctx) ctx.letterSpacing='3px'; ctx.fillText(fechasTexto(t,A).toUpperCase(), 72, y+86+66*Math.min(2,lineasDe(frase,900))+20); if('letterSpacing' in ctx) ctx.letterSpacing='0px';
-  // ticket con el grupo
-  var tx=72, ty=1268, tw=936, th=286;
-  ctx.fillStyle='#FBF4E6'; ctx.strokeStyle='#30231F'; ctx.lineWidth=6; rr(ctx,tx,ty,tw,th,22); ctx.fill(); ctx.stroke();
-  ctx.save(); ctx.globalCompositeOperation='destination-out'; ctx.beginPath(); ctx.arc(tx,ty+th/2,22,0,Math.PI*2); ctx.arc(tx+tw,ty+th/2,22,0,Math.PI*2); ctx.fill(); ctx.restore();
-  ctx.strokeStyle='#30231F'; ctx.setLineDash([10,10]); ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(tx+30, ty+th-62); ctx.lineTo(tx+tw-30, ty+th-62); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle='#30231F'; font(26,700,'"IBM Plex Mono", ui-monospace, monospace'); if('letterSpacing' in ctx) ctx.letterSpacing='4px'; ctx.textAlign='right'; ctx.fillText('LA PANDA', tx+tw-34, ty+52); ctx.textAlign='left'; if('letterSpacing' in ctx) ctx.letterSpacing='0px';
-  var marcaImg = await cargarImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(MARCA.simbolo()));
-  ctx.drawImage(marcaImg, tx+34, ty+12, 46, 46);
-  var nombres = (t.integrantes||[]).map(function(m){ return m.nombre.toUpperCase(); });
-  var fs=72; var texto=nombres.join('  ·  ');
-  font(fs,900,fam); if(cond) ctx.fontStretch='condensed';
-  while(lineasDe(texto, tw-68)>2 && fs>40){ fs-=4; font(fs,900,fam); if(cond) ctx.fontStretch='condensed'; }
-  wrap(texto, tx+34, ty+52+fs*0.98, tw-68, fs*0.98, 2);
-  var base = Z.bases.filter(function(b){ return b.id===t.plan.base; })[0]||Z.bases[0];
-  font(26,700,'"IBM Plex Mono", ui-monospace, monospace'); if(cond) ctx.fontStretch='normal'; ctx.fillStyle='#30231F';
-  ctx.fillText(('BASE: '+base.nombre).toUpperCase().slice(0,34), tx+34, ty+th-22);
-  ctx.textAlign='right'; ctx.fillText(APP.toUpperCase()+' · '+t.code, tx+tw-34, ty+th-22); ctx.textAlign='left';
-  // sello con la identidad del grupo
-  var idt = ENG.identidad(A);
-  ctx.save(); ctx.translate(196, 1222); ctx.rotate(-0.2);
-  ctx.fillStyle='#FBF4E6'; ctx.beginPath(); ctx.arc(0,0,118,0,Math.PI*2); ctx.fill();
-  ctx.strokeStyle=acc; ctx.lineWidth=8; ctx.beginPath(); ctx.arc(0,0,110,0,Math.PI*2); ctx.stroke(); ctx.lineWidth=3; ctx.beginPath(); ctx.arc(0,0,94,0,Math.PI*2); ctx.stroke();
-  ctx.fillStyle=acc; ctx.textAlign='center'; font(29,700,'"IBM Plex Mono", ui-monospace, monospace');
-  var pal = idt[0].toUpperCase().split(' '), l1='', l2='', lns=[];
-  pal.forEach(function(w){ var tst=(l1?l1+' ':'')+w; if(ctx.measureText(tst).width<160) l1=tst; else { lns.push(l1); l1=w; } }); lns.push(l1); lns=lns.slice(0,3);
-  var y0 = -((lns.length-1)*34)/2+10; lns.forEach(function(l,i){ ctx.fillText(l, 0, y0+i*34); });
-  ctx.restore(); ctx.textAlign='left';
-  // grano de papel
-  try{ var g=document.createElement('canvas'); g.width=g.height=160; var gx=g.getContext('2d'); var d=gx.createImageData(160,160); for(var i=0;i<d.data.length;i+=4){ var v=Math.random()*255; d.data[i]=d.data[i+1]=d.data[i+2]=v; d.data[i+3]=22; } gx.putImageData(d,0,0); ctx.globalCompositeOperation='multiply'; ctx.fillStyle=ctx.createPattern(g,'repeat'); ctx.fillRect(0,0,W,H); ctx.globalCompositeOperation='source-over'; }catch(e){}
+  // fondo: foto con permiso de exportación si existe; si falta o no carga, la ilustración del destino
+  var pintado=false;
+  if(spec.foto){ try{ var im0 = await cargarImg(fotoSrc(t.plan.zona)); var r0=Math.max(W/im0.width, H/im0.height), w0=im0.width*r0, h0=im0.height*r0; ctx.drawImage(im0,(W-w0)/2,(H-h0)/2,w0,h0); var gr=ctx.createLinearGradient(0,0,0,H); gr.addColorStop(0,'rgba(24,17,14,.55)'); gr.addColorStop(.45,'rgba(24,17,14,.12)'); gr.addColorStop(1,'rgba(24,17,14,.65)'); ctx.fillStyle=gr; ctx.fillRect(0,0,W,H); pintado='foto'; }catch(e){ pintado=false; } }
+  if(!pintado){ try{ var im = await cargarImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ART.card(Z))); ctx.drawImage(im,0,0,W,H); pintado='ilustracion'; }catch(e){ ctx.fillStyle=Z.bg; ctx.fillRect(0,0,W,H); } }
+  var dark = pintado==='foto' || ART.lum(Z.bg)<0.35, ink = dark?'#FBF4E6':'#30231F', acc = Z.inks[2]===Z.bg?Z.inks[1]:Z.inks[2];
+  if(ART.lum(acc)>0.8) acc = Z.inks[1]; if(pintado==='foto') acc='#EFC65B';
+  var fam = '"TikTok Sans", "Arial Narrow", Arial, sans-serif', mono='"IBM Plex Mono", ui-monospace, monospace', serif='"Bodoni Moda", Didot, Georgia, serif';
+  var cond = 'fontStretch' in ctx;
+  function font(px, w, f, it){ ctx.font=(it?'italic ':'')+w+' '+px+'px '+f; }
+  function esp(px){ if('letterSpacing' in ctx) ctx.letterSpacing=px+'px'; }
   function lineasDe(txt, maxw){ var ws=String(txt).split(' '), l='', n=1; ws.forEach(function(w){ var tst=l?l+' '+w:w; if(ctx.measureText(tst).width>maxw && l){ n++; l=w; } else l=tst; }); return n; }
-  function wrap(txt, x, y, maxw, lh, maxl){ var ws=String(txt).split(' '), l='', n=0; for(var i=0;i<ws.length;i++){ var tst=l?l+' '+ws[i]:ws[i]; if(ctx.measureText(tst).width>maxw && l){ ctx.fillText(l,x,y); y+=lh; n++; l=ws[i]; if(n>=maxl-1){ var rest=ws.slice(i).join(' '); while(ctx.measureText(rest+'…').width>maxw && rest.length>3) rest=rest.slice(0,-1); if(rest!==ws.slice(i).join(' ')) rest+='…'; ctx.fillText(rest,x,y); return; } } else l=tst; } ctx.fillText(l,x,y); }
+  function wrap(txt, x, y, maxw, lh, maxl){ var ws=String(txt).split(' '), l='', n=0; for(var i=0;i<ws.length;i++){ var tst=l?l+' '+ws[i]:ws[i]; if(ctx.measureText(tst).width>maxw && l){ if(n>=maxl-1){ var rest=ws.slice(i).join(' '); l=l+'…'; break; } ctx.fillText(l,x,y); y+=lh; n++; l=ws[i]; } else l=tst; } ctx.fillText(l,x,y); return y; }
+  ctx.textBaseline='alphabetic'; ctx.textAlign='left'; ctx.fillStyle=ink;
+  // márgenes seguros: 250 px arriba y 340 abajo para los botones de Instagram y TikTok
+  esp(6); font(40,700,mono); ctx.fillText(spec.etiqueta, 72, 268); esp(0);
+  var nombre=spec.destino.toUpperCase(), size=250; font(size,900,fam); if(cond) ctx.fontStretch='condensed';
+  var lineas=[nombre];
+  if(ctx.measureText(nombre).width>936){ var partes=nombre.split(' · '); if(partes.length>1) lineas=partes; else if(/[\s-]/.test(nombre)){ var cut=nombre.search(/[\s-]/); lineas=[nombre.slice(0,cut+(nombre[cut]==='-'?1:0)).trim(), nombre.slice(cut+1).trim()]; } }
+  var ancho=function(){ return Math.max.apply(null, lineas.map(function(l){ return ctx.measureText(l).width; })); };
+  while(ancho()>936 && size>96){ size-=6; font(size,900,fam); if(cond) ctx.fontStretch='condensed'; }
+  var y = 268 + size*0.92;
+  lineas.forEach(function(l){ ctx.globalAlpha=.92; ctx.fillStyle=acc; ctx.fillText(l, 81, y+7); ctx.globalAlpha=1; ctx.fillStyle=ink; ctx.fillText(l, 72, y); y += size*0.86; });
+  y -= size*0.86;
+  if(cond) ctx.fontStretch='normal';
+  esp(3); font(36,700,mono); ctx.fillStyle=ink; ctx.fillText(spec.fechas, 72, y+80); esp(0);
+  if(modo==='portada'){
+    font(60,500,serif,true); var lema=cap(spec.lema), nl=Math.min(3, lineasDe(lema, 900)); // fondo de papel para que se lea sobre la ilustración
+    ctx.fillStyle=dark?'rgba(24,17,14,.55)':'rgba(251,244,230,.9)'; rr(ctx, 56, y+108, 968, 70*nl+34, 20); ctx.fill();
+    ctx.fillStyle=ink; wrap(lema, 72, y+170, 900, 70, 3);
+  } else {
+    var py=Math.max(y+200, 760), pasos=spec.momentos;
+    if(!pasos.length){ font(52,500,serif,true); ctx.fillStyle=ink; wrap(cap(spec.lema), 72, py, 900, 62, 3); }
+    pasos.forEach(function(m){
+      ctx.fillStyle = dark ? 'rgba(251,244,230,.94)' : '#FBF4E6'; ctx.strokeStyle='#30231F'; ctx.lineWidth=5; rr(ctx,72,py,936,236,22); ctx.fill(); ctx.stroke();
+      ctx.fillStyle='#30231F'; esp(4); font(28,700,mono); ctx.fillText('DÍA '+m.dia+(m.lugar?'  ·  '+m.lugar.toUpperCase().slice(0,28):''), 104, py+56); esp(0);
+      var fs=64; font(fs,900,fam); if(cond) ctx.fontStretch='condensed'; while(lineasDe(m.nombre.toUpperCase(), 872)>2 && fs>40){ fs-=4; font(fs,900,fam); if(cond) ctx.fontStretch='condensed'; }
+      wrap(m.nombre.toUpperCase(), 104, py+56+fs*1.02, 872, fs*0.98, 2); if(cond) ctx.fontStretch='normal'; py+=262;
+    });
+  }
+  // marca (sin código de viaje ni nombres)
+  try{ var marcaImg = await cargarImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(MARCA.simbolo())); ctx.drawImage(marcaImg, 72, H-300, 64, 64); }catch(e){}
+  esp(6); font(34,700,mono); ctx.fillStyle=ink; ctx.fillText(spec.marca, 156, H-256); esp(0);
+  if(spec.foto){ font(22,500,mono); ctx.globalAlpha=.8; ctx.textAlign='right'; ctx.fillText(('Foto: '+spec.foto.autor+' · Wikimedia Commons · '+spec.foto.licencia).slice(0,70), W-72, H-256); ctx.textAlign='left'; ctx.globalAlpha=1; }
 }
 function rr(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 function guardarImagen(cv, Z){
@@ -1513,7 +1564,7 @@ function vistaLista(){
   if(live.code!==code) suscribir(code);
   html += selectorViaje('listaCode'); wireSelector('listaCode');
   var t=live.trip; if(!live.loaded||!t) return html+'<div class="card"><p class="muted">Cargando…</p></div>';
-  var Z = t.plan && zona(t.plan.zona);
+  var Z = t.plan && zonaPlan(t.plan);
   if(!Z) html += '<div class="note" style="margin-bottom:10px">Cuando salga el plan, aquí aparecerán también sugerencias para vuestro destino (reservas, coche, playa, nieve…).</div>';
   return html + subLista(t, Z, agregado());
 }
@@ -1526,7 +1577,7 @@ function vistaGastos(){
   var ints=t.integrantes||[], nm={}; ints.forEach(function(m){ nm[m.id]=m.nombre; });
   var G=live.gastos, total=G.reduce(function(s,g){ return s+(+g.importe||0); },0), B=balances(G, ints);
   var me = miEntrada(code);
-  html += '<div class="ticket"><div class="row" style="justify-content:space-between"><div><div class="lab">'+esc(tituloViaje(t, t.plan&&zona(t.plan.zona)))+'</div><div class="d" style="font-size:44px">'+dinero(total)+'</div></div><div style="text-align:right"><div class="lab">Por persona</div><b class="num">'+dinero(ints.length?total/ints.length:0)+'</b></div></div></div>';
+  html += '<div class="ticket"><div class="row" style="justify-content:space-between"><div><div class="lab">'+esc(tituloViaje(t, t.plan&&zonaPlan(t.plan)))+'</div><div class="d" style="font-size:44px">'+dinero(total)+'</div></div><div style="text-align:right"><div class="lab">Por persona</div><b class="num">'+dinero(ints.length?total/ints.length:0)+'</b></div></div></div>';
   html += '<button class="btn full" id="b-gasto" style="margin:12px 0">Añadir gasto</button>';
   html += '<div class="card stack"><div class="lab">Balance</div>'+ints.map(function(m){ var v=Math.round((B.neto[m.id]||0)*100)/100; return '<div class="bal"><span class="row"><span class="av s">'+inicial(m.nombre)+'</span>'+esc(m.nombre)+(me&&me.miembro===m.id?' <span class="muted">(tú)</span>':'')+'</span><span class="num '+(v>0.005?'pos':(v<-0.005?'neg':''))+'">'+(v>0.005?'+':'')+dinero(v)+'</span></div>'; }).join('')+'</div>';
   if(B.mov.length) html += '<div class="card stack" style="margin-top:12px"><div class="lab">Para quedar en paz</div>'+B.mov.map(function(x){ return '<div class="bal"><span><b>'+esc(nm[x.de]||'?')+'</b> paga a <b>'+esc(nm[x.a]||'?')+'</b></span><span class="num">'+dinero(x.v)+'</span></div>'; }).join('')+'</div>';
@@ -1580,7 +1631,7 @@ function vistaReservas(){
   html += selectorViaje('rsvCode'); wireSelector('rsvCode');
   var t=live.trip; if(!live.loaded||!t) return html+'<div class="card"><p class="muted">Cargando…</p></div>';
   if(!t.plan) return html+'<div class="empty">'+ART.q('calendario')+'<b>Todavía no hay plan</b><p class="muted">Cuando elijáis destino, aquí saldrá paso a paso lo que hay que reservar, con las búsquedas ya hechas.</p><button class="btn" id="b-ir">Ver el viaje</button></div>'+(function(){ wire(function(){ on('#b-ir','click',function(){ abrirViaje(code); }); }); return ''; })();
-  var Z=zona(t.plan.zona), A=agregado(), me=miEntrada(t.code);
+  var Z=zonaPlan(t.plan), A=agregado(), me=miEntrada(t.code);
   var items = ENG.reservas(Z, A, t, t.plan).concat((t.extras||[]).map(function(x){ return {key:x.key, cat:'extra', titulo:x.titulo, detalle:x.nota||'', enlaces:x.url?[{t:'Abrir', u:x.url}]:[] }; }));
   var est=t.reservas||{}, nm={}; (t.integrantes||[]).forEach(function(m){ nm[m.id]=m.nombre; });
   var vivos = items.filter(function(r){ return estadoRsv(est[r.key])!=='fuera'; });

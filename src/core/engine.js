@@ -1121,7 +1121,38 @@ var ENG = (function(){
     return M;
   }
 
+  /* ---------- 9. Postales para compartir (1080×1920) ----------
+     La postal se describe con un objeto sin datos privados: nada de nombres, presupuesto, fechas de cada persona ni código del viaje.
+     Dos formatos: «portada» (destino o bases, fechas y una línea) y «momentos» (hasta tres planes reales, de días distintos si se puede). */
+  function fotoExportable(f){
+    // f = [texto alternativo, archivo de Wikimedia Commons, autor, licencia]. Solo se exporta con permiso claro (dominio público/CC0).
+    if(!f || !f[1]) return null;
+    var cc0 = /^zero\//.test(f[3]||'');
+    return {alt:f[0], archivo:f[1], url:'https://commons.wikimedia.org/wiki/File:'+f[1], autor:f[2], licencia:f[3], permiso_exportacion:cc0, recorte:'cubrir', revisado:'2026-12-02'};
+  }
+  function postalSpec(plan, Z, modo, trip, foto){
+    modo = modo==='momentos' ? 'momentos' : 'portada';
+    var dias = plan.dias||[], f0 = dias[0] && dias[0].fecha, f1 = dias.length && dias[dias.length-1].fecha, fechas;
+    if(f0 && f1 && f0!==f1) fechas = f0+' — '+f1; else if(f0) fechas = f0;
+    else { var mes = trip && trip.fechas && trip.fechas.mes; fechas = (mes ? MESES_LARGO[mes-1]+' · ' : '')+dias.length+(dias.length===1?' día':' días'); }
+    var multi = plan.tramos && plan.tramos.length>1;
+    var destino = multi ? plan.tramos.map(function(t){ return t.nombre; }).join(' · ') : Z.corto;
+    var OC = {erasmus:'FIN DE ERASMUS EN', cumple:'CUMPLE EN', reencuentro:'REENCUENTRO EN', despedida:'DESPEDIDA EN'};
+    var spec = {modo:modo, etiqueta:(trip && OC[trip.ocasion]) || 'NOS VAMOS A', destino:destino, fechas:fechas.toUpperCase(),
+      lema: multi ? plan.tramos.map(function(t){ return t.nombre; }).join(' → ')+(plan.tramos.length>1?' en tren':'') : frasePlan(Z, plan), momentos:[],
+      foto: foto && foto.permiso_exportacion ? foto : null, marca:'ZAINO'};
+    if(modo==='momentos'){
+      var acts={}; (Z.actividades||[]).forEach(function(a){ acts[a.id]=a; });
+      var cand=[]; dias.forEach(function(d){ var k=0; d.slots.forEach(function(s){ if(s.k==='act' && s.ref && acts[s.ref]){ cand.push({dia:d.n, orden:k++, nombre:corto(s.nombre), lugar:String(acts[s.ref].donde||'').split(/[,(]/)[0].trim()}); } }); });
+      var elegidos=[], usados={};
+      cand.forEach(function(c){ if(elegidos.length<3 && c.orden===0 && !usados[c.dia]){ usados[c.dia]=1; elegidos.push(c); } });
+      cand.forEach(function(c){ if(elegidos.length<3 && elegidos.indexOf(c)<0 && !elegidos.some(function(e){ return e.nombre===c.nombre; })) elegidos.push(c); });
+      spec.momentos = elegidos.sort(function(a,b){ return a.dia-b.dia || a.orden-b.orden; }).map(function(c){ return {dia:c.dia, nombre:c.nombre, lugar:c.lugar}; });
+    }
+    return spec;
+  }
+
   return {_enTemporada:enTemporada, _alcanzable:alcanzable, _KW:KW, _txt:txt, _km:km, _geo:geo, _elegirBase:elegirBase, _joinY:joinY, _corto:corto,
     normalizar:normalizar, agregar:agregar, elegirDestino:elegirDestino, puntuarZona:puntuarZona, construirPlan:construirPlan, cronograma:cronograma, alternativas:alternativas, km:km, _pt:pt,
-    identidad:identidad, reservas:reservas, opinion:opinion, reparto:reparto, frasePlan:frasePlan, relato:relato, paraDia:paraDia, ciudad:ciudadPorId, buscarCiudades:buscarCiudades, corredoresDe:corredoresDe, rutasCompatibles:rutasCompatibles, tramoTren:tramoTren, estadoPrecio:estadoPrecio, estadoEnlace:estadoEnlace, repartirDias:repartirDias, construirPlanMulti:construirPlanMulti, zonaDePlan:zonaDePlan, VERSION:VERSION, encaje:encaje, fans:fans, slug:slug, norm:norm, maps:maps, estacion:estacion, diasEntre:diasEntre, iso:iso, hash:hash, ETQ_INT:ETQ_INT, ETQ_PAISAJE:ETQ_PAISAJE, proximoMes:proximoMes};
+    identidad:identidad, reservas:reservas, opinion:opinion, reparto:reparto, frasePlan:frasePlan, relato:relato, paraDia:paraDia, ciudad:ciudadPorId, buscarCiudades:buscarCiudades, corredoresDe:corredoresDe, rutasCompatibles:rutasCompatibles, tramoTren:tramoTren, estadoPrecio:estadoPrecio, estadoEnlace:estadoEnlace, repartirDias:repartirDias, construirPlanMulti:construirPlanMulti, zonaDePlan:zonaDePlan, postalSpec:postalSpec, fotoExportable:fotoExportable, VERSION:VERSION, encaje:encaje, fans:fans, slug:slug, norm:norm, maps:maps, estacion:estacion, diasEntre:diasEntre, iso:iso, hash:hash, ETQ_INT:ETQ_INT, ETQ_PAISAJE:ETQ_PAISAJE, proximoMes:proximoMes};
 })();
