@@ -314,6 +314,12 @@ details>summary{cursor:pointer;font-weight:700}
 .cardwrap{position:relative;border:2px solid var(--ink);border-radius:14px;overflow:hidden;box-shadow:5px 5px 0 var(--ink);background:var(--zbg)}
 .cardwrap canvas{display:block;width:100%;height:auto;aspect-ratio:9/16}
 .cardwrap img{display:block;width:100%}
+.postal .cardwrap{background:#FBF4E6;border:1px solid var(--line);border-radius:8px;box-shadow:none}
+.postal-formatos,.postal-compartir{flex-wrap:wrap}
+.postal-formatos [aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.postal-formatos [aria-pressed="true"]:focus-visible{outline-offset:3px}
+.postal button:disabled{opacity:.55;cursor:progress}
+.postal-compartir .btn{flex-basis:max-content}
 
 /* hoja inferior */
 .sheet-bg{position:fixed;inset:0;background:rgba(20,20,20,.45);z-index:70;display:flex;align-items:flex-end;justify-content:center}
@@ -491,20 +497,24 @@ h2.d{font-size:clamp(28px,7vw,43px)}
 @media(max-width:719px){.portada .foto-zona{margin:16px 3px 2px}.portada .foto-zona img{aspect-ratio:2.4}}
 /* Postales de planes y agenda compacta */
 .deck{height:auto;margin:4px 4px 0 0}
-.sw{position:relative;inset:auto;padding:8px 8px 0;background:#FBF4E6;touch-action:pan-y;border-width:2px;box-shadow:4px 4px 0 #30231F}
-.sw .top-il{height:auto;aspect-ratio:4/3;max-height:clamp(135px,25vh,265px);border:1px solid #30231F;touch-action:none}
+.sw{position:relative;inset:auto;padding:0;background:#FBF4E6;color:#202D27;touch-action:pan-y;border:1px solid #B1BBA7;border-radius:10px;overflow:hidden;box-shadow:none}
+.sw .top-il{height:auto;aspect-ratio:4/3;max-height:clamp(135px,29vh,290px);border:0;border-bottom:1px solid #B1BBA7;border-radius:0;touch-action:none}
 .sw .sw-photo{position:absolute;inset:0;z-index:2;width:100%;height:100%;object-fit:cover}
 .sw .stamp{z-index:3;font-size:clamp(14px,4vw,22px)}
-.sw .in{padding:10px 4px 12px;overflow:visible}
-.sw .in h3{font:900 clamp(23px,6vw,32px)/1 var(--f-d);font-stretch:75%;text-transform:uppercase}
-.sw .in p{font-size:14px;line-height:1.35}
-.sw-meta,.sw-credit{font:500 11px/1.4 var(--f-m)}
+.sw .in{padding:12px 14px 14px;overflow:visible}
+.sw .in h3{font:600 clamp(25px,6.6vw,37px)/1.08 var(--f-a);text-transform:none;margin:5px 0 7px;text-wrap:balance}
+.sw .in p{font-size:15px;line-height:1.45}
+.sw-meta,.sw-credit,.sw .in .sw-logistica{color:#40554A;font:600 12px/1.45 var(--f-m)}
+.sw .in .sw-logistica:empty{display:none}
+.sw-credit a,.sw-credit summary{color:#164836}
 .sw-credit summary{cursor:pointer;text-decoration:underline}
 .swb{display:grid;grid-template-columns:.75fr 1fr 1.25fr;gap:6px}
 .swb button{width:100%;min-height:48px;height:auto;border-radius:4px;display:flex;justify-content:center;align-items:center;gap:4px;padding:5px;font-size:clamp(11px,3.2vw,14px)}
 .swb button span{font-size:15px}
-#sw-si{background:#4EAAA0}
+#sw-si{background:#164836;color:#FBF4E6}
 #sw-si2{background:#EFC65B}
+.swb button:focus-visible,.sw-tools button:focus-visible,.sw-credit summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.sw{transition:none!important}}
 .sw-tools{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 12px;font-size:13px}
 .sw-tools button{min-height:44px;color:#30231F}
 .agenda-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 12px}
