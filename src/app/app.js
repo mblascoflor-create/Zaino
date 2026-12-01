@@ -293,7 +293,7 @@ function vistaViajes(){
       paso('1','Quien organiza crea el viaje','Pone los nombres del grupo, el presupuesto y, si lo tenéis, el destino o las fechas.')+
       paso('2','Cada uno responde a su ritmo','Preguntas cortas y visuales desde su propio móvil. El presupuesto y la disponibilidad de cada persona son privados.')+
       paso('3','Sale el plan','Destino, día a día con sitios reales, reservas por confirmar, gastos compartidos y una tarjeta para subir a stories.')+
-    '</div>';
+    '</div>'+enlaceGuia();
     wire(function(){ on('#b-crear','click',crearViaje); on('#ej-crear','click',crearViaje); on('#b-unirse','click',function(){ hojaCodigo(); }); });
     return html;
   }
@@ -307,6 +307,8 @@ function vistaViajes(){
   wire(function(){ on('[data-open]','click',function(e,b){ abrirViaje(b.dataset.open); }); on('#b-crear2','click',crearViaje); on('#b-unirse2','click',function(){ hojaCodigo(); }); });
   return html;
 }
+// Enlace a la guía SEO (dist/organizar-viaje-en-grupo.html). Solo en la web publicada: la versión de prueba (artefacto) no tiene esa página.
+function enlaceGuia(){ return typeof ZAINO_VERSION==='undefined' ? '' : '<div style="text-align:center;margin:18px 0 4px"><a class="btn sm ghost" href="organizar-viaje-en-grupo.html">Guía: viajar en grupo sin discutir</a></div>'; }
 function paso(n,t,d){ return '<div class="row" style="align-items:flex-start;gap:12px"><span class="d" style="font-size:40px;color:var(--signal);width:28px">'+n+'</span><div><b>'+t+'</b><p class="muted" style="font-size:14px">'+d+'</p></div></div>'; }
 
 /* ---------- hojas inferiores ---------- */
