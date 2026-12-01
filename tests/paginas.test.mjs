@@ -25,3 +25,9 @@ const sm = D('sitemap.xml');
 assert.ok(sm.includes('/organizar-viaje-en-grupo</loc>'));
 assert.ok(D('robots.txt').includes('Sitemap: https://'));
 console.log('OK páginas guía: ' + faq.length + ' preguntas, sitemap y robots');
+
+// La portada de la web publicada enlaza la guía (y la versión artefacto no, porque allí no existe)
+const app = D('app.js');
+assert.ok(app.includes('href="organizar-viaje-en-grupo.html"'), 'la portada enlaza la guía');
+assert.ok(fs.existsSync(path.join(H, 'dist', 'organizar-viaje-en-grupo.html')), 'el enlace apunta a una página que existe');
+console.log('OK enlace a la guía desde la portada');
