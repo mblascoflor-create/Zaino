@@ -6,7 +6,7 @@ import { CORS, json, cargarViaje, ZS, SERVIDOR } from '../_shared/comun.ts';
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   try {
-    const { code, accion, zona } = await req.json();
+    const { code, accion, zona, tramos } = await req.json();
     if (!/^[A-Z0-9]{6}$/.test(code ?? '')) return json({ error: 'codigo_no_valido' }, 400);
     const v = await cargarViaje(req, code);
     if (!v) return json({ error: 'sin_permiso' }, 403);
@@ -18,10 +18,14 @@ Deno.serve(async (req) => {
     }
     if (accion === 'planear') {
       const fijo = (v.trip.destinos ?? []).length === 1 ? v.trip.destinos[0] : null;
-      const destino = fijo ?? zona;
+      // varias ciudades: [{ciudad, dias}] con 2 a 6 tramos; solo lo propone quien organiza
+      const multi = Array.isArray(tramos) && tramos.length > 1;
+      if (multi && (tramos.length > 6 || !tramos.every((x: any) => typeof x?.ciudad === 'string' && Number.isInteger(x?.dias) && x.dias >= 1 && x.dias <= 14))) return json({ error: 'tramos_no_validos' }, 400);
+      if (multi && !v.esOrganizador) return json({ error: 'solo_organizador' }, 403);
+      const destino = multi ? 'multi' : (fijo ?? zona);
       if (!destino) return json({ error: 'falta_destino' }, 400);
-      if (!fijo && !v.esOrganizador) return json({ error: 'solo_organizador' }, 403);
-      const patch: any = SERVIDOR.elegir(ZS, v.trip, v.pub, v.priv, destino);
+      if (!fijo && !multi && !v.esOrganizador) return json({ error: 'solo_organizador' }, 403);
+      const patch: any = SERVIDOR.elegir(ZS, v.trip, v.pub, v.priv, destino, multi ? tramos : null);
       patch.eleccion.por = v.yo;
       // el plan se sustituye entero (la mezcla profunda dejaría restos del plan anterior)
       await v.db.rpc('servidor_parchear', { p_id: v.id, p_patch: { plan: { __delete__: true } } });

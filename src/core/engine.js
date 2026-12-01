@@ -992,7 +992,136 @@ var ENG = (function(){
     return out.length===1 ? out[0] : out.slice(0,-1).join(', ')+' y '+out[out.length-1];
   }
 
+  /* ---------- 8. Ciudades, corredores y viajes con varias ciudades ----------
+     Un viaje de varias ciudades es una lista de TRAMOS [{ciudad, dias}]. Cada tramo se construye con el motor de una
+     sola zona (construirPlan) y se cose: el primero lleva la llegada, el último la vuelta y entre medias hay un día
+     de «traslado» en tren. El plan resultante sigue teniendo zona/base/dias/ruta como los viajes de una zona, así que
+     lo guardado antes sigue funcionando; lo nuevo es plan.tramos, plan.traslados y d.zona en cada día. */
+  function ciudadesIT(){ return (typeof CIUDADES_IT!=='undefined') ? CIUDADES_IT : {}; }
+  function corredoresIT(){ return (typeof CORREDORES!=='undefined') ? CORREDORES : []; }
+  function ciudadPorId(id){ var c=ciudadesIT()[id]; return c ? Object.assign({id:id}, c) : null; }
+  function buscarCiudades(texto){
+    var n = norm(texto).replace(/\s+/g,' ').trim(), out=[];
+    Object.keys(ciudadesIT()).forEach(function(id){ var c=ciudadPorId(id); if(!n || norm(c.nombre+' '+id).indexOf(n)>-1) out.push(c); });
+    return out.sort(function(a,b){ return a.nombre<b.nombre?-1:1; });
+  }
+  function corredoresDe(id){ return corredoresIT().filter(function(c){ return c.ciudades.indexOf(id)>-1; }); }
+  /* Rutas compatibles con las ciudades elegidas: corredores que las contienen todas, con las ciudades en el orden del corredor. */
+  function rutasCompatibles(ids){
+    ids = uniq(ids||[]); if(!ids.length) return [];
+    return corredoresIT().filter(function(c){ return ids.every(function(i){ return c.ciudades.indexOf(i)>-1; }); })
+      .map(function(c){ return {corredor:c.id, nombre:c.nombre, orden:c.ciudades.filter(function(i){ return ids.indexOf(i)>-1; })}; });
+  }
+  function dirTxt(o, d){ return 'https://www.google.com/maps/dir/?api=1&origin='+q(o)+'&destination='+q(d)+'&travelmode=transit'; }
+  /* Trayecto en tren entre dos ciudades. Si no hay fuente comprobada devuelve verificado:false SIN duración ni horario. */
+  function tramoTren(de, a){
+    var T = (typeof TRAMOS_TREN!=='undefined') ? TRAMOS_TREN : {}, ida = T[de+'|'+a], vuelta = !ida && T[a+'|'+de], t = ida || vuelta;
+    var cd = ciudadPorId(de), ca = ciudadPorId(a), nd = cd?cd.nombre:de, na = ca?ca.nombre:a;
+    var o = {de:de, a:a, verificado:!!t, mapa:dirTxt(nd+' estación, Italia', na+' estación, Italia'), precio:estadoPrecio(t && t.precio ? t.precio : null, null)};
+    if(t){
+      o.desde = vuelta ? t.hasta : t.desde; o.hasta = vuelta ? t.desde : t.hasta; o.km = t.km; o.min = t.min; o.max = t.max; o.nota = t.nota;
+      o.consultado = t.consultado; o.operadores = t.operadores.slice(); o.fuentes = t.fuentes.slice();
+      o.mapa = dirTxt(o.desde+', Italia', o.hasta+', Italia');
+    } else {
+      o.operadores = [{nombre:'Trenitalia', url:'https://www.trenitalia.com/'}, {nombre:'Italo', url:'https://www.italotreno.com/'}];
+      o.fuentes = []; o.nota = 'Sin horario comprobado: abrid el operador con origen y destino y ajustad la agenda cuando confirméis la hora.';
+    }
+    return o;
+  }
+  function diasDesde(f, hoy){ var a=new Date(f+'T12:00:00'), b=new Date((hoy||iso(new Date()))+'T12:00:00'); if(isNaN(a)||isNaN(b)) return null; return Math.round((b-a)/86400000); }
+  /* Estado de un precio. Solo se enseña importe si es una tarifa FIJA publicada, con moneda, fuente, fecha de consulta,
+     condiciones y sin caducar (30 días por defecto). Todo lo demás es «Consulta tarifa». */
+  function estadoPrecio(p, hoy){
+    var CONSULTA = {estado:'consulta', texto:'Consulta tarifa', importe:null};
+    if(!p) return CONSULTA;
+    if(p.tipo!=='fijo') return Object.assign({}, CONSULTA, {motivo:'variable', referencia:p.referencia||null, fuente:p.fuente||null});
+    if(!(p.importe>0) || !p.moneda || !p.fuente || !p.fecha_consulta || !p.condiciones || !p.categoria) return Object.assign({}, CONSULTA, {motivo:'incompleto'});
+    var d = diasDesde(p.fecha_consulta, hoy);
+    if(d==null || d<0) return Object.assign({}, CONSULTA, {motivo:'fecha_invalida'});
+    if(d > (p.vigencia_dias||30)) return Object.assign({}, CONSULTA, {estado:'caducado', motivo:'caducado', consultado:p.fecha_consulta, fuente:p.fuente});
+    return {estado:'oficial', importe:p.importe, moneda:p.moneda, categoria:p.categoria, condiciones:p.condiciones, fuente:p.fuente, consultado:p.fecha_consulta,
+      texto:String(p.importe).replace('.',',')+' '+(p.moneda==='EUR'?'€':p.moneda)};
+  }
+  /* Estado de un enlace. Un código 200 no basta: el producto solo cuenta como verificado si alguien comprobó destino final y contenido. */
+  function estadoEnlace(e){
+    if(!e || !e.url) return {usable:false, estado:'pendiente', etiqueta:'Sin enlace'};
+    var est = e.estado || 'pendiente';
+    if(e.tipo==='producto' && !(est==='verificado' && e.destino_final && e.contenido_comprobado===true && e.revisado)) return {usable:false, estado:est==='incidencia'?'incidencia':'pendiente', etiqueta:'Consulta tarifa y reserva en la web oficial'};
+    if(est==='incidencia') return {usable:false, estado:'incidencia', etiqueta:'Enlace con incidencia'};
+    return {usable:true, estado:est, etiqueta: e.tipo==='mapa'?'Cómo llegar':(e.tipo==='ficha'?'Más información':'Reservar')};
+  }
+  /* Reparte N días entre varias ciudades (mínimo 1 cada una; los sobrantes van a las primeras). */
+  function repartirDias(ids, N){
+    ids = ids||[]; if(!ids.length) return [];
+    var n = Math.max(ids.length, N||ids.length), base = Math.floor(n/ids.length), extra = n % ids.length;
+    return ids.map(function(id, i){ return {ciudad:id, dias: base + (i<extra ? 1 : 0)}; });
+  }
+  function construirPlanMulti(ZS, A, trip, tramos, opts){
+    if(!tramos || tramos.length<2) throw new Error('multi_necesita_dos_ciudades');
+    var byId={}; ZS.forEach(function(z){ byId[z.id]=z; });
+    var ts = tramos.map(function(t){
+      var c = ciudadPorId(t.ciudad); if(!c) throw new Error('ciudad_desconocida:'+t.ciudad);
+      var Z = byId[c.zona]; if(!Z) throw new Error('zona_desconocida:'+c.zona);
+      if(!Z.bases.some(function(b){ return b.id===c.base; })) throw new Error('base_desconocida:'+c.base);
+      return {c:c, Z:Z, dias:Math.max(1, Math.round(t.dias||1))};
+    });
+    var total = ts.reduce(function(s,t){ return s+t.dias; }, 0);
+    var dias=[], ruta=[], eventos=[], bases=[], tramosOut=[], traslados=[], off=0, p0=null, pL=null;
+    ts.forEach(function(t, i){
+      var ultimoTramo = i===ts.length-1;
+      // un tramo que no es el último se pide con un día de más y se descarta: así su último día es un día completo, no el «último día» de una despedida
+      var Ai = Object.assign({}, A, {dias:t.dias + (ultimoTramo ? 0 : 1)});
+      var p = construirPlan(t.Z, Ai, trip, {base:t.c.base});
+      var soloUltimo = ultimoTramo && i>0 && t.dias===1; // un único día al final: sirve el «último día» (mañana, comida y vuelta), que tras el tren cuadra mejor que una tarde de llegada
+      if(soloUltimo){ Ai = Object.assign({}, A, {dias:2}); p = construirPlan(t.Z, Ai, trip, {base:t.c.base}); p.dias = [p.dias[1]]; p.ruta = [{base:t.c.base, nombre:nombreBase(t.Z.bases.filter(function(b){ return b.id===t.c.base; })[0]||{nombre:t.c.nombre}), desde:1, hasta:1}]; }
+      if(!ultimoTramo){ p.dias.pop(); p.ruta = (p.ruta||[]).filter(function(r){ return r.desde<=t.dias; }).map(function(r){ return {base:r.base, nombre:r.nombre, desde:r.desde, hasta:Math.min(r.hasta, t.dias)}; }); }
+      if(i===0) p0=p; if(i===ts.length-1) pL=p;
+      var nb = nombreBase(t.Z.bases.filter(function(b){ return b.id===t.c.base; })[0] || {nombre:t.c.nombre});
+      p.dias.forEach(function(d, k){
+        d.zona = t.Z.id; d.ciudad = t.c.id;
+        if(i>0 && k===0){
+          var tr = tramoTren(ts[i-1].c.id, t.c.id), sl0 = d.slots[0];
+          var nuevo = {k:'traslado', momento:'manana', tren:tr,
+            nombre:'Tren de '+ts[i-1].c.nombre+' a '+t.c.nombre,
+            descripcion:(tr.verificado ? ('Alta velocidad directa, unos '+tr.min+'–'+tr.max+' min. ') : '')+'Salid con margen, con el equipaje a mano, y dejad las maletas en el alojamiento antes de seguir. La hora exacta depende del billete que elijáis.',
+            maps:tr.mapa, por_que:'La ruta propuesta enlaza las dos ciudades sin coche'};
+          if(sl0 && sl0.k==='llegada') d.slots[0] = nuevo; else d.slots.unshift(nuevo);
+          d.titulo = 'Rumbo a '+t.c.nombre; d.provisional = !tr.verificado;
+          traslados.push({dia:off+1, de:ts[i-1].c.id, a:t.c.id, tren:tr});
+        }
+        if(!ultimoTramo){ d.slots = d.slots.filter(function(s){ return s.k!=='vuelta'; }); if(d.titulo==='Escapada de un día') d.titulo = 'Un día en '+t.c.nombre; }
+        d.n = off+k+1; d.fecha = fechaDia(trip, off+k);
+        dias.push(d);
+      });
+      (p.ruta||[]).forEach(function(r){ ruta.push({base:r.base, nombre:r.nombre, desde:r.desde+off, hasta:r.hasta+off}); });
+      (p.bases||[]).forEach(function(b){ if(bases.indexOf(b)<0) bases.push(b); });
+      (p.eventos||[]).forEach(function(e){ if(eventos.indexOf(e)<0) eventos.push(e); });
+      tramosOut.push({ciudad:t.c.id, zona:t.Z.id, base:t.c.base, nombre:t.c.nombre, dias:t.dias, desde:off+1, hasta:off+t.dias});
+      off += t.dias;
+    });
+    var dU = dias[dias.length-1], tU = ts[ts.length-1];
+    if(!dU.slots.some(function(s){ return s.k==='vuelta'; })){ // el último tramo de un solo día lleva la llegada: se vuelve ese mismo día, así que fuera la cena y la noche
+      dU.slots = dU.slots.filter(function(s){ return !(s.momento==='cena' || (s.k==='noche') || s.momento==='noche'); });
+      var aV = (tU.Z.aeropuertos||[]).filter(function(x){ return x.iata===pL.aerVuelta; })[0];
+      dU.slots.push({k:'vuelta', momento:'tarde', nombre: aV ? 'Vuelta desde '+aV.ciudad+' ('+aV.iata+')' : 'Vuelta a casa', descripcion:'Calculad el traslado al aeropuerto o la estación con margen.', maps: aV ? dirTxt(tU.c.nombre+', Italia', 'Aeropuerto '+aV.nombre+', Italia') : maps('estación '+tU.c.nombre+', Italia')});
+    }
+    return {zona:ts[0].Z.id, base:ts[0].c.base, bases:bases, ruta:ruta, aerIda:p0.aerIda, aerVuelta:pL.aerVuelta, dias:dias, eventos:eventos,
+      coche:!!(A.tieneCoche && (p0.coche || pL.coche)), inicio:p0.inicio, generado:Date.now(), motor:VERSION+'-multi',
+      tramos:tramosOut, traslados:traslados, editorial:true, totalDias:total};
+  }
+  /* Zona «virtual» para pintar un plan de varias ciudades con el mismo código que uno de una zona: junta actividades, bases, etc. */
+  function zonaDePlan(ZS, plan){
+    var byId={}; ZS.forEach(function(z){ byId[z.id]=z; });
+    var Z0 = byId[plan.zona]; if(!Z0) return null;
+    if(!plan.tramos || plan.tramos.length<2) return Z0;
+    var zs = uniq(plan.tramos.map(function(t){ return t.zona; })).map(function(i){ return byId[i]; }).filter(Boolean);
+    var M = Object.assign({}, Z0);
+    Object.keys(Z0).forEach(function(k){ if(Array.isArray(Z0[k])){ var seen={}; M[k]=[]; zs.forEach(function(z){ (z[k]||[]).forEach(function(x){ var key = x && (x.id||x.iata||x.nombre||x.plato||JSON.stringify(x)); if(key!=null && seen[key]) return; if(key!=null) seen[key]=1; M[k].push(x); }); }); } });
+    M.corto = plan.tramos.map(function(t){ return t.nombre; }).join(' · '); M.multi = true;
+    return M;
+  }
+
   return {_enTemporada:enTemporada, _alcanzable:alcanzable, _KW:KW, _txt:txt, _km:km, _geo:geo, _elegirBase:elegirBase, _joinY:joinY, _corto:corto,
     normalizar:normalizar, agregar:agregar, elegirDestino:elegirDestino, puntuarZona:puntuarZona, construirPlan:construirPlan, cronograma:cronograma, alternativas:alternativas, km:km, _pt:pt,
-    identidad:identidad, reservas:reservas, opinion:opinion, reparto:reparto, frasePlan:frasePlan, relato:relato, paraDia:paraDia, VERSION:VERSION, encaje:encaje, fans:fans, slug:slug, norm:norm, maps:maps, estacion:estacion, diasEntre:diasEntre, iso:iso, hash:hash, ETQ_INT:ETQ_INT, ETQ_PAISAJE:ETQ_PAISAJE, proximoMes:proximoMes};
+    identidad:identidad, reservas:reservas, opinion:opinion, reparto:reparto, frasePlan:frasePlan, relato:relato, paraDia:paraDia, ciudad:ciudadPorId, buscarCiudades:buscarCiudades, corredoresDe:corredoresDe, rutasCompatibles:rutasCompatibles, tramoTren:tramoTren, estadoPrecio:estadoPrecio, estadoEnlace:estadoEnlace, repartirDias:repartirDias, construirPlanMulti:construirPlanMulti, zonaDePlan:zonaDePlan, VERSION:VERSION, encaje:encaje, fans:fans, slug:slug, norm:norm, maps:maps, estacion:estacion, diasEntre:diasEntre, iso:iso, hash:hash, ETQ_INT:ETQ_INT, ETQ_PAISAJE:ETQ_PAISAJE, proximoMes:proximoMes};
 })();
