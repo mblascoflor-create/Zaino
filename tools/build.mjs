@@ -49,7 +49,22 @@ cp('public/fonts', 'fonts'); // fuentes propias (OFL), sin pedir nada a Google
 cp('src/app/local-db.js', 'local-db.js');
 // config.js: si existe public/config.js (el tuyo, con tus claves públicas) se usa; si no, la plantilla vacía (modo prueba)
 cp(fs.existsSync(path.join(H, 'public/config.js')) ? 'public/config.js' : (process.env.ZAINO_PROD || process.env.WORKERS_CI || process.env.CF_PAGES) ? 'config.produccion.js' : 'config.ejemplo.js', 'config.js');
-fs.writeFileSync(path.join(OUT, 'sw.js'), rd('src/app/sw.js').replace('__VERSION__', VERSION));
+// Páginas guía (SEO): src/paginas/<nombre>.html → dist/<nombre>.html, con su FAQ (<nombre>.faq.json) en HTML y en JSON-LD
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const PAGINAS = fs.readdirSync(path.join(H, 'src/paginas')).filter(f => f.endsWith('.html'));
+for (const f of PAGINAS) {
+  const faqF = path.join(H, 'src/paginas', f.replace(/\.html$/, '.faq.json'));
+  const faq = fs.existsSync(faqF) ? JSON.parse(fs.readFileSync(faqF, 'utf8')) : [];
+  const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage',
+    mainEntity: faq.map(q => ({ '@type': 'Question', name: q.p, acceptedAnswer: { '@type': 'Answer', text: q.r } })) }).replace(/</g, '\\u003c');
+  const faqHtml = faq.map(q => '<details><summary>' + esc(q.p) + '</summary><p>' + esc(q.r) + '</p></details>').join('\n');
+  fs.writeFileSync(path.join(OUT, f), rd('src/paginas/' + f).replace('__FAQ_JSONLD__', () => ld).replace('__FAQ_HTML__', () => faqHtml));
+}
+const URL_PUBLICA = 'https://zaino.mblascoflor.workers.dev/';
+fs.writeFileSync(path.join(OUT, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: ' + URL_PUBLICA + 'sitemap.xml\n');
+fs.writeFileSync(path.join(OUT, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  ['', ...PAGINAS.map(f => f.replace(/\.html$/, ''))].map(p => '<url><loc>' + URL_PUBLICA + p + '</loc></url>').join('\n') + '\n</urlset>\n');
+fs.writeFileSync(path.join(OUT, 'sw.js'),rd('src/app/sw.js').replace('__VERSION__', VERSION));
 fs.writeFileSync(path.join(OUT, 'manifest.webmanifest'), JSON.stringify({
   name: 'Zaino · viajes en grupo', short_name: 'Zaino', start_url: './', scope: './', display: 'standalone',
   background_color: '#f1f2e9', theme_color: '#164836', lang: 'es', description: 'Planes de viaje en grupo: cada uno responde desde su móvil y sale el plan.',
