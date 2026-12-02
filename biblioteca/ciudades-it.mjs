@@ -1,5 +1,6 @@
 // Los créditos corresponden a los archivos que ya se distribuyen en Zaino.
 export const fotos = {
+  portada: ['bologna-panorama.jpg','Los tejados y las torres de Bolonia al atardecer','Panorama_of_Bologna_at_sunset.jpg','Alexandros Papadopoulos','by/2.0','Encuadre adaptado'],
   bologna: ['bologna.jpg', 'Piazza Maggiore, Bolonia', 'N%C3%A1m%C4%9Bst%C3%AD_Piazza_Maggiore_Bologna.jpg', 'Vlach Pavel', 'zero/1.0'],
   florencia: ['florencia.jpg', 'Ponte Vecchio sobre el Arno, Florencia', 'Ponte_Vecchio_Arno_Florence.jpg', 'Jebulon', 'zero/1.0'],
   roma: ['roma.jpg', 'Exterior del Coliseo', 'Rome_Colosseum_exterior_panorama.jpg', 'Nicholas Hartmann', 'by-sa/4.0'],

@@ -3,15 +3,13 @@
 <link rel="preload" href="fonts/tiktok-sans-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* Fuentes alojadas en la propia web (antes venían de Google Fonts y cada visita mandaba la IP a Google).
-   Mismos archivos y ejes que servía Google: TikTok Sans (wdth 75–150, wght 300–900), Bodoni Moda cursiva (opsz 6–96, wght 400–800)
+   Mismos archivos y ejes que servía Google: TikTok Sans (wdth 75–150, wght 300–900)
    e IBM Plex Mono 500/600/700, subconjuntos latin y latin-ext. Licencia SIL OFL 1.1: public/fonts/OFL-*.txt */
 @font-face{font-family:'TikTok Sans';font-style:normal;font-weight:300 900;font-stretch:75% 150%;font-display:swap;src:url(fonts/tiktok-sans-latin-ext-wdth-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:'Bodoni Moda';font-style:italic;font-weight:400 800;font-display:swap;src:url(fonts/bodoni-moda-latin-ext-opsz-italic.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-mono-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/ibm-plex-mono-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'TikTok Sans';font-style:normal;font-weight:300 900;font-stretch:75% 150%;font-display:swap;src:url(fonts/tiktok-sans-latin-wdth-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Bodoni Moda';font-style:italic;font-weight:400 800;font-display:swap;src:url(fonts/bodoni-moda-latin-opsz-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-mono-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/ibm-plex-mono-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -25,11 +23,11 @@
   /* paleta Zaino: turquesa (acción), sol (acento), coral (lo destacado), uva y marrón (tinta) */
   --teal:#4EAAA0; --teal-d:#2F7F77; --sol:#EFC65B; --coral:#F47762; --uva:#754A77; --marron:#30231F;
   --teal:#568f75; /* la capa Cuaderno pisaba el #4EAAA0 de arriba */
-  --paper:#f1f2e9; --ink:#202d27; --ink2:#506256; --line:#ced7cb; --card:#fafbf5; --chip:#e6e9dd;
+  --paper:#f8f1e4; --ink:#202d27; --ink2:#506256; --line:#d6c5a8; --card:#fffbf1; --chip:#eee6d4;
   --signal:#a13422; --signal-ink:#30231F; --cta:#164836; --cta-ink:#fff; --ok:#2F7F77; --okbg:#DDF0EC; --warn:#8A5A00; --warnbg:#FBEBC2;
   --z1:#EFC65B; --z2:#4EAAA0; --z3:#F47762; --zbg:#FBEBC2;
   --f-d:"TikTok Sans","Archivo","Arial Narrow",system-ui,-apple-system,sans-serif;
-  --f-a:"Bodoni Moda","Bodoni 72",Didot,"Times New Roman",serif;
+  --f-a:Georgia,"Times New Roman",serif;
   --f-m:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
   --tab-h:66px;
 }
@@ -48,7 +46,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit}
 #app{max-width:520px;margin:0 auto;padding-block:18px calc(var(--tab-h) + 34px + env(safe-area-inset-bottom,0px))}
 .d{font-family:var(--f-d);font-stretch:75%;font-weight:900;text-transform:uppercase;letter-spacing:-.005em;line-height:.88;font-variation-settings:"wdth" 75}
-.a{font-family:var(--f-a);font-style:italic;font-weight:500}
+.a{font-family:var(--f-a);font-weight:500}
 .m{font-family:var(--f-m);font-weight:600;letter-spacing:.02em}
 .lab{font-family:var(--f-m);font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink2)}
 h1,h2,h3{margin:0;text-wrap:balance}
@@ -368,7 +366,7 @@ h1.d{font-size:clamp(42px,10vw,74px)}
 h2.d{font-size:clamp(28px,7vw,43px)}
 .hero-intro{gap:16px;padding:28px 0 12px;border-top:1px solid var(--line)}
 .hero-intro h1{font-size:clamp(50px,14vw,96px);max-width:8em}
-.hero-intro .r{font-style:italic}
+.hero-intro .r{}
 .hero-intro .row{align-items:stretch}
 .hero-intro p{max-width:29em}
 .card,.ticket{border:1px solid var(--line);border-radius:12px;box-shadow:none}
@@ -431,7 +429,7 @@ h2.d{font-size:clamp(28px,7vw,43px)}
 
 .brand .marca{gap:8px;align-items:center;text-transform:none}
 .brand .marca-z{width:38px;height:38px}
-.brand .marca-t{font:italic bold 33px/1 Georgia,serif;letter-spacing:-.08em;padding-right:.08em}
+.brand .marca-t{font:bold 33px/1 Georgia,serif;letter-spacing:-.08em;padding-right:.08em}
 .brand i{border-left:1px solid var(--line);padding-left:9px;font:500 12px/1.15 system-ui;max-width:54px}
 .portada{margin:12px 0 20px;border-block:1px solid var(--line);padding-bottom:12px}
 .portada .hero-intro{border:0}
@@ -455,7 +453,7 @@ h2.d{font-size:clamp(28px,7vw,43px)}
 .portada .foto-zona figcaption,.portada .foto-zona a{color:#e0e8d9}
 #b-crear::after{content:" →";font:700 1.1em system-ui}
 .strip .mini{border:0;border-radius:2px}
-.strip .mini span{left:0;right:0;bottom:0;padding:7px 8px;background:#fff4dc;font:italic bold 17px/1.05 Georgia,serif;text-transform:none}
+.strip .mini span{left:0;right:0;bottom:0;padding:7px 8px;background:#fff4dc;font:bold 17px/1.05 Georgia,serif;text-transform:none}
 .trip .bd b,.prop h2{font:600 24px/1.08 Georgia,serif;letter-spacing:-.035em}
 .trip{border-radius:3px}.trip .th{border-right:1px dashed var(--line)}
 .flow .bars i{height:5px;border-radius:0}
@@ -539,8 +537,8 @@ h2.d{font-size:clamp(28px,7vw,43px)}
 .agenda-slot-body .btn,.agenda-actions .btn{min-height:44px}
 .agenda-detail>summary,.slot-edit>summary{display:list-item;min-height:44px;padding-block:12px;box-sizing:border-box}
 .agenda-slot-body{min-width:0;overflow-wrap:anywhere}
-.route-intro{padding:18px;border-radius:12px;background:#332a42;color:#fff4df}
-.route-intro h2{margin:0;color:#ffda8b;font-size:clamp(26px,7vw,37px)}
+.route-intro{padding:18px;border-radius:8px;background:#f2e3cc;color:#25382b}
+.route-intro h2{margin:0;color:#25382b;font-size:clamp(26px,7vw,37px)}
 .route-intro p{margin:8px 0 0;font-size:14px;max-width:40ch}
 .route-cities{display:flex;flex-wrap:wrap;gap:6px;padding-block:4px}
 .route-cities .chip,.route-stepper .btn,.route-sources summary{min-height:44px}
@@ -559,13 +557,17 @@ h2.d{font-size:clamp(28px,7vw,43px)}
 .route-train-meta,.route-book{margin-top:10px}
 .route-sources summary{cursor:pointer;align-content:center}
 .route-sources a{margin:3px 4px 0 0}
-.portada{border-radius:16px;background:#28213a;align-items:center}
-.portada .hero-intro h1{font:650 clamp(50px,8.5vw,99px)/.95 var(--f-a);letter-spacing:-.05em}
-.portada .hero-intro h1 span{display:block;color:#ffda8b;font-style:italic}
-.portada .hero-intro p{font-size:clamp(17px,2.1vw,21px);line-height:1.55;max-width:37ch}
-.portada .foto-zona{padding:0;background:transparent;transform:none;box-shadow:none}
-.portada .foto-zona img{aspect-ratio:1.52;border-radius:10px;height:auto}
-.portada .foto-zona figcaption,.portada .foto-zona a{color:#e4dae8}
+.portada{display:grid;grid-template-columns:1fr 1.2fr;gap:clamp(18px,4vw,36px);border:1px solid #d6c5a8;border-radius:12px;background:#f5ead7;color:#27372b;align-items:center}
+.portada .hero-intro h1{font:650 clamp(44px,7.3vw,82px)/.98 var(--f-a);letter-spacing:-.045em;color:#27372b}
+.portada .hero-intro h1 .r{display:block;color:#903e28}
+.portada .hero-intro p{font:500 clamp(16px,1.9vw,19px)/1.5 var(--f-d);color:#4d5044;max-width:37ch}
+.portada .btn{background:#234735;color:#fff9ed;border-color:#234735}
+.portada .btn.ghost{color:#234735;background:transparent;border-color:#677260}
+.portada .foto-zona{margin:0;padding:0;background:transparent;transform:none;box-shadow:none}
+.portada .foto-zona img{aspect-ratio:2.25;border-radius:6px;height:auto;object-position:50% 63%}
+.portada .foto-zona figcaption,.portada .foto-zona a{color:#575244}
+.portada .foto-zona figcaption{padding:6px 0 0;text-align:left}
+@media(max-width:719px){.portada{grid-template-columns:minmax(0,1fr);padding:12px;gap:12px}.portada .foto-zona{grid-row:1}.portada .hero-intro{padding:2px 6px 8px}}
 .home-actions{gap:7px;flex-wrap:wrap;margin-top:8px}.home-actions .btn{min-height:48px}
 .home-explore{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 18px}
 .home-explore .foto-zona{margin:0}.home-explore .foto-zona img{aspect-ratio:1.55}
@@ -578,11 +580,11 @@ h2.d{font-size:clamp(28px,7vw,43px)}
 .sw .in{padding:12px 14px}.sw .in h3{font:650 clamp(24px,6.6vw,36px)/1.08 var(--f-a);letter-spacing:-.025em;text-transform:none;text-wrap:balance}
 .sw-meta,.sw-credit,.sw .in .sw-logistica{color:#40554a;font:600 12px/1.45 var(--f-m)}.sw .in .sw-logistica:empty{display:none}
 #sw-si{background:#164836;color:#fff4dc}
-.viaje-editorial{background:#28213a;color:#fff4dc;border-radius:14px;padding:12px;margin:0 0 12px}
+.viaje-editorial{background:#efe2ca;color:#27372b;border:1px solid #d6c5a8;border-radius:12px;padding:12px;margin:0 0 12px}
 .viaje-fotos,.route-photo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.viaje-fotos .foto-zona{margin:0}.viaje-fotos img{aspect-ratio:1.52}.viaje-fotos figcaption,.viaje-fotos a{color:#e4dae8}
-.viaje-titulo{padding:10px 3px 6px}.viaje-titulo p{color:#e4dae8;margin:0 0 3px}
-.viaje-titulo h1{font:650 clamp(30px,8vw,48px)/1.05 var(--f-a);color:#ffda8b;margin:0;letter-spacing:-.045em}
+.viaje-fotos .foto-zona{margin:0}.viaje-fotos img{aspect-ratio:1.52}.viaje-fotos figcaption,.viaje-fotos a{color:#575244}
+.viaje-titulo{padding:10px 3px 6px}.viaje-titulo p{color:#575244;margin:0 0 3px}
+.viaje-titulo h1{font:650 clamp(30px,8vw,48px)/1.05 var(--f-a);color:#27372b;margin:0;letter-spacing:-.045em}
 .route-fares{padding:8px 0 0 16px}.route-fares a{font-size:12px;margin-inline-start:5px}
 @media(max-width:480px){.home-explore{grid-template-columns:1fr}.home-explore .foto-zona img{aspect-ratio:2.1}}
 @media(max-width:360px){.route-train,.route-sheet{padding-inline:10px}}
@@ -591,4 +593,5 @@ h2.d{font-size:clamp(28px,7vw,43px)}
  .agenda-slot>summary{grid-template-columns:3.5rem minmax(0,1fr) 1em;column-gap:6px}
  .agenda-actions{flex-wrap:wrap}
 }
+em,i,cite,dfn,var,address{font-style:normal}
 </style>

@@ -243,6 +243,7 @@ var FOTOS_ZONA = {
   roma: ['El Coliseo de Roma','Rome_Colosseum_exterior_panorama.jpg','Nicholas Hartmann','by-sa/4.0'],
   toscana: ['Florencia desde Piazzale Michelangelo','Panorama_de_Florence.jpg','Nono vlf','by-sa/4.0'],
   bologna: ['Piazza Maggiore, Bolonia','N%C3%A1m%C4%9Bst%C3%AD_Piazza_Maggiore_Bologna.jpg','Vlach Pavel','zero/1.0'],
+  'bologna-panorama': ['Los tejados y las torres de Bolonia al atardecer','Panorama_of_Bologna_at_sunset.jpg','Alexandros Papadopoulos','by/2.0','Encuadre adaptado','Bolonia al atardecer'],
   florencia: ['Ponte Vecchio sobre el Arno, Florencia','Ponte_Vecchio_Arno_Florence.jpg','Jebulon','zero/1.0'],
   'puglia-salento': ['Lama Monachile en Polignano a Mare','Il_Monachile.jpg','Gianluca972','zero/1.0'],
   'veneto-venecia': ['El Gran Canal desde el puente de Rialto','Canal_Grande_from_Rialto.jpg','© Marie-Lan Nguyen','by/2.5'],
@@ -254,8 +255,8 @@ var FOTOS_PLAN = {
 function fotoSrc(id){ return typeof zainoDemoFotos!=='undefined' && zainoDemoFotos[id] || 'fotos/'+id+'.jpg'; }
 function fotoCredito(f, titulo){
   return '<a href="https://commons.wikimedia.org/wiki/File:'+f[1]+'" target="_blank" rel="noopener">'+
-    (titulo?esc(f[0])+' · ':'')+esc(f[2])+' / Wikimedia Commons</a> · <a href="https://creativecommons.org/'+
-    (f[3].startsWith('zero/')?'publicdomain/':'licenses/')+f[3]+'/" target="_blank" rel="noopener">Licencia CC</a>';
+    (titulo?esc(f[5]||f[0])+' · ':'')+esc(f[2])+' / Wikimedia Commons</a> · <a href="https://creativecommons.org/'+
+    (f[3].startsWith('zero/')?'publicdomain/':'licenses/')+f[3]+'/" target="_blank" rel="noopener">Licencia CC</a>'+(f[4]?' · '+esc(f[4]):'');
 }
 function fotoZona(Z, eager){
   var f=FOTOS_ZONA[Z.id];
@@ -287,9 +288,9 @@ function vistaViajes(){
   if(!L.length){
     html += '<div class="portada"><section class="hero-intro stack">'+
       '<h1 class="d">Italia <span class="r">entre amigos.</span></h1>'+
-      '<p class="a">Decid qué os apetece hacer y cuándo podéis ir. Zaino prepara el viaje día a día con planes reales y tiempo para disfrutarlos.</p>'+
+      '<p class="a">Elegid los lugares y las fechas juntos. Zaino ordena las visitas, los traslados y las pausas para que podáis disfrutar del viaje a vuestro ritmo.</p>'+
       '<div class="row home-actions"><button class="btn grow" id="b-crear">Crear un viaje</button><button class="btn ghost grow" id="b-unirse">Tengo una invitación</button></div>'+
-    '</section>'+fotoZona({id:'bologna'}, true)+'</div>'+
+    '</section>'+fotoZona({id:'bologna-panorama'}, true)+'</div>'+
     (typeof ZAINO_VERSION==='undefined'?'':'<section class="home-explore">'+fotoZona({id:'florencia'},false)+'<div><h2 class="d">De Bolonia a Florencia</h2><p>Tres días entre pórticos, riberas y talleres. Explora esta ruta y combina otras ciudades de Italia.</p><a class="btn" href="explorar-italia.html#piloto">Explorar la biblioteca</a></div></section>')+
     ejemploVenecia()+
     '<div class="card stack home-how"><h2 class="d">Así funciona</h2>'+
@@ -1506,7 +1507,7 @@ function subTarjeta(t, Z, A){
     '<p class="muted" style="font-size:13px">1080×1920, con márgenes para que no la tapen los botones de Instagram ni de TikTok. La imagen no lleva nombres, presupuestos ni el código del viaje; el enlace se comparte aparte.</p><div id="img-fb"></div></div>';
 }
 var fuentesOK=null;
-function cargarFuentes(){ if(fuentesOK) return fuentesOK; fuentesOK = Promise.race([Promise.all(['900 100px "TikTok Sans"','800 100px "TikTok Sans"','italic 500 60px "Bodoni Moda"','700 40px "IBM Plex Mono"'].map(function(f){ return document.fonts ? document.fonts.load(f) : null; })), new Promise(function(r){ setTimeout(r,2500); })]).catch(function(){}); return fuentesOK; }
+function cargarFuentes(){ if(fuentesOK) return fuentesOK; fuentesOK = Promise.race([Promise.all(['900 100px "TikTok Sans"','800 100px "TikTok Sans"','700 40px "IBM Plex Mono"'].map(function(f){ return document.fonts ? document.fonts.load(f) : null; })), new Promise(function(r){ setTimeout(r,2500); })]).catch(function(){}); return fuentesOK; }
 function pintarTarjeta(){
   var cv=$('#cv'); if(!cv) return; var t=live.trip; if(!t||!t.plan) return; var Z=zonaPlan(t.plan); var A=agregado();
   var pintar=function(){ return dibujarTarjeta(cv, Z, t, A).then(function(){ var tg=$('.cardwrap'); }); };
@@ -1530,9 +1531,9 @@ async function dibujarTarjeta(cv, Z, t, A){
   if(spec.foto){ try{ var im0 = await cargarImg(fotoSrc(fotoId)); var r0=Math.max(W/im0.width, H/im0.height), w0=im0.width*r0, h0=im0.height*r0; ctx.drawImage(im0,(W-w0)/2,(H-h0)/2,w0,h0); var gr=ctx.createLinearGradient(0,0,0,H); gr.addColorStop(0,'rgba(24,17,14,.68)'); gr.addColorStop(.45,'rgba(24,17,14,.18)'); gr.addColorStop(1,'rgba(24,17,14,.78)'); ctx.fillStyle=gr; ctx.fillRect(0,0,W,H); pintado='foto'; }catch(e){ pintado=false; } }
   if(!pintado){ try{ var im = await cargarImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ART.card(Z))); ctx.drawImage(im,0,0,W,H); pintado='ilustracion'; }catch(e){ ctx.fillStyle=Z.bg; ctx.fillRect(0,0,W,H); } }
   var dark = pintado==='foto' || ART.lum(Z.bg)<0.35, ink = dark?'#FBF4E6':'#30231F';
-  var fam = '"TikTok Sans", "Arial Narrow", Arial, sans-serif', mono='"IBM Plex Mono", ui-monospace, monospace', serif='"Bodoni Moda", Didot, Georgia, serif';
+  var fam = '"TikTok Sans", "Arial Narrow", Arial, sans-serif', mono='"IBM Plex Mono", ui-monospace, monospace', serif='Georgia, "Times New Roman", serif';
   var cond = 'fontStretch' in ctx;
-  function font(px, w, f, it){ ctx.font=(it?'italic ':'')+w+' '+px+'px '+f; }
+  function font(px, w, f){ ctx.font=w+' '+px+'px '+f; }
   function esp(px){ if('letterSpacing' in ctx) ctx.letterSpacing=px+'px'; }
   function lineasDe(txt, maxw){ var ws=String(txt).split(' '), l='', n=1; ws.forEach(function(w){ var tst=l?l+' '+w:w; if(ctx.measureText(tst).width>maxw && l){ n++; l=w; } else l=tst; }); return n; }
   function wrap(txt, x, y, maxw, lh, maxl){ var ws=String(txt).split(' '), l='', n=0; for(var i=0;i<ws.length;i++){ var tst=l?l+' '+ws[i]:ws[i]; if(ctx.measureText(tst).width>maxw && l){ if(n>=maxl-1){ var rest=ws.slice(i).join(' '); l=l+'…'; break; } ctx.fillText(l,x,y); y+=lh; n++; l=ws[i]; } else l=tst; } ctx.fillText(l,x,y); return y; }
@@ -1550,12 +1551,12 @@ async function dibujarTarjeta(cv, Z, t, A){
   if(cond) ctx.fontStretch='normal';
   esp(3); font(36,700,mono); ctx.fillStyle=ink; ctx.fillText(spec.fechas, 72, y+80); esp(0);
   if(modo==='portada'){
-    font(60,500,serif,true); var lema=cap(spec.lema), nl=Math.min(3, lineasDe(lema, 900)); // fondo de papel para que se lea sobre la ilustración
+    font(60,500,serif); var lema=cap(spec.lema), nl=Math.min(3, lineasDe(lema, 900)); // fondo de papel para que se lea sobre la ilustración
     ctx.fillStyle=dark?'rgba(24,17,14,.55)':'rgba(251,244,230,.9)'; rr(ctx, 56, y+108, 968, 70*nl+34, 20); ctx.fill();
     ctx.fillStyle=ink; wrap(lema, 72, y+170, 900, 70, 3);
   } else {
     var py=Math.max(y+200, 760), pasos=spec.momentos;
-    if(!pasos.length){ font(52,500,serif,true); ctx.fillStyle=ink; wrap(cap(spec.lema), 72, py, 900, 62, 3); }
+    if(!pasos.length){ font(52,500,serif); ctx.fillStyle=ink; wrap(cap(spec.lema), 72, py, 900, 62, 3); }
     pasos.forEach(function(m){
       ctx.fillStyle = dark ? 'rgba(251,244,230,.95)' : '#FBF4E6'; rr(ctx,72,py,936,170,16); ctx.fill();
       ctx.fillStyle='#30231F'; esp(2); font(26,700,mono); ctx.fillText('DÍA '+m.dia+(m.lugar?'  ·  '+m.lugar.toUpperCase().slice(0,28):''), 104, py+42); esp(0);

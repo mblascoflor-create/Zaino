@@ -39,5 +39,7 @@ assert.match(italia, /Bologna Centrale → Firenze Santa Maria Novella/);
 assert.match(italia, /data-ruta="bologna florencia"/);
 assert.match(italia, /src="fotos\/bologna\.jpg"/);
 assert.match(italia, /src="fotos\/florencia\.jpg"/);
+assert.match(italia, /src="fotos\/bologna-panorama\.jpg"/);
+assert.match(italia, /class="ciudad-il"/);
 assert.match(app, /href="explorar-italia\.html"/);
 console.log('OK biblioteca de Italia: 30 ciudades, ruta piloto y fotos con crédito');
