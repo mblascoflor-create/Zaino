@@ -282,22 +282,40 @@ function ejemploVenecia(){
     '<button class="btn" id="ej-crear">Crear el viaje de mi grupo</button></section></details>';
 }
 
+function recortePortada(id, clase){
+  var f = FOTOS_ZONA[id];
+  return '<figure class="'+clase+'"><img src="'+fotoSrc(id)+'" alt="'+esc(f[0])+'" decoding="async"></figure>';
+}
+function portadaRuta(){
+  var dibujo = '<svg class="dibujo-ruta" viewBox="0 0 430 285" fill="none" aria-hidden="true">'+
+    '<path d="M30 144C12 79 92 20 154 42s22 101 97 113c57 9 107-33 153-9" stroke="#ffbc78" stroke-width="2" stroke-dasharray="5 8"/>'+
+    '<path d="M174 223h55m-50 13h61m-40-62 22 17h27m-23-50 16-11m-35 22 4-17m-12 30-12-10" stroke="#ffbc78" stroke-width="2.5" stroke-linecap="round"/>'+
+    '<path d="M199 197a9 9 0 0 1 9-9h42a26 26 0 0 1 23 14l4 9h-78v-14zm13-1h11v7h-11zm19 0h18c5 0 10 3 12 7h-30z" fill="#fff5de"/>'+
+    '<path d="M199 208h75m-77 10h81" stroke="#ffbc78" stroke-width="2.5" stroke-linecap="round"/>'+
+    '<path d="M371 25v32m-16-16h32M145 145v24m-12-12h24M297 219v17m-8.5-8.5h17" stroke="#ffbc78" stroke-width="2.5" stroke-linecap="round"/>'+
+    '</svg>';
+  var ruta = '<div class="portada-billete"><span>Ruta de ejemplo · 3 días</span><strong>Bolonia → Florencia</strong></div>';
+  var creditos = '<details class="portada-creditos"><summary>Créditos de las fotos</summary><p>Bolonia · '+fotoCredito(FOTOS_ZONA['bologna-panorama'],false)+
+    '</p><p>Florencia · '+fotoCredito(FOTOS_ZONA.florencia,false)+'</p></details>';
+  return '<aside class="portada-ruta" aria-label="Ruta de ejemplo de Bolonia a Florencia"><div class="portada-collage">'+
+    recortePortada('bologna-panorama','recorte-bolonia')+recortePortada('florencia','recorte-florencia')+dibujo+'</div>'+
+    (typeof ZAINO_VERSION==='undefined' ? ruta : '<a class="portada-enlace" href="explorar-italia.html#piloto">'+ruta+'<span aria-hidden="true">↗</span></a>')+creditos+'</aside>';
+}
+
 function vistaViajes(){
   var L = misViajes();
   var html = cabecera()+avisoSinDB();
   if(!L.length){
     html += '<div class="portada"><section class="hero-intro stack">'+
-      '<h1 class="d">Italia <span class="r">entre amigos.</span></h1>'+
-      '<p class="a">Elegid los lugares y las fechas juntos. Zaino ordena las visitas, los traslados y las pausas para que podáis disfrutar del viaje a vuestro ritmo.</p>'+
-      '<div class="row home-actions"><button class="btn grow" id="b-crear">Crear un viaje</button><button class="btn ghost grow" id="b-unirse">Tengo una invitación</button></div>'+
-    '</section>'+fotoZona({id:'bologna-panorama'}, true)+'</div>'+
-    (typeof ZAINO_VERSION==='undefined'?'':'<section class="home-explore">'+fotoZona({id:'florencia'},false)+'<div><h2 class="d">De Bolonia a Florencia</h2><p>Tres días entre pórticos, riberas y talleres. Explora esta ruta y combina otras ciudades de Italia.</p><a class="btn" href="explorar-italia.html#piloto">Explorar la biblioteca</a></div></section>')+
-    ejemploVenecia()+
-    '<div class="card stack home-how"><h2 class="d">Así funciona</h2>'+
-      paso('1','Quien organiza crea el viaje','Pone los nombres del grupo, el presupuesto y, si lo tenéis, el destino o las fechas.')+
-      paso('2','Cada uno responde a su ritmo','Preguntas cortas y visuales desde su propio móvil. El presupuesto y la disponibilidad de cada persona son privados.')+
-      paso('3','Sale el plan','Destino, día a día con sitios reales, reservas por confirmar, gastos compartidos y una tarjeta para subir a stories.')+
-    '</div>'+enlaceGuia();
+      '<h1 class="d">Del chat <span class="r">al tren.</span></h1>'+
+      '<p class="a">Organizad una escapada por Italia. Cada persona dice qué le apetece y Zaino propone un itinerario que encaja con el grupo.</p>'+
+      '<div class="row home-actions"><button class="btn" id="b-crear">Organizar un viaje</button><button class="btn ghost" id="b-unirse">Tengo una invitación</button></div>'+
+    '</section>'+portadaRuta()+'</div>'+
+    '<section class="home-how" aria-labelledby="como-funciona"><h2 class="d" id="como-funciona">De la idea al itinerario</h2><div class="home-pasos">'+
+      paso('1','Invitad al grupo','Cread el viaje y compartid el enlace por el chat.')+
+      paso('2','Contad qué os apetece','Cada persona responde desde su móvil. Su presupuesto es privado.')+
+      paso('3','Elegid la ruta','Comparad destinos y guardad un plan día a día con visitas y traslados.')+
+    '</div></section>'+ejemploVenecia()+enlaceGuia();
     wire(function(){ on('#b-crear','click',crearViaje); on('#ej-crear','click',crearViaje); on('#b-unirse','click',function(){ hojaCodigo(); }); });
     return html;
   }
@@ -313,7 +331,7 @@ function vistaViajes(){
 }
 // Enlace a la guía SEO (dist/organizar-viaje-en-grupo.html). Solo en la web publicada: la versión de prueba (artefacto) no tiene esa página.
 function enlaceGuia(){ return typeof ZAINO_VERSION==='undefined' ? '' : '<div class="row wrap" style="justify-content:center;margin:18px 0 4px"><a class="btn sm ghost" href="explorar-italia.html">Explorar Italia</a><a class="btn sm ghost" href="organizar-viaje-en-grupo.html">Guía: viajar en grupo sin discutir</a></div>'; }
-function paso(n,t,d){ return '<div class="row" style="align-items:flex-start;gap:12px"><span class="d" style="font-size:40px;color:var(--signal);width:28px">'+n+'</span><div><b>'+t+'</b><p class="muted" style="font-size:14px">'+d+'</p></div></div>'; }
+function paso(n,t,d){ return '<div class="home-paso"><span aria-hidden="true">'+n+'</span><div><b>'+t+'</b><p>'+d+'</p></div></div>'; }
 
 /* ---------- hojas inferiores ---------- */
 function hoja(html, wireFn){

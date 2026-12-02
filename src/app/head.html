@@ -431,27 +431,7 @@ h2.d{font-size:clamp(28px,7vw,43px)}
 .brand .marca-z{width:38px;height:38px}
 .brand .marca-t{font:bold 33px/1 Georgia,serif;letter-spacing:-.08em;padding-right:.08em}
 .brand i{border-left:1px solid var(--line);padding-left:9px;font:500 12px/1.15 system-ui;max-width:54px}
-.portada{margin:12px 0 20px;border-block:1px solid var(--line);padding-bottom:12px}
-.portada .hero-intro{border:0}
-.portada .hero-intro h1{line-height:.95;letter-spacing:-.06em}
-.portada .foto-zona{margin:10px 0 0}
-.portada .foto-zona img{border-radius:2px;aspect-ratio:2.35}
-@media(min-width:720px){
-.portada{display:grid;grid-template-columns:1.15fr 1fr;gap:26px;padding-block:20px;align-items:stretch}
-.portada .hero-intro{padding:8px 0}
-.portada .hero-intro h1{font-size:76px}
-.portada .foto-zona{margin:0;display:flex;flex-direction:column}
-.portada .foto-zona img{flex:1;min-height:0;height:220px;object-fit:cover}
-}
 /* Zaino: cuaderno de ruta, señales y billetes */
-.portada{background:#164836;color:#fff4dc;padding:clamp(18px,4vw,34px);border:0;gap:22px}
-.portada .hero-intro{padding:0}
-.portada .hero-intro h1,.portada .hero-intro p{color:#fff4dc}
-.portada .hero-intro h1 .r{color:#ffc483}
-.portada .btn{background:#fff4dc;color:#163d30;border:1px solid #fff4dc}
-.portada .btn.ghost{background:transparent;color:#fff4dc;border-color:#a4bdaa}
-.portada .foto-zona figcaption,.portada .foto-zona a{color:#e0e8d9}
-#b-crear::after{content:" →";font:700 1.1em system-ui}
 .strip .mini{border:0;border-radius:2px}
 .strip .mini span{left:0;right:0;bottom:0;padding:7px 8px;background:#fff4dc;font:bold 17px/1.05 Georgia,serif;text-transform:none}
 .trip .bd b,.prop h2{font:600 24px/1.08 Georgia,serif;letter-spacing:-.035em}
@@ -477,16 +457,10 @@ h2.d{font-size:clamp(28px,7vw,43px)}
 .agenda .slot.food{background:var(--chip)}
 .ticket{border-radius:3px;border-style:dashed}
 .ticket::before,.ticket::after{border-width:1px;border-color:var(--line)}
-@media(min-width:900px){#app:has(.portada){max-width:1000px}.portada .hero-intro h1{font-size:clamp(74px,7.5vw,100px)}}
 .ejemplo-viaje{margin:0 0 24px;border-block:1px solid var(--line);color:var(--ink)}.ejemplo-viaje summary{cursor:pointer;padding:14px 4px;color:var(--ink);font-weight:650}.ejemplo-viaje>section{padding:4px 12px 18px}.ejemplo-viaje section>p{color:var(--ink2);margin:8px 0 16px}.ejemplo-viaje section>details{border-top:1px dashed var(--line)}.ejemplo-viaje .btn{margin-top:14px}.ej-paradas{list-style:none;padding-left:18px;border-left:2px solid var(--line);margin:0 0 14px 6px}.ej-paradas li{position:relative;padding:6px 0 12px}.ej-paradas li:before{content:'';position:absolute;left:-24px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--signal)}.ej-paradas strong,.ej-paradas small{display:block}.ej-paradas strong{font:600 21px Georgia,serif}.ej-paradas small{color:var(--ink2)}.ej-paradas p{margin:4px 0}
-.portada .foto-zona{align-self:center;background:#fff5de;padding:7px 7px 9px;transform:rotate(1.25deg);box-shadow:2px 4px 0 #092d2144}
-.portada .foto-zona img{width:100%;aspect-ratio:1.8;object-fit:cover}
-.portada .foto-zona figcaption,.portada .foto-zona a{color:#324735}
-.portada .foto-zona figcaption{text-align:left;line-height:1.45;padding:4px 3px 0}
 #alt-lista details{border-radius:3px;border-left:3px solid var(--teal);padding:10px 14px}
 #alt-lista summary{font:600 20px Georgia,serif;padding:4px 0}
 #alt-lista details p{margin:8px 0;color:var(--ink2)}
-@media(max-width:719px){.portada .foto-zona{margin:16px 3px 2px}.portada .foto-zona img{aspect-ratio:2.4}}
 /* Postales de planes y agenda compacta */
 .deck{height:auto;margin:4px 4px 0 0}
 .sw{position:relative;inset:auto;padding:8px 8px 0;background:#FBF4E6;touch-action:pan-y;border-width:2px;box-shadow:4px 4px 0 #30231F}
@@ -557,22 +531,33 @@ h2.d{font-size:clamp(28px,7vw,43px)}
 .route-train-meta,.route-book{margin-top:10px}
 .route-sources summary{cursor:pointer;align-content:center}
 .route-sources a{margin:3px 4px 0 0}
-.portada{display:grid;grid-template-columns:1fr 1.2fr;gap:clamp(18px,4vw,36px);border:1px solid #d6c5a8;border-radius:12px;background:#f5ead7;color:#27372b;align-items:center}
-.portada .hero-intro h1{font:650 clamp(44px,7.3vw,82px)/.98 var(--f-a);letter-spacing:-.045em;color:#27372b}
-.portada .hero-intro h1 .r{display:block;color:#903e28}
-.portada .hero-intro p{font:500 clamp(16px,1.9vw,19px)/1.5 var(--f-d);color:#4d5044;max-width:37ch}
-.portada .btn{background:#234735;color:#fff9ed;border-color:#234735}
-.portada .btn.ghost{color:#234735;background:transparent;border-color:#677260}
-.portada .foto-zona{margin:0;padding:0;background:transparent;transform:none;box-shadow:none}
-.portada .foto-zona img{aspect-ratio:2.25;border-radius:6px;height:auto;object-position:50% 63%}
-.portada .foto-zona figcaption,.portada .foto-zona a{color:#575244}
-.portada .foto-zona figcaption{padding:6px 0 0;text-align:left}
-@media(max-width:719px){.portada{grid-template-columns:minmax(0,1fr);padding:12px;gap:12px}.portada .foto-zona{grid-row:1}.portada .hero-intro{padding:2px 6px 8px}}
-.home-actions{gap:7px;flex-wrap:wrap;margin-top:8px}.home-actions .btn{min-height:48px}
-.home-explore{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 18px}
-.home-explore .foto-zona{margin:0}.home-explore .foto-zona img{aspect-ratio:1.55}
-.home-explore h2,.home-how h2,.trips-heading h2{margin:0}.home-explore p{margin:6px 0 12px;font-size:14px;max-width:42ch}
-.home-how{margin-top:12px;border-radius:16px}.trips-heading{justify-content:space-between;margin:4px 0 12px}
+/* Portada editorial y ruta de ejemplo */
+#app:has(.portada){max-width:1120px}
+.portada{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);align-items:center;gap:clamp(14px,4vw,44px);margin:0 0 34px;padding:clamp(20px,4.5vw,58px);border-radius:20px;background:#193d30;color:#fff5de}
+.portada .hero-intro{border:0;padding:0;gap:clamp(12px,2vw,22px);min-width:0}
+.portada .hero-intro h1{font:720 clamp(45px,7.5vw,102px)/.93 var(--f-a);letter-spacing:-.065em;color:#fff5de;margin:0;max-width:none}
+.portada .hero-intro h1 .r{display:block;color:#ffc58c}
+.portada .hero-intro p{font:500 clamp(15px,1.65vw,19px)/1.5 var(--f-d);margin:0;max-width:35ch;color:#fff5de}
+.home-actions{display:flex;gap:8px;flex-wrap:wrap}
+.portada .btn{background:#ffc58c;color:#203a2e;border:1px solid #ffc58c;min-height:48px;padding-inline:14px;border-radius:8px}
+.portada .btn.ghost{color:#fff5de;background:none;border-color:#a3b7a4}
+.portada :is(a,button):focus-visible{outline:2px solid #ffc58c;outline-offset:4px}
+.portada-ruta{min-width:0;--recorte:#fff1d9}
+.portada-collage{position:relative;aspect-ratio:1.5;isolation:isolate;margin:0 0 4px}
+.portada-collage figure{margin:0;position:absolute;padding:5px;background:var(--recorte);color:#41392d;box-shadow:0 8px 20px #06190c65}
+.portada-collage .recorte-bolonia{width:73%;top:5%;left:5%;transform:rotate(-5deg)}
+.portada-collage .recorte-florencia{width:50%;right:5%;bottom:3%;z-index:2;transform:rotate(6deg)}
+.portada-collage img{display:block;width:100%;aspect-ratio:1.85;object-fit:cover}
+.portada-collage .recorte-bolonia img{object-position:center 65%}
+.dibujo-ruta{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.portada-enlace,.portada-billete{color:#fff5de}.portada-enlace{display:flex;justify-content:space-between;align-items:center;text-decoration:none;border-top:1px dashed #9cae98;margin:4px 0 0;padding-top:10px;gap:8px}.portada-enlace>span{font-size:25px}.portada-enlace:hover strong{text-decoration:underline;text-underline-offset:4px}
+.portada-billete span,.portada-billete strong{display:block}.portada-billete span{color:#e0d9b8;font-size:12px}.portada-billete strong{font:720 clamp(20px,2.4vw,33px)/1.1 var(--f-a);margin-top:3px;letter-spacing:-.025em}
+.portada-creditos{margin-top:8px;color:#e0d9b8;font-size:12px}.portada-creditos summary{cursor:pointer;min-height:28px;align-content:center}.portada-creditos p{margin:4px 0}.portada-creditos a{color:inherit;text-underline-offset:2px}
+.home-how{margin:0 0 28px}.home-how h2,.trips-heading h2{margin:0}.home-pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:14px}.home-paso{display:grid;grid-template-columns:2rem minmax(0,1fr);align-items:start;gap:10px;padding-block:12px;border-top:1px solid var(--line)}.home-paso>span{display:grid;place-items:center;aspect-ratio:1;border:1px solid #a34a34;border-radius:50%;color:#873825;font:700 19px/1 var(--f-a)}.home-paso p{margin:4px 0 0;color:var(--ink2);font-size:14px}
+.trips-heading{justify-content:space-between;margin:4px 0 12px}
+@media(max-width:719px){.portada{grid-template-columns:minmax(0,1fr);border-radius:14px;margin-bottom:26px;gap:15px}.portada .hero-intro h1{font-size:clamp(44px,12vw,76px)}.portada-ruta{width:100%;max-width:430px;justify-self:center}.home-pasos{grid-template-columns:1fr;gap:0}}
+@media(max-width:400px){.home-actions{display:grid;grid-template-columns:1fr}.home-actions .btn{width:100%}}
+@media(max-width:360px){.portada{padding:15px}.home-actions .btn{padding-inline:10px}}
 .trip{border-radius:12px}.trip .th{border-right:0}
 .flow .opt{border-radius:12px}.flow .opt:focus-visible,.swb button:focus-visible,.sw-tools button:focus-visible{outline:2px solid #164836;outline-offset:3px}
 .sw{padding:0;border:1px solid #aeb8a9;border-radius:14px;background:#f9f2e4;color:#26362d;box-shadow:0 5px 16px #22291a20;overflow:hidden}
@@ -586,7 +571,6 @@ h2.d{font-size:clamp(28px,7vw,43px)}
 .viaje-titulo{padding:10px 3px 6px}.viaje-titulo p{color:#575244;margin:0 0 3px}
 .viaje-titulo h1{font:650 clamp(30px,8vw,48px)/1.05 var(--f-a);color:#27372b;margin:0;letter-spacing:-.045em}
 .route-fares{padding:8px 0 0 16px}.route-fares a{font-size:12px;margin-inline-start:5px}
-@media(max-width:480px){.home-explore{grid-template-columns:1fr}.home-explore .foto-zona img{aspect-ratio:2.1}}
 @media(max-width:360px){.route-train,.route-sheet{padding-inline:10px}}
 @media(max-width:360px){
  .agenda .slot{padding-inline-start:12px;padding-inline-end:4px}
