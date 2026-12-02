@@ -281,42 +281,33 @@ function fotoZona(Z, eager){
   return '<figure class="foto-zona"><img src="'+fotoSrc(Z.id)+'" alt="'+esc(f[0])+'" loading="'+(eager?'eager':'lazy')+
     '" decoding="async"><figcaption>'+fotoCredito(f,eager)+'</figcaption></figure>';
 }
-// Muestra editorial de Venecia. No crea viajes ni guarda respuestas.
-function ejemploVenecia(){
-  var pasear = [
-    ['Mañana','Dorsoduro y Punta della Dogana','Empezad juntos en la Salute y seguid a pie hasta la punta para ver la laguna.'],
-    ['Tarde','Las Zattere','Después de comer, recorred la orilla a vuestro ritmo. Dejad este tramo libre para los que prefieran parar.'],
-    ['Al caer el sol','Reencuentro en las Zattere','Quedad de nuevo en el paseo para terminar el día juntos.']
-  ];
-  var cultura = [
-    ['Mañana','Puente de Rialto','Quedad en el puente y cruzad hacia San Polo. Si el mercado está abierto, dad una vuelta por los puestos.'],
-    ['Tarde','Frari y Scuola Grande di San Rocco','Elegid una de las dos visitas de interior y comprobad horarios y entrada. Están muy cerca entre sí.'],
-    ['Al caer el sol','Bacari de San Polo','Reuníos en el barrio para compartir cicchetti. Cada uno puede decidir cuánto pedir.']
-  ];
-  function dia(paradas){return '<ol class="ej-paradas">'+paradas.map(function(p){return '<li><small>'+p[0]+'</small><strong>'+p[1]+'</strong><p>'+p[2]+'</p></li>';}).join('')+'</ol>';}
-  return '<details class="ejemplo-viaje"><summary>Ver un ejemplo de viaje</summary><section><h2 class="d">Un sábado en Venecia</h2><p>Un grupo de Erasmus llega sin coche. Comparad dos formas de pasar ese mismo día.</p>'+
-    '<details open><summary>Pasear y gastar poco</summary>'+dia(pasear)+'</details><details><summary>Arte y comida local</summary>'+dia(cultura)+'</details>'+
-    '<button class="btn" id="ej-crear">Crear el viaje de mi grupo</button></section></details>';
+function fotoCiudad(id){
+  var f=typeof FOTOS_IT!=='undefined' && FOTOS_IT[id];
+  if(!f) return null;
+  return {src:typeof zainoDemoFotos!=='undefined'&&zainoDemoFotos[f.path] || 'fotos/'+f.path, alt:f.alt,
+    credito:'<a href="'+esc(f.source)+'" target="_blank" rel="noopener">'+esc(f.author)+'</a> · <a href="'+esc(f.license_url)+'" target="_blank" rel="noopener">'+esc(f.license)+'</a>'+(f.edicion?' · '+esc(f.edicion):'')};
 }
-
-function recortePortada(id, clase){
-  var f = FOTOS_ZONA[id];
-  return '<figure class="'+clase+'"><img src="'+fotoSrc(id)+'" alt="'+esc(f[0])+'" decoding="async"></figure>';
+function destinosVisual(plan, Z){
+  if(plan && (plan.tramos||[]).length) return plan.tramos.map(function(t){ return t.ciudad; });
+  return Object.keys(CIUDADES_IT).filter(function(id){ return CIUDADES_IT[id].zona===Z.id; }).slice(0,1);
+}
+function planCabecera(t, Z){
+  var ruta=destinosVisual(t.plan,Z), nombre=(t.plan.tramos||[]).map(function(x){ return x.nombre; }).join(' → ')||Z.corto;
+  if(S.sub!=='resumen') return '<header class="viaje-editorial compacta"><div class="viaje-titulo"><p>'+esc(fechasTexto(t,agregado()))+'</p><h1 class="d">'+esc(nombre)+'</h1></div></header>';
+  var fotos=ruta.slice(0,2).map(function(id){ var f=fotoCiudad(id); if(!f) return '';
+    return '<figure><img src="'+esc(f.src)+'" alt="'+esc(f.alt)+'" decoding="async"><figcaption>'+f.credito+'</figcaption></figure>';
+  }).filter(Boolean);
+  return '<section class="viaje-editorial"><div class="viaje-titulo"><p>'+esc(fechasTexto(t,agregado()))+'</p><h1 class="d">'+esc(nombre)+'</h1></div>'+
+    (fotos.length?'<div class="viaje-fotos'+(fotos.length===1?' una':'')+'">'+fotos.join('')+'</div>':'<div class="viaje-grabado" aria-hidden="true">'+ART.vista(Z,false)+'</div>')+'</section>';
 }
 function portadaRuta(){
-  var dibujo = '<svg class="dibujo-ruta" viewBox="0 0 430 285" fill="none" aria-hidden="true">'+
-    '<path d="M30 144C12 79 92 20 154 42s22 101 97 113c57 9 107-33 153-9" stroke="#ffbc78" stroke-width="2" stroke-dasharray="5 8"/>'+
-    '<path d="M174 223h55m-50 13h61m-40-62 22 17h27m-23-50 16-11m-35 22 4-17m-12 30-12-10" stroke="#ffbc78" stroke-width="2.5" stroke-linecap="round"/>'+
-    '<path d="M199 197a9 9 0 0 1 9-9h42a26 26 0 0 1 23 14l4 9h-78v-14zm13-1h11v7h-11zm19 0h18c5 0 10 3 12 7h-30z" fill="#fff5de"/>'+
-    '<path d="M199 208h75m-77 10h81" stroke="#ffbc78" stroke-width="2.5" stroke-linecap="round"/>'+
-    '<path d="M371 25v32m-16-16h32M145 145v24m-12-12h24M297 219v17m-8.5-8.5h17" stroke="#ffbc78" stroke-width="2.5" stroke-linecap="round"/>'+
-    '</svg>';
-  var ruta = '<div class="portada-billete"><span>Viajar por Italia en grupo</span><strong>Cada uno elige, Zaino propone</strong></div>';
-  var creditos = '<details class="portada-creditos"><summary>Créditos de las fotos</summary><p>Bolonia · '+fotoCredito(FOTOS_ZONA['bologna-panorama'],false)+
-    '</p><p>Florencia · '+fotoCredito(FOTOS_ZONA.florencia,false)+'</p></details>';
-  return '<aside class="portada-ruta" aria-label="Fotos de Bolonia y Florencia"><div class="portada-collage">'+
-    recortePortada('bologna-panorama','recorte-bolonia')+recortePortada('florencia','recorte-florencia')+dibujo+'</div>'+
-    ruta+creditos+'</aside>';
+  var lugares=[['venecia','Venecia','cultura'],['lecce','Lecce','historia'],['catania','Catania','naturaleza']];
+  var collage=lugares.map(function(p){
+    var f=fotoCiudad(p[0]);
+    return '<figure class="portada-ventana"><div class="portada-imagen">'+(f?'<img src="'+esc(f.src)+'" alt="'+esc(f.alt)+'" decoding="async" fetchpriority="'+(p[0]==='venecia'?'high':'auto')+'">':ILUS.grabado(p[2]))+'</div>'+
+      '<figcaption><strong>'+p[1]+'</strong>'+(f?'<span>'+f.credito+'</span>':'')+'</figcaption></figure>';
+  }).join('');
+  return '<aside class="portada-ruta" aria-label="Destinos de Italia"><div class="portada-collage">'+collage+'</div></aside>';
 }
 
 function vistaViajes(){
@@ -333,8 +324,8 @@ function vistaViajes(){
       paso('1','Invitad al grupo','Cread el viaje y compartid el enlace por el chat.')+
       paso('2','Contad qué os apetece','Cada persona responde desde su móvil. Su presupuesto es privado.')+
       paso('3','Elegid la ruta','Comparad destinos y guardad un plan día a día con visitas y traslados.')+
-    '</div></section>'+ejemploVenecia()+enlaceGuia();
-    wire(function(){ on('#b-crear','click',crearViaje); on('#ej-crear','click',crearViaje); on('#b-unirse','click',function(){ hojaCodigo(); }); on('#b-home-cuenta','click',function(){ hojaCuenta(false); }); });
+    '</div></section>'+enlaceGuia();
+    wire(function(){ on('#b-crear','click',crearViaje); on('#b-unirse','click',function(){ hojaCodigo(); }); on('#b-home-cuenta','click',function(){ hojaCuenta(false); }); });
     return html;
   }
   html += '<div class="row trips-heading"><h2 class="d">Mis viajes</h2><button class="btn sm ghost" id="b-unirse2">Unirme</button></div><div class="stack">';
@@ -426,10 +417,11 @@ function Flow(o){
     if(idx>=list.length){ el.remove(); document.body.style.overflow=''; S.flow=false; o.onDone(ans); return; }
     var st=list[idx], total=list.length;
     el.style.setProperty('--qbg', st.bg || o.bg || '#EFC65B');
-    el.className='flow';
-    void el.offsetWidth; el.className='flow enter';
+    el.className='flow'+(st.id==='swipe'?' flow-planes':'');
+    void el.offsetWidth; el.classList.add('enter');
     var bars=''; for(var i=0;i<total;i++) bars+='<i class="'+(i<idx?'done':(i===idx?'cur':''))+'"></i>';
-    el.innerHTML='<div class="bars">'+bars+'</div><div class="hd"><button class="icb" id="fl-back" aria-label="Atrás" '+(hist.length?'':'disabled')+'>←</button><span class="who">'+esc(o.who||'')+'</span><button class="icb" id="fl-x" aria-label="Cerrar">×</button></div>'+
+    el.innerHTML='<div class="hd"><button class="icb" id="fl-back" aria-label="Atrás" '+(hist.length?'':'disabled')+'>←</button><span class="who" title="'+esc(o.who||'')+'">'+esc(o.who||'')+'</span><button class="icb" id="fl-x" aria-label="Cerrar">×</button></div>'+
+      '<div class="flow-progreso" role="status" aria-atomic="true"><span>Paso '+(idx+1)+' de '+total+'</span><div class="bars" aria-hidden="true">'+bars+'</div></div>'+
       '<div class="body" data-step="'+esc(st.id)+'">'+titulo(st)+(st.html?st.html(ans):'')+'</div>'+(st.ft===false?'':'<div class="ft">'+(st.skip?'<button class="btn ghost" id="fl-skip">'+esc(st.skip)+'</button>':'')+(st.cta!==null?'<button class="btn ink" id="fl-ok">'+esc(st.cta||'Seguir')+'</button>':'')+'</div>');
     $('#fl-x',el).addEventListener('click', function(){ if(o.confirmClose){ if(!el.querySelector('.cfx')){ var b=document.createElement('div'); b.className='note cfx'; b.style.cssText='background:#FBF4E6;color:#30231F;margin-top:8px'; b.innerHTML='Tus respuestas se guardan en este móvil. <button class="lnk" id="fl-x2">Salir</button>'; $('.body',el).prepend(b); $('#fl-x2',el).addEventListener('click',cerrar); } } else cerrar(); });
     $('#fl-back',el).addEventListener('click', back);
@@ -447,7 +439,7 @@ function Flow(o){
 }
 function titulo(st){
   if(!st.t) return '';
-  return '<div class="qt">'+st.t.map(function(l){ return '<span class="cap">'+esc(l)+'</span>'; }).join(' ')+'</div>'+(st.s?'<div class="qs"><span class="cap">'+esc(st.s)+'</span></div>':'');
+  return '<h2 class="qt">'+esc(st.t.join(' '))+'</h2>'+(st.s?'<p class="qs">'+esc(st.s)+'</p>':'');
 }
 function optsHtml(st, ans){
   var multi = st.tipo==='multi', sel = ans[st.id], cls = st.layout==='rows'?'one':(st.layout==='three'?'three':(st.layout==='duelo'?'duelo':''));
@@ -778,7 +770,6 @@ function mazo(Z, a, mes){
   cand.forEach(function(x){ porTipo[x.tipo]=(porTipo[x.tipo]||0); if(porTipo[x.tipo]<3 && out.length<12){ porTipo[x.tipo]++; out.push(x); } });
   return out;
 }
-var ART_TIPO = {cultura:'cultura', gastronomia:'gastronomia', naturaleza:'naturaleza', playa:'playa', fiesta:'fiesta', aventura:'aventura', bienestar:'calma', compras:'compras', postal:'postal', agua:'agua', musica:'fiesta'};
 var ETQ_COSTE = {gratis:'Gratis', bajo:'Barato', medio:'Precio medio', alto:'Caro'};
 var ETQ_DUR = {'1h':'Una hora', '2h':'Un par de horas', medio_dia:'Medio día', dia_completo:'Día entero'};
 function swipeDeck(el, deck, a, F, Z){
@@ -803,31 +794,31 @@ function swipeDeck(el, deck, a, F, Z){
     var zz=Z || x._z, fotoId=x.id==='plaza-maggiore'?'bologna':(x.id==='oltrarno-atardecer'?'florencia':(FOTOS_PLAN[zz.id]===x.id?zz.id:null));
     var f=FOTOS_ZONA[fotoId];
     var ciudad=Object.keys(CIUDADES_IT).find(function(id){ var c=CIUDADES_IT[id]; return c.zona===zz.id && c.base===x.base; });
-    var lugar=!f && typeof FOTOS_IT!=='undefined' && FOTOS_IT[ciudad];
-    var src=f ? fotoSrc(fotoId) : lugar ? (typeof zainoDemoFotos!=='undefined'&&zainoDemoFotos[lugar.path] || 'fotos/'+lugar.path) : '';
-    var credito=f ? fotoCredito(f,true) : lugar ? '<a href="'+esc(lugar.source)+'" target="_blank" rel="noopener">'+esc(lugar.author)+'</a> · <a href="'+esc(lugar.license_url)+'" target="_blank" rel="noopener">'+esc(lugar.license)+'</a>' : '';
-    var tipo=ART_TIPO[x.tipo]||'mapa';
-    return '<article class="sw"><div class="top-il" style="background:'+zz.bg+'">'+
-      '<div class="sw-landscape" aria-hidden="true">'+ART.vista(zz,false)+'</div><span class="sw-sello" aria-hidden="true">'+ART.q(tipo)+'</span>'+
-      (src?'<img class="sw-photo" src="'+esc(src)+'" alt="'+esc(f?f[0]:lugar.alt)+'" decoding="async" draggable="false">':'')+'</div>'+
+    var ciudadNombre=ciudad&&CIUDADES_IT[ciudad].nombre, mismoLugar=ciudadNombre&&ENG.norm(x.donde)===ENG.norm(ciudadNombre);
+    var lugar=!f&&mismoLugar?fotoCiudad(ciudad):null;
+    var media=f?{src:fotoSrc(fotoId),alt:f[0],credito:fotoCredito(f,false)}:lugar;
+    var tipo=ILUS.tema(x);
+    return '<article class="sw"><figure class="sw-media"><div class="top-il">'+
+      '<div class="sw-landscape">'+ILUS.grabado(tipo)+'</div>'+ILUS.sello(tipo)+
+      (media?'<img class="sw-photo" src="'+esc(media.src)+'" alt="'+esc(media.alt)+'" decoding="async" draggable="false">':'')+'</div>'+
+      (media?'<figcaption class="sw-credit">'+(lugar?esc('Vista de '+ciudadNombre)+' · ':'')+media.credito+'</figcaption>':'')+'</figure>'+
       '<span class="stamp st-l">ME GUSTA</span><span class="stamp st-r">PASO</span><span class="stamp st-s">IMPRESCINDIBLE</span>'+
       '<div class="in"><div class="sw-meta">'+esc(zz.corto)+(x.donde&&x.donde!==zz.corto?' · '+esc(x.donde):'')+'</div>'+
       '<h3>'+esc(x.nombre)+'</h3>'+(x.descripcion?'<p>'+esc(x.descripcion)+'</p>':'')+
-      '<p class="sw-logistica">'+esc([ETQ_DUR[x.duracion],x.coche?'Con coche':''].filter(Boolean).join(' · '))+'</p>'+
-      (credito?'<details class="sw-credit"><summary>'+(lugar?'Foto de '+esc(CIUDADES_IT[ciudad].nombre)+' · créditos':'Créditos de la foto')+'</summary>'+credito+'</details>':'')+'</div></article>';
+      '<p class="sw-logistica">'+esc([ETQ_DUR[x.duracion],x.coche?'Con coche':''].filter(Boolean).join(' · '))+'</p></div></article>';
   }
   function show(){
     if(i>=deck.length){ F.next(); return; }
-    host.innerHTML = '<div class="deck">'+card(deck[i])+'</div><div class="swb">'+
+    host.innerHTML = '<div class="deck">'+card(deck[i])+'</div><div class="sw-controles"><div class="swb" role="group" aria-label="Tu valoración">'+
       '<button type="button" id="sw-no"><span aria-hidden="true">✕</span> Paso</button>'+
       '<button type="button" id="sw-si"><span aria-hidden="true">♥</span> Me gusta</button>'+
       '<button type="button" id="sw-si2"><span aria-hidden="true">★</span> Imprescindible</button></div>'+
       '<p class="sw-tools"><span class="cap" role="status">Plan '+(i+1)+' de '+deck.length+'</span>'+
       (i>0&&votes[ids[i-1]]?'<button type="button" class="lnk" id="sw-deshacer">Deshacer</button>':'')+
-      '</p>';
+      '</p></div>';
     var c = $('.sw', host), foto=$('.sw-photo', c);
     if(foto){
-      function sinFoto(){ foto.remove(); $('.sw-credit',c).remove(); }
+      function sinFoto(){ foto.remove(); var credito=$('.sw-credit',c); if(credito) credito.remove(); }
       foto.addEventListener('error', sinFoto);
       if(foto.complete && !foto.naturalWidth) sinFoto();
     }
@@ -942,21 +933,14 @@ function vistaViaje(){
   var soyJefe = me && me.miembro===t.jefe, yoHecho = me && R[me.miembro] && R[me.miembro].done;
   var html = cabecera('<button class="btn xs ghost" id="b-back">← Viajes</button>');
   if(Z){
-    var dark = ART.lum(Z.bg)<0.35;
-    var ciudades=(t.plan.tramos||[]).map(function(x){return x.ciudad;});
-    if(ciudades.join('|')==='bologna|florencia'){
-      html += '<section class="viaje-editorial"><div class="viaje-fotos">'+fotoZona({id:'bologna'},true)+fotoZona({id:'florencia'},true)+'</div><div class="viaje-titulo"><p>'+esc(fechasTexto(t,agregado()))+'</p><h1 class="d">Bolonia <span aria-hidden="true">→</span> Florencia</h1></div></section>';
-    }else{
-      html += '<div class="poster'+(dark?' dark':'')+'" style="--zbg:'+Z.bg+'"><div class="art">'+ART.vista(Z,true)+'</div><div class="tt"><div class="lab" style="color:inherit">'+esc(fechasTexto(t, agregado()))+'</div><div class="d reg" data-t="'+esc(Z.corto)+'" style="--signal:'+Z.inks[2]+'">'+esc(Z.corto)+'</div></div></div>';
-      html += '<p class="a" style="font-size:19px;margin:10px 0 2px">'+esc(t.plan ? cap(ENG.frasePlan(Z, t.plan)) : Z.lema)+'</p>';
-    }
+    html += planCabecera(t,Z);
   } else {
     var faseTxt = hechos===ints.length ? (destinoFijo(t) ? 'Ya estáis todos. Preparando el plan…' : (soyJefe ? 'Ya estáis todos. Elige propuesta y sale el plan.' : 'Ya estáis todos. Falta que '+esc(nombreDe(t, t.jefe))+' elija destino.')) : (hechos ? textoFaltan(t, R, me && me.miembro)+' Mientras, las propuestas son provisionales: pueden cambiar cuando responda'+(ints.length-hechos>1?'n':'')+'.' : 'Cuando respondáis, salen las propuestas de destino.');
-    html += '<div class="card stack hero-prog"><div class="lab">'+esc(t.code)+' · '+hechos+' de '+ints.length+' han respondido</div><h2 class="d">'+esc(tituloViaje(t))+'</h2><div class="meter"><i style="width:'+Math.round(100*hechos/Math.max(1,ints.length))+'%"></i></div><p style="font-weight:700">'+faseTxt+'</p></div>';
+    html += '<section class="card stack hero-prog"><h1 class="d">'+esc(tituloViaje(t))+'</h1><p class="hero-prog-datos"><strong>'+hechos+' de '+ints.length+' han respondido</strong><span>Código '+esc(t.code)+'</span></p><progress value="'+hechos+'" max="'+Math.max(1,ints.length)+'" aria-label="Respuestas del grupo"></progress><p>'+faseTxt+'</p></section>';
   }
   if(me && !yoHecho) html += '<div class="card stack" style="margin-top:12px;border-color:var(--signal)"><b>Te toca responder</b><p class="muted">'+(ls('borrador.'+code)&&ls('borrador.'+code)._i ? 'Tus respuestas del borrador siguen guardadas.' : 'Tus gustos, tu ritmo y lo que necesitas cambian la ruta. Responde todas las preguntas que se apliquen a tu viaje.')+'</p><button class="btn full" id="b-resp">'+(ls('borrador.'+code)&&ls('borrador.'+code)._i?'Seguir con mis preguntas':'Responder mis preguntas')+'</button></div>';
   if(me && yoHecho && !t.plan) html += '<p style="margin:10px 0 0"><button class="lnk" id="b-resp">Cambiar mis respuestas</button></p>';
-  if(me && yoHecho && ZSTORE.modo==='supabase' && !cuenta.correo) html += '<div class="card stack" style="margin-top:12px"><b>Guarda tu viaje</b><p class="muted" style="margin:0">Si cambias de móvil o borras los datos del navegador, lo pierdes. Vincula tu correo y lo recuperas con un enlace, sin contraseña.</p><button class="btn ghost" id="b-guardar-viaje" type="button">Vincular mi correo</button></div>';
+  if(me && yoHecho && ZSTORE.modo==='supabase' && !cuenta.correo) html += '<aside class="card viaje-aviso-cuenta"><div><b>Guarda tu viaje</b><p>Vincula tu correo para recuperar el viaje desde otro móvil.</p></div><button class="btn ghost sm" id="b-guardar-viaje" type="button">Vincular mi correo</button></aside>';
   if(!me) html += '<div class="card stack" style="margin-top:12px"><b>¿Vas en este viaje?</b><button class="btn full" id="b-soy">Elegir mi nombre</button></div>';
   if(!Z){
     var todos = hechos===ints.length;
@@ -1009,12 +993,14 @@ function fichaPropuesta(t, p, res, me, soyJefe){
   var quien = Object.keys(votos).filter(function(k){ return votos[k]===p.zona; }).map(function(k){ return nombreDe(t,k); });
   var c = textoCoste(p.coste), conf = ZCONF.estado(res);
   var h = '<article class="prop card'+(conf.pocas?' prop-pocas':'')+'" data-prop="'+esc(p.zona)+'">';
-  h += '<div class="prop-il" style="background:'+Z.bg+'">'+ART.vista(Z,false)+'<span class="prop-tipo">'+ART.q(ICON_TIPO[p.tipo]||'mapa')+esc(p.titulo)+'</span></div>';
-  h += '<div class="stack" style="gap:10px;padding-top:12px"><div class="row" style="align-items:flex-end;gap:12px"><div class="grow"><h3 class="d" style="margin:0">'+esc(p.nombre)+'</h3><p class="a" style="margin:2px 0 0;font-size:16px">'+esc(p.lema||'')+'</p></div><div class="pct'+(conf.pocas?' prov':'')+'" aria-label="'+(conf.pocas?'Compatibilidad orientativa del '+p.compat+' por ciento. '+conf.hechos+' de '+conf.total+' han respondido':'Compatibilidad del grupo: '+p.compat+' por ciento')+'">'+conf.prefijo+p.compat+'<small>%</small></div></div>';
+  var ciudad=destinosVisual(null,Z)[0], foto=fotoCiudad(ciudad);
+  h += '<div class="prop-il" style="background:'+Z.bg+'">'+(foto?'<img src="'+esc(foto.src)+'" alt="'+esc(foto.alt)+'" loading="lazy" decoding="async">':ART.vista(Z,false))+'<span class="prop-tipo">'+ART.q(ICON_TIPO[p.tipo]||'mapa')+esc(p.titulo)+'</span></div>';
+  if(foto) h += '<p class="prop-credit">'+esc(CIUDADES_IT[ciudad].nombre)+' · '+foto.credito+'</p>';
+  h += '<div class="stack prop-contenido"><div class="prop-resumen"><div><h3 class="d">'+esc(p.nombre)+'</h3><p class="a">'+esc(p.lema||'')+'</p></div><div class="prop-encaje"><div class="pct'+(conf.pocas?' prov':'')+'" aria-label="'+(conf.pocas?'Compatibilidad orientativa del '+p.compat+' por ciento. '+conf.hechos+' de '+conf.total+' han respondido':'Compatibilidad del grupo: '+p.compat+' por ciento')+'">'+conf.prefijo+p.compat+'<small>%</small></div><span aria-hidden="true">Encaje del grupo</span></div></div>';
   if(conf.pocas) h += '<p class="pct-nota">'+esc(conf.nota)+'</p>';
   h += '<div class="meter"><i style="width:'+p.compat+'%"></i></div>';
   h += '<p style="margin:0">'+esc(p.porque)+'</p>';
-  h += '<div class="pp">'+(p.porPersona||[]).map(function(x){ return '<span class="chip'+(me&&x.id===me.miembro?' on':'')+'">'+esc(x.nombre)+' '+x.pct+'%</span>'; }).join('')+'</div>';
+  if((p.porPersona||[]).length) h += '<div><div class="lab">Encaje por persona</div><div class="pp">'+p.porPersona.map(function(x){ return '<span class="chip'+(me&&x.id===me.miembro?' on':'')+'">'+esc(x.nombre)+' <b>'+x.pct+'%</b></span>'; }).join('')+'</div></div>';
   h += '<div class="coste"><b>'+esc(c.t)+'</b><br><span class="muted" style="font-size:13px">'+esc(c.s)+'</span></div>';
   if((p.actividades||[]).length) h += '<div><div class="lab">Planes que os unen</div><ul class="lst">'+p.actividades.slice(0,4).map(function(a){ return '<li>'+esc(a.nombre)+(a.fans.length?' <span class="muted">· '+esc(joinY(a.fans))+'</span>':'')+'</li>'; }).join('')+'</ul></div>';
   h += '<details><summary>Pros, contras y quién cede</summary><div class="stack" style="gap:8px;margin-top:8px">'+
@@ -1200,7 +1186,7 @@ function ctaReservas(t, Z, A){
 }
 function subResumen(t, Z, A){
   var el = t.eleccion||{}, base = Z.bases.filter(function(b){ return b.id===t.plan.base; })[0]||Z.bases[0];
-  var h = '<div class="stack">'+ctaReservas(t, Z, A);
+  var h = '<div class="stack"><div class="plan-accesos"><button type="button" class="btn" data-goto="dias">Ver el día a día</button><button type="button" class="btn ghost" data-compartir-plan>Compartir itinerario</button></div>';
   var REL = ENG.relato(Z, A, t.plan, t); if(REL.length) h += '<div class="card stack relato"><div class="lab">Vuestro plan, en corto</div>'+REL.map(function(x,i){ var tx=esc(x); (t.integrantes||[]).forEach(function(m){ tx=tx.replace(new RegExp('(^|[^\\wáéíóúñ])('+m.nombre.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?=[^\\wáéíóúñ]|$)','g'),'$1<b>$2</b>'); }); return '<p'+(i===0?' class="a" style="font-size:19px"':'')+'>'+tx+'</p>'; }).join('')+'</div>';
   h += '<div class="card stack"><div class="lab">Por qué '+esc(Z.corto)+'</div><div class="why-list">'+(el.por_que||[]).map(function(w){ return '<span class="chip">'+esc(w)+'</span>'; }).join('')+'</div>';
   var alts = (el.ranking||[]).filter(function(r){ return r.id!==Z.id; }).slice(0,2);
@@ -1212,7 +1198,7 @@ function subResumen(t, Z, A){
   '</div></div>';
   if(!t.plan.coche && Z.coche.necesidad==='imprescindible') h += '<div class="note">Sin nadie que conduzca, '+esc(Z.corto)+' se queda corta: hemos dejado fuera los planes que solo se hacen en coche.</div>';
   if(A.presupuesto && A.presupuesto<220) h += '<div class="note"><b>Con unos '+A.presupuesto+' € por persona va muy justo.</b> Hemos tirado de planes gratis y comida de calle, pero el viaje y el alojamiento se pueden comer casi todo: mirad los vuelos antes de reservar nada.</div>';
-  h += '<div class="row wrap"><button type="button" class="btn grow" data-goto="dias">Ver el día a día</button><button type="button" class="btn ghost grow" data-compartir-plan>Compartir itinerario</button></div>';
+  h += ctaReservas(t, Z, A);
   var RP = ENG.reparto(Z, A, t.plan);
   if(RP.length>1) h += '<div class="card stack"><div class="lab">Lo de cada uno</div>'+RP.map(function(p){ var m=(t.integrantes||[]).filter(function(x){ return x.nombre===p.nombre; })[0]||{}; var r=live.resps[m.id]||{};
       return '<div class="person"><span class="av" style="'+avatarEstilo(r.avatar)+'">'+(avatarOk(r.avatar)?'':inicial(p.nombre))+'</span><div class="grow"><b>'+esc(p.nombre)+'</b>'+
@@ -1315,7 +1301,7 @@ function subDias(t, Z, A){
   var h = '<header class="agenda-cabecera"><h2 class="d">Vuestro día a día</h2><button class="btn sm ghost" data-compartir-plan>Compartir itinerario</button></header><nav class="agenda-nav" aria-label="Días del viaje">'+plan.dias.map(function(d){
     var ciudad=ENG.ciudad(d.ciudad), base=basePorId[d.base||plan.base];
     return '<button type="button" class="chip'+(d.n===elegido?' on':'')+'" aria-pressed="'+(d.n===elegido)+'" data-ir-dia="'+d.n+'">Día '+d.n+(hoy && hoy.n===d.n?' · hoy':'')+'<small>'+esc((ciudad||base||{}).nombre||d.titulo)+'</small></button>'; }).join('')+'</nav>';
-  if(plan.editorial) h += '<p class="note" style="font-size:13px;margin:6px 0">Ruta propuesta por el equipo. Los trenes con «provisional» no tienen horario comprobado; la hora la fija el billete que elijáis.</p>';
+  if(plan.editorial) h += '<details class="agenda-aviso"><summary>Horarios y billetes</summary><p>Las horas de la agenda son orientativas. Comprobad la hora del tren en el billete antes de salir.</p></details>';
   if((plan.ruta||[]).length>1) h += '<details class="agenda-bases"><summary>Dónde dormís</summary><div>'+plan.ruta.filter(function(r){ return r.desde<plan.dias.length; }).map(function(r){
     var hasta=Math.min(r.hasta,plan.dias.length-1);
     return '<span><b>'+esc(r.nombre)+'</b> · '+(hasta>r.desde?'noches ':'noche ')+r.desde+(hasta>r.desde?'–'+hasta:'')+'</span>';
@@ -1357,7 +1343,7 @@ function subDias(t, Z, A){
       var mom = s.k==='llegada'?'Llegada':(s.k==='vuelta'?'Vuelta':(s.k==='traslado'?(s.tren?'Tren':'Cambio de alojamiento'):(s.antes&&!s.sol?'Aperitivo':(MOM[s.momento]||''))));
       var detalleId='agenda-'+esc(t.code)+'-'+d.n+'-'+si;
       var contexto=(a&&a.descripcion)||s.descripcion;
-      h += '<div class="slot'+cls+(s===destacado?' agenda-destacado':'')+(s.editado?' edited':'')+'"><details class="agenda-slot" id="'+detalleId+'">'+
+      h += '<div class="slot'+cls+(s===destacado?' agenda-destacado':'')+(s.editado?' edited':'')+'" data-parada="'+esc(s.k)+'"><details class="agenda-slot" id="'+detalleId+'">'+
         '<summary><span class="agenda-slot-hora">'+esc(hora||mom)+'</span><strong>'+esc(s.nombre)+'</strong>'+
         (a&&a.reserva?'<span class="pill warn">Requiere reserva</span>':'')+(contexto?'<span class="agenda-contexto">'+esc(contexto)+'</span>':'')+'</summary><div class="agenda-slot-body">'+
         (EDITABLE[s.k]?'<details class="slot-edit"><summary>Editar parada</summary><span class="ed">'+
@@ -1581,24 +1567,28 @@ function hojaGestionGrupo(t){
 /* ---------- TARJETA para stories ---------- */
 function subTarjeta(t, Z, A){
   var modo = S.postalModo==='momentos' ? 'momentos' : 'portada';
-  return '<div class="stack"><div class="row wrap" role="group" aria-label="Formato de la postal" style="gap:6px">'+
+  return '<section class="stack taller-postal"><h2 class="d">Postal del viaje</h2><div class="row wrap" role="group" aria-label="Formato de la postal">'+
       '<button type="button" class="chip'+(modo==='portada'?' on':'')+'" data-postal="portada" aria-pressed="'+(modo==='portada')+'">Portada</button>'+
       '<button type="button" class="chip'+(modo==='momentos'?' on':'')+'" data-postal="momentos" aria-pressed="'+(modo==='momentos')+'">Tres momentos</button></div>'+
     '<div class="cardwrap" style="--zbg:'+Z.bg+'"><canvas id="cv" width="1080" height="1920" role="img" aria-label="Postal del viaje a '+esc(Z.corto)+', formato '+(modo==='portada'?'portada':'tres momentos')+'"></canvas></div>'+
     '<button class="btn full" id="b-save">Guardar imagen para stories</button>'+
-    '<div class="row"><a class="btn ghost grow sm" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('Nos vamos a '+Z.corto+' ('+fechasTexto(t,A)+'). Mira el plan: '+shareLink(t))+'">Mandar el plan</a><button class="btn ghost grow sm" id="b-cpl" type="button">Copiar enlace</button></div>'+
-    '<p class="muted" style="font-size:13px">1080×1920, con márgenes para que no la tapen los botones de Instagram ni de TikTok. La imagen no lleva nombres, presupuestos ni el código del viaje; el enlace se comparte aparte.</p><div id="img-fb"></div></div>';
+    '<button class="btn ghost full" id="postal-itinerario" type="button">Compartir itinerario completo</button>'+
+    '<div class="plan-accesos"><a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('Nos vamos a '+Z.corto+' ('+fechasTexto(t,A)+'). Únete al viaje en Zaino: '+shareLink(t))+'">Invitar por WhatsApp</a><button class="btn ghost sm" id="b-cpl" type="button">Copiar invitación</button></div>'+
+    '<p class="muted nota-postal">Postal vertical de 1080 × 1920. La imagen se puede enviar sin compartir la invitación.</p><div id="img-fb"></div></section>';
 }
 var fuentesOK=null;
 function cargarFuentes(){ if(fuentesOK) return fuentesOK; fuentesOK = Promise.race([Promise.all(['900 100px "TikTok Sans"','800 100px "TikTok Sans"','700 40px "IBM Plex Mono"'].map(function(f){ return document.fonts ? document.fonts.load(f) : null; })), new Promise(function(r){ setTimeout(r,2500); })]).catch(function(){}); return fuentesOK; }
 function pintarTarjeta(){
   var cv=$('#cv'); if(!cv) return; var t=live.trip; if(!t||!t.plan) return; var Z=zonaPlan(t.plan); var A=agregado();
-  var pintar=function(){ return dibujarTarjeta(cv, Z, t, A).then(function(){ var tg=$('.cardwrap'); }); };
-  pintar().then(function(){
-    on('#b-save','click',function(){ guardarImagen(cv, Z); });
-    on('#b-cpl','click',function(){ copiar(shareLink(t),'Enlace copiado'); });
-    on('[data-postal]','click',function(e,b){ S.postalModo=b.dataset.postal; render(); });
-  });
+  var guardar=$('#b-save'); guardar.disabled=true;
+  on('#b-cpl','click',function(){ copiar(shareLink(t),'Invitación copiada'); });
+  on('#postal-itinerario','click',function(){ hojaCompartirPlan(Z,t.plan); });
+  on('[data-postal]','click',function(e,b){ S.postalModo=b.dataset.postal; render(); });
+  dibujarTarjeta(cv,Z,t,A).then(function(){
+    if(!cv.isConnected) return;
+    guardar.disabled=false;
+    guardar.onclick=function(){ guardarImagen(cv,Z); };
+  }).catch(function(){ if(cv.isConnected) toast('No se pudo preparar la postal'); });
 }
 function cargarImg(src){ return new Promise(function(res, rej){ var im=new Image(); im.onload=function(){ res(im); }; im.onerror=rej; im.src=src; }); }
 async function dibujarTarjeta(cv, Z, t, A){
@@ -1609,48 +1599,44 @@ async function dibujarTarjeta(cv, Z, t, A){
   var foto = ENG.fotoExportable(FOTOS_ZONA[fotoId]);
   var spec = ENG.postalSpec(t.plan, Z, modo, t, foto);
   var ctx=cv.getContext('2d'); var W=1080, H=1920;
-  // fondo: foto con permiso de exportación si existe; si falta o no carga, la ilustración del destino
-  var pintado=false;
-  if(spec.foto){ try{ var im0 = await cargarImg(fotoSrc(fotoId)); var r0=Math.max(W/im0.width, H/im0.height), w0=im0.width*r0, h0=im0.height*r0; ctx.drawImage(im0,(W-w0)/2,(H-h0)/2,w0,h0); var gr=ctx.createLinearGradient(0,0,0,H); gr.addColorStop(0,'rgba(24,17,14,.68)'); gr.addColorStop(.45,'rgba(24,17,14,.18)'); gr.addColorStop(1,'rgba(24,17,14,.78)'); ctx.fillStyle=gr; ctx.fillRect(0,0,W,H); pintado='foto'; }catch(e){ pintado=false; } }
-  if(!pintado){ try{ var im = await cargarImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ART.card(Z))); ctx.drawImage(im,0,0,W,H); pintado='ilustracion'; }catch(e){ ctx.fillStyle=Z.bg; ctx.fillRect(0,0,W,H); } }
-  var dark = pintado==='foto' || ART.lum(Z.bg)<0.35, ink = dark?'#FBF4E6':'#30231F';
-  var fam = '"TikTok Sans", "Arial Narrow", Arial, sans-serif', mono='"IBM Plex Mono", ui-monospace, monospace', serif='Georgia, "Times New Roman", serif';
-  var cond = 'fontStretch' in ctx;
-  function font(px, w, f){ ctx.font=w+' '+px+'px '+f; }
-  function esp(px){ if('letterSpacing' in ctx) ctx.letterSpacing=px+'px'; }
-  function lineasDe(txt, maxw){ var ws=String(txt).split(' '), l='', n=1; ws.forEach(function(w){ var tst=l?l+' '+w:w; if(ctx.measureText(tst).width>maxw && l){ n++; l=w; } else l=tst; }); return n; }
-  function wrap(txt, x, y, maxw, lh, maxl){ var ws=String(txt).split(' '), l='', n=0; for(var i=0;i<ws.length;i++){ var tst=l?l+' '+ws[i]:ws[i]; if(ctx.measureText(tst).width>maxw && l){ if(n>=maxl-1){ var rest=ws.slice(i).join(' '); l=l+'…'; break; } ctx.fillText(l,x,y); y+=lh; n++; l=ws[i]; } else l=tst; } ctx.fillText(l,x,y); return y; }
-  ctx.textBaseline='alphabetic'; ctx.textAlign='left'; ctx.fillStyle=ink;
-  // márgenes seguros: 250 px arriba y 340 abajo para los botones de Instagram y TikTok
-  esp(6); font(40,700,mono); ctx.fillText(spec.etiqueta, 72, 268); esp(0);
-  var nombre=spec.destino.toUpperCase(), size=250; font(size,900,fam); if(cond) ctx.fontStretch='condensed';
-  var lineas=[nombre];
-  if(ctx.measureText(nombre).width>936){ var partes=nombre.split(' · '); if(partes.length>1) lineas=partes; else if(/[\s-]/.test(nombre)){ var cut=nombre.search(/[\s-]/); lineas=[nombre.slice(0,cut+(nombre[cut]==='-'?1:0)).trim(), nombre.slice(cut+1).trim()]; } }
-  var ancho=function(){ return Math.max.apply(null, lineas.map(function(l){ return ctx.measureText(l).width; })); };
-  while(ancho()>936 && size>96){ size-=6; font(size,900,fam); if(cond) ctx.fontStretch='condensed'; }
-  var y = 268 + size*0.92;
-  lineas.forEach(function(l){ ctx.fillStyle=ink; ctx.fillText(l, 72, y); y += size*0.86; });
-  y -= size*0.86;
-  if(cond) ctx.fontStretch='normal';
-  esp(3); font(36,700,mono); ctx.fillStyle=ink; ctx.fillText(spec.fechas, 72, y+80); esp(0);
-  if(modo==='portada'){
-    font(60,500,serif); var lema=cap(spec.lema), nl=Math.min(3, lineasDe(lema, 900)); // fondo de papel para que se lea sobre la ilustración
-    ctx.fillStyle=dark?'rgba(24,17,14,.55)':'rgba(251,244,230,.9)'; rr(ctx, 56, y+108, 968, 70*nl+34, 20); ctx.fill();
-    ctx.fillStyle=ink; wrap(lema, 72, y+170, 900, 70, 3);
-  } else {
-    var py=Math.max(y+200, 760), pasos=spec.momentos;
-    if(!pasos.length){ font(52,500,serif); ctx.fillStyle=ink; wrap(cap(spec.lema), 72, py, 900, 62, 3); }
-    pasos.forEach(function(m){
-      ctx.fillStyle = dark ? 'rgba(251,244,230,.95)' : '#FBF4E6'; rr(ctx,72,py,936,170,16); ctx.fill();
-      ctx.fillStyle='#30231F'; esp(2); font(26,700,mono); ctx.fillText('DÍA '+m.dia+(m.lugar?'  ·  '+m.lugar.toUpperCase().slice(0,28):''), 104, py+42); esp(0);
-      var fs=52; font(fs,650,serif); while(lineasDe(m.nombre, 872)>2 && fs>37){ fs-=3; font(fs,650,serif); }
-      wrap(m.nombre, 104, py+46+fs, 872, fs*0.95, 2); py+=194;
+  var serif='Georgia, serif', mono='"IBM Plex Mono", monospace';
+  var verde='#193d30', papel='#fbf1de', terracota='#8b412e';
+  var yFoto=492, altoFoto=modo==='portada'?725:504;
+  function texto(s,x,y,tam,familia,color,ancho){ ctx.font='700 '+tam+'px '+familia; ctx.fillStyle=color; ctx.fillText(s,x,y,ancho); }
+  function parrafo(s,x,y,tam,ancho,max){
+    ctx.font='400 '+tam+'px '+serif; ctx.fillStyle=verde;
+    var lines=['']; String(s).split(/\s+/).forEach(function(word){
+      var i=lines.length-1, siguiente=lines[i]?lines[i]+' '+word:word;
+      if(lines[i]&&ctx.measureText(siguiente).width>ancho) lines.push(word); else lines[i]=siguiente;
+    });
+    lines.slice(0,max).forEach(function(line,i){ ctx.fillText(line+(i===max-1&&lines.length>max?'…':''),x,y+i*tam*1.16,ancho); });
+  }
+  ctx.fillStyle=verde;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=papel;rr(ctx,42,122,996,1672,28);ctx.fill();
+  ctx.strokeStyle='#ad8865';ctx.lineWidth=2;ctx.strokeRect(66,148,948,1620);
+  texto(spec.etiqueta,104,245,30,mono,terracota,870);
+  parrafo(spec.destino,104,320,84,872,2);
+  texto(spec.fechas,104,458,28,mono,terracota,872);
+  var im=null, acreditada=false;
+  if(spec.foto){ try{ im=await cargarImg(fotoSrc(fotoId)); acreditada=true; }catch(e){} }
+  if(!im){ try{ im=await cargarImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ART.vista(Z,false))); }catch(e){} }
+  ctx.save();rr(ctx,90,yFoto,900,altoFoto,12);ctx.clip();ctx.fillStyle=Z.bg;ctx.fillRect(90,yFoto,900,altoFoto);
+  if(im){ var escala=Math.max(900/im.width,altoFoto/im.height), w=im.width*escala,h=im.height*escala; ctx.drawImage(im,90+(900-w)/2,yFoto+(altoFoto-h)/2,w,h); }
+  ctx.restore();
+  var yContenido=yFoto+altoFoto+92;
+  if(acreditada) texto(spec.foto.autor+' · Wikimedia Commons · '+spec.foto.licencia,104,yFoto+altoFoto+36,23,mono,verde,872);
+  if(modo==='portada'||!spec.momentos.length){
+    parrafo(cap(spec.lema),104,yContenido+30,52,872,4);
+  }else{
+    spec.momentos.forEach(function(m,i){
+      var y=yContenido+i*160;
+      ctx.strokeStyle='#c8ad8d';ctx.beginPath();ctx.moveTo(104,y-29);ctx.lineTo(976,y-29);ctx.stroke();
+      texto('DÍA '+m.dia+(m.lugar?' · '+m.lugar.toUpperCase():''),104,y,23,mono,terracota,872);
+      parrafo(m.nombre,104,y+49,38,872,2);
     });
   }
-  // marca (sin código de viaje ni nombres)
-  try{ var marcaImg = await cargarImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(MARCA.simbolo())); ctx.drawImage(marcaImg, 72, H-300, 64, 64); }catch(e){}
-  esp(6); font(34,700,mono); ctx.fillStyle=ink; ctx.fillText(spec.marca, 156, H-256); esp(0);
-  if(pintado==='foto' && spec.foto){ font(22,500,mono); ctx.globalAlpha=.8; ctx.textAlign='right'; ctx.fillText(('Foto: '+spec.foto.autor+' · Wikimedia Commons · '+spec.foto.licencia).slice(0,70), W-72, H-256); ctx.textAlign='left'; ctx.globalAlpha=1; }
+  try{ var marcaImg=await cargarImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(MARCA.simbolo()));ctx.drawImage(marcaImg,104,1604,64,64); }catch(e){}
+  texto(spec.marca,185,1649,34,serif,verde,790);
 }
 function rr(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 function guardarImagen(cv, Z){
