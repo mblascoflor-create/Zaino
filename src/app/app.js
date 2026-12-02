@@ -956,6 +956,7 @@ function vistaViaje(){
   }
   if(me && !yoHecho) html += '<div class="card stack" style="margin-top:12px;border-color:var(--signal)"><b>Te toca responder</b><p class="muted">'+(ls('borrador.'+code)&&ls('borrador.'+code)._i ? 'Tus respuestas del borrador siguen guardadas.' : 'Tus gustos, tu ritmo y lo que necesitas cambian la ruta. Responde todas las preguntas que se apliquen a tu viaje.')+'</p><button class="btn full" id="b-resp">'+(ls('borrador.'+code)&&ls('borrador.'+code)._i?'Seguir con mis preguntas':'Responder mis preguntas')+'</button></div>';
   if(me && yoHecho && !t.plan) html += '<p style="margin:10px 0 0"><button class="lnk" id="b-resp">Cambiar mis respuestas</button></p>';
+  if(me && yoHecho && ZSTORE.modo==='supabase' && !cuenta.correo) html += '<div class="card stack" style="margin-top:12px"><b>Guarda tu viaje</b><p class="muted" style="margin:0">Si cambias de móvil o borras los datos del navegador, lo pierdes. Vincula tu correo y lo recuperas con un enlace, sin contraseña.</p><button class="btn ghost" id="b-guardar-viaje" type="button">Vincular mi correo</button></div>';
   if(!me) html += '<div class="card stack" style="margin-top:12px"><b>¿Vas en este viaje?</b><button class="btn full" id="b-soy">Elegir mi nombre</button></div>';
   if(!Z){
     var todos = hechos===ints.length;
@@ -985,7 +986,7 @@ function vistaViaje(){
   }
   if(me && ZSTORE.iaActiva) html += '<button class="btn coral full" id="b-ia" style="margin-top:14px">'+ART.q('nota')+' Pregúntale a Zaino</button>';
   if(me && t.plan) html += '<button class="btn coral full" id="b-guia" style="margin-top:14px">'+ART.q('mapa')+' Guía de este viaje</button>';
-  wire(function(){ on('#b-ia','click',function(){ hojaIA(t); }); on('#b-guia','click',function(){ hojaGuiaViaje(t); }); on('#b-back','click',function(){ S.view='viajes'; render(); }); on('#b-resp','click',function(){ empezarPreguntas(code, me.miembro, t); }); on('#b-soy','click',function(){ if(t && t.token) unirseToken(t.token); else hojaCodigo(); }); });
+  wire(function(){ on('#b-guardar-viaje','click',function(){ hojaCuenta(true); }); on('#b-ia','click',function(){ hojaIA(t); }); on('#b-guia','click',function(){ hojaGuiaViaje(t); }); on('#b-back','click',function(){ S.view='viajes'; render(); }); on('#b-resp','click',function(){ empezarPreguntas(code, me.miembro, t); }); on('#b-soy','click',function(){ if(t && t.token) unirseToken(t.token); else hojaCodigo(); }); });
   return html;
 }
 function nombreDe(t, id){ return ((t.integrantes||[]).filter(function(m){ return m.id===id; })[0]||{}).nombre || 'quien organiza'; }
@@ -1047,6 +1048,7 @@ function seccionPropuestas(t, me, soyJefe){
   (G.incompatibles||[]).slice(0,3).forEach(function(x){ bloques.push('<li>'+esc(x.texto)+'. <span class="muted">'+esc(x.compromiso)+'</span></li>'); });
   (G.diferencias||[]).slice(0,2).forEach(function(x){ bloques.push('<li>'+esc(x.texto)+'</li>'); });
   (G.limitantes||[]).slice(0,3).forEach(function(x){ bloques.push('<li>'+esc(x.texto)+'</li>'); });
+  h += '<details class="card"><summary><b>Cómo se decide el destino</b></summary><ul class="lst" style="margin-top:8px"><li>La opinión de cada persona pesa igual: nadie manda más que otro.</li><li>Lo que marcáis como «imprescindible» cuenta el doble que un «me gusta».</li><li>Lo que alguien marca como innegociable descarta los destinos que casi no lo tienen.</li><li>El porcentaje de cada persona dice cuánto encaja el destino con lo que pidió; el primero es el que mejor reparte, no el que más gusta a la mayoría.</li></ul></details>';
   if(bloques.length) h += '<div class="card"><div class="lab">Cómo es vuestro grupo</div><ul class="lst">'+bloques.join('')+'</ul></div>';
   if(!res.propuestas.length) h += '<div class="card note"><b>Ningún destino cumple todo lo que habéis marcado.</b><p style="margin:6px 0 0">Mirad abajo por qué se descartan. Lo más habitual: un presupuesto máximo muy bajo o algo marcado como innegociable.</p></div>';
   res.propuestas.forEach(function(p){ h += fichaPropuesta(t, p, res, me, soyJefe); });
