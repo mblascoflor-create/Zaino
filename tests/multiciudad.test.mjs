@@ -65,6 +65,17 @@ const plan3 = () => { const t = viaje(4); return { t, plan: ENG.construirPlanMul
   const falla = (tr, re) => { try { ENG.construirPlanMulti(ZS, A, t, tr); return false; } catch (e) { return re.test(e.message); } };
   ok(falla([{ ciudad: 'bologna', dias: 1 }], /dos_ciudades/), '5. Una sola ciudad no es un viaje multiciudad');
   ok(falla([{ ciudad: 'bologna', dias: 1 }, { ciudad: 'atlantida', dias: 1 }], /ciudad_desconocida/), '5. Una ciudad que no existe da error claro');
+  ok(falla([{ ciudad: 'bologna', dias: 3 }, { ciudad: 'florencia', dias: 1 }], /dias_no_cuadran_con_fechas:4\/3/), '5. Un viaje del 7 al 9 de mayo rechaza un cuarto día');
+  ok(falla([{ ciudad: 'bologna', dias: 1 }, { ciudad: 'florencia', dias: 1 }], /dias_no_cuadran_con_fechas:2\/3/), '5. Un viaje de tres días rechaza un reparto incompleto');
+  const alternativo = ENG.construirPlanMulti(ZS, A, t, [{ ciudad: 'bologna', dias: 1 }, { ciudad: 'florencia', dias: 2 }]);
+  ok(alternativo.dias.length === 3 && alternativo.traslados[0].dia === 2, '5. Mover un día a Florencia mantiene los tres días y desplaza el tren');
+  const agendaTrasTren = ENG.cronograma(ENG.zonaDePlan(ZS, alternativo), alternativo, alternativo.dias[1]);
+  ok(agendaTrasTren.slots.every(s => !s.hora), '5. El día del tren sin hora confirmada no ofrece horas de reloj');
+  const fijoCuatro = viaje(2, {fechas:{modo:'fijas', inicio:'2027-05-07', fin:'2027-05-10'}});
+  const cuatro = ENG.construirPlanMulti(ZS, A, fijoCuatro, [{ciudad:'bologna',dias:3},{ciudad:'florencia',dias:1}]);
+  ok(cuatro.dias.length===4 && cuatro.dias[3].fecha.includes('10 may'), '5. Un viaje con cuatro días fijados sí admite el reparto 3+1');
+  const comidas = plan3().plan.dias.flatMap(d => d.slots.filter(s => s.k==='comida'));
+  ok(comidas.length>0 && comidas.every(s => s.verificar_dieta && !s.plato), '5. Si alguien no toma gluten, el plan pide verificar el menú y las trazas');
   const simple = ENG.construirPlan(ZS.find(z => z.id === 'toscana'), A, t, { base: 'florencia' });
   ok(!simple.tramos && ENG.zonaDePlan(ZS, simple).id === 'toscana', '5. Los viajes de una zona siguen sin cambios (sin tramos, misma zona)'); }
 
@@ -81,6 +92,7 @@ const plan3 = () => { const t = viaje(4); return { t, plan: ENG.construirPlanMul
   const fijo = { tipo: 'fijo', importe: 12.5, moneda: 'EUR', categoria: 'Adulto', condiciones: 'Entrada general', fuente: 'https://ejemplo.org/tarifas', fecha_consulta: '2026-12-01' };
   const a = ENG.estadoPrecio(fijo, hoy); ok(a.estado === 'oficial' && a.texto === '12,5 €' && a.fuente && a.consultado === '2026-12-01' && a.condiciones, '7. Tarifa fija completa y vigente: importe, condiciones, fuente y fecha', a.texto);
   ok(ENG.estadoPrecio(fijo, '2027-02-01').estado === 'caducado' && ENG.estadoPrecio(fijo, '2027-02-01').texto === 'Consulta tarifa', '7. Pasados 30 días el precio caduca y vuelve a «Consulta tarifa»');
+  ok(ENG.estadoPrecio({...fijo, importe:0}, hoy).texto === '0 €' && ENG.estadoPrecio({...fijo, importe:-1}, hoy).texto === 'Consulta tarifa', '7. Una entrada gratuita se muestra; una tarifa negativa se rechaza');
   ok(ENG.estadoPrecio(Object.assign({}, fijo, { vigencia_dias: 90 }), '2027-02-01').estado === 'oficial', '7. La vigencia se puede alargar por tarifa');
   for (const campo of ['importe', 'moneda', 'categoria', 'condiciones', 'fuente', 'fecha_consulta']) ok(ENG.estadoPrecio(Object.assign({}, fijo, { [campo]: null }), hoy).texto === 'Consulta tarifa', '7. Sin ' + campo + ' no se enseña importe');
   ok(ENG.estadoPrecio({ tipo: 'variable', referencia: 'desde 9,90 €' }, hoy).texto === 'Consulta tarifa' && ENG.estadoPrecio(null, hoy).texto === 'Consulta tarifa', '7. Un «desde X €» variable o la falta de dato dan «Consulta tarifa»');
@@ -99,23 +111,5 @@ const plan3 = () => { const t = viaje(4); return { t, plan: ENG.construirPlanMul
 // 9. Trayecto inverso y datos de tren
 { const v = ENG.tramoTren('florencia', 'bologna'); ok(v.verificado && v.desde === 'Firenze Santa Maria Novella' && v.hasta === 'Bologna Centrale', '9. El trayecto de vuelta intercambia las estaciones');
   ok(Object.values(TRAMOS_TREN).every(t => t.fuentes.length && t.consultado && t.operadores.length), '9. Todo tren de la tabla tiene fuente, fecha de consulta y operador'); }
-
-// 10. Regresión de la revisión de Codex sobre db14cb6
-{ const t = viaje(4), A = agregado(t, R4, 3);
-  let msg = ''; try { ENG.construirPlanMulti(ZS, A, t, [{ ciudad: 'bologna', dias: 3 }, { ciudad: 'florencia', dias: 1 }]); } catch (e) { msg = e.message; }
-  ok(/dias_no_cuadran_con_fechas:4\/3/.test(msg), '10. P1: 4 días en un viaje del 7 al 9 de mayo se rechaza en el motor', msg);
-  let srv = ''; try { SERVIDOR.elegir(ZS, Object.assign({}, t, { eleccion: null }), R4.map(r => ({ miembro: r.miembro, nombre: r.nombre })), R4, null, [{ ciudad: 'bologna', dias: 3 }, { ciudad: 'florencia', dias: 1 }]); } catch (e) { srv = e.message; }
-  ok(/dias_no_cuadran/.test(srv), '10. P1: el servidor rechaza lo mismo antes de guardar', srv);
-  const tf = viaje(4, { fechas: { modo: 'fijas', inicio: '2027-05-07', fin: '2027-05-10' } });
-  const p4 = ENG.construirPlanMulti(ZS, agregado(tf, R4, 4), tf, [{ ciudad: 'bologna', dias: 3 }, { ciudad: 'florencia', dias: 1 }]);
-  ok(p4.dias.length === 4 && p4.dias[3].fecha.includes('10 may'), '10. P1: con 4 días fijados el reparto 3+1 sí se acepta');
-  const p12 = ENG.construirPlanMulti(ZS, agregado(t, R4, 3), t, [{ ciudad: 'bologna', dias: 1 }, { ciudad: 'florencia', dias: 2 }]);
-  const noche = p12.dias[1].slots.filter(s => s.momento === 'noche' || s.momento === 'cena');
-  ok(noche.length > 0 && noche.every(s => !s.hora), '10. P2: tras un tren sin hora no se inventan horas de cena ni noche', JSON.stringify(noche.map(s => s.hora)));
-  const pl = plan3().plan; const txt = JSON.stringify(pl.dias[2].slots.filter(s => s.k === 'traslado'));
-  ok(!/maletas en el alojamiento/.test(txt) && /consigna/.test(txt), '10. P2: el último día habla de consigna, no de alojamiento');
-  const gratis = { tipo: 'fijo', importe: 0, moneda: 'EUR', fuente: 'https://museo.example', fecha_consulta: '2026-12-01', condiciones: 'Menores de 18', categoria: 'entrada' };
-  ok(ENG.estadoPrecio(gratis, '2026-12-02').estado === 'oficial' && ENG.estadoPrecio(gratis, '2026-12-02').importe === 0, '10. P3: una entrada gratuita completa es una tarifa oficial de 0 €');
-  ok(ENG.estadoPrecio(Object.assign({}, gratis, { importe: -1 }), '2026-12-02').estado === 'consulta' && ENG.estadoPrecio(Object.assign({}, gratis, { importe: undefined }), '2026-12-02').estado === 'consulta' && ENG.estadoPrecio(Object.assign({}, gratis, { importe: '5' }), '2026-12-02').estado === 'consulta', '10. P3: importe negativo, ausente o en texto sigue sin enseñarse'); }
 
 process.exit(fallos ? 1 : 0);

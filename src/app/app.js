@@ -242,6 +242,8 @@ function avisoSinDB(){
 var FOTOS_ZONA = {
   roma: ['El Coliseo de Roma','Rome_Colosseum_exterior_panorama.jpg','Nicholas Hartmann','by-sa/4.0'],
   toscana: ['Florencia desde Piazzale Michelangelo','Panorama_de_Florence.jpg','Nono vlf','by-sa/4.0'],
+  bologna: ['Piazza Maggiore, Bolonia','N%C3%A1m%C4%9Bst%C3%AD_Piazza_Maggiore_Bologna.jpg','Vlach Pavel','zero/1.0'],
+  florencia: ['Ponte Vecchio sobre el Arno, Florencia','Ponte_Vecchio_Arno_Florence.jpg','Jebulon','zero/1.0'],
   'puglia-salento': ['Lama Monachile en Polignano a Mare','Il_Monachile.jpg','Gianluca972','zero/1.0'],
   'veneto-venecia': ['El Gran Canal desde el puente de Rialto','Canal_Grande_from_Rialto.jpg','© Marie-Lan Nguyen','by/2.5'],
 };
@@ -284,13 +286,13 @@ function vistaViajes(){
   var html = cabecera()+avisoSinDB();
   if(!L.length){
     html += '<div class="portada"><section class="hero-intro stack">'+
-      '<h1 class="d">¿Dónde nos <span class="r">vamos?</span></h1>'+
-      '<p class="a" style="font-size:20px">Cada uno elige qué le apetece y cuánto quiere gastar. Zaino cruza las respuestas y os prepara una ruta día a día.</p>'+
-      '<div class="row" style="margin-top:6px"><button class="btn grow" id="b-crear">Crear un viaje</button><button class="btn ghost grow" id="b-unirse">Tengo una invitación</button></div>'+
-    '</section>'+fotoZona({id:'puglia-salento'}, true)+'</div>'+ejemploVenecia()+
-    '<div class="lab" style="margin:18px 0 8px">La postal de vuestro viaje</div>'+
-    '<div class="strip">'+ZONAS.map(function(Z){ return '<div class="mini" style="--zbg:'+Z.bg+'">'+ART.vista(Z,true)+'<span>'+esc(Z.corto)+'</span></div>'; }).join('')+'</div>'+
-    '<div class="card stack" style="margin-top:6px"><div class="lab">Así funciona</div>'+
+      '<h1 class="d">Italia <span class="r">entre amigos.</span></h1>'+
+      '<p class="a">Decid qué os apetece hacer y cuándo podéis ir. Zaino prepara el viaje día a día con planes reales y tiempo para disfrutarlos.</p>'+
+      '<div class="row home-actions"><button class="btn grow" id="b-crear">Crear un viaje</button><button class="btn ghost grow" id="b-unirse">Tengo una invitación</button></div>'+
+    '</section>'+fotoZona({id:'bologna'}, true)+'</div>'+
+    (typeof ZAINO_VERSION==='undefined'?'':'<section class="home-explore">'+fotoZona({id:'florencia'},false)+'<div><h2 class="d">De Bolonia a Florencia</h2><p>Tres días entre pórticos, riberas y talleres. Explora esta ruta y combina otras ciudades de Italia.</p><a class="btn" href="explorar-italia.html#piloto">Explorar la biblioteca</a></div></section>')+
+    ejemploVenecia()+
+    '<div class="card stack home-how"><h2 class="d">Así funciona</h2>'+
       paso('1','Quien organiza crea el viaje','Pone los nombres del grupo, el presupuesto y, si lo tenéis, el destino o las fechas.')+
       paso('2','Cada uno responde a su ritmo','Preguntas cortas y visuales desde su propio móvil. El presupuesto y la disponibilidad de cada persona son privados.')+
       paso('3','Sale el plan','Destino, día a día con sitios reales, reservas por confirmar, gastos compartidos y una tarjeta para subir a stories.')+
@@ -298,18 +300,18 @@ function vistaViajes(){
     wire(function(){ on('#b-crear','click',crearViaje); on('#ej-crear','click',crearViaje); on('#b-unirse','click',function(){ hojaCodigo(); }); });
     return html;
   }
-  html += '<div class="row" style="justify-content:space-between;margin:4px 0 12px"><h2 class="d">Mis viajes</h2><button class="btn sm ghost" id="b-unirse2">Unirme</button></div><div class="stack">';
+  html += '<div class="row trips-heading"><h2 class="d">Mis viajes</h2><button class="btn sm ghost" id="b-unirse2">Unirme</button></div><div class="stack">';
   L.forEach(function(v){
     var Z = v.zona && zona(v.zona);
     html += '<button class="card trip" data-open="'+esc(v.code)+'" style="'+(Z?'--zbg:'+Z.bg:'')+'"><div class="th">'+(Z?ART.vista(Z,false):'<svg viewBox="0 0 100 100" width="100%" height="100%"><rect width="100" height="100" fill="#EFC65B"/><text x="50" y="62" text-anchor="middle" font-size="44" font-weight="900" font-family="Arial">?</text></svg>')+'</div>'+
       '<div class="bd"><span class="lab">'+(v.rol==='jefe'?'Lo organizas tú':'Vas con el grupo')+' · '+esc(v.code)+'</span><b>'+esc(v.titulo||'Viaje')+'</b><span class="muted" style="font-size:13px">'+esc(v.estado||'Abre el viaje para ver cómo va')+'</span></div></button>';
   });
-  html += '</div><button class="btn full" id="b-crear2" style="margin-top:16px">Crear otro viaje</button>';
+  html += '</div><button class="btn full" id="b-crear2" style="margin-top:16px">Crear otro viaje</button>'+enlaceGuia();
   wire(function(){ on('[data-open]','click',function(e,b){ abrirViaje(b.dataset.open); }); on('#b-crear2','click',crearViaje); on('#b-unirse2','click',function(){ hojaCodigo(); }); });
   return html;
 }
 // Enlace a la guía SEO (dist/organizar-viaje-en-grupo.html). Solo en la web publicada: la versión de prueba (artefacto) no tiene esa página.
-function enlaceGuia(){ return typeof ZAINO_VERSION==='undefined' ? '' : '<div style="text-align:center;margin:18px 0 4px"><a class="btn sm ghost" href="organizar-viaje-en-grupo.html">Guía: viajar en grupo sin discutir</a></div>'; }
+function enlaceGuia(){ return typeof ZAINO_VERSION==='undefined' ? '' : '<div class="row wrap" style="justify-content:center;margin:18px 0 4px"><a class="btn sm ghost" href="explorar-italia.html">Explorar Italia</a><a class="btn sm ghost" href="organizar-viaje-en-grupo.html">Guía: viajar en grupo sin discutir</a></div>'; }
 function paso(n,t,d){ return '<div class="row" style="align-items:flex-start;gap:12px"><span class="d" style="font-size:40px;color:var(--signal);width:28px">'+n+'</span><div><b>'+t+'</b><p class="muted" style="font-size:14px">'+d+'</p></div></div>'; }
 
 /* ---------- hojas inferiores ---------- */
@@ -679,7 +681,7 @@ function pasosPreguntas(t, a){
   }
   var aventurero = (a.prioridades||[]).indexOf('aventura')>-1 || (a.supers||[]).length>2;
   L.push(paso_({id:'ritmo', tipo:'single', num:true, bg:bg(), t:aventurero?['Con tanto plan,','¿a qué ritmo?']:['¿A qué ritmo','vas de viaje?'], layout:'three', opts:[
-    {v:1, label:'Tranquis', sub:'Un plan al día y mucha terraza', art:'ritmo1'}, {v:2, label:'Equilibrado', sub:'Dos planes y descanso', art:'ritmo2'}, {v:3, label:'A tope', sub:'Exprimir cada hora', art:'ritmo3'}]}));
+    {v:1, label:'Sin prisas', sub:'Trayectos cortos y tiempo para sentarme', art:'ritmo1'}, {v:2, label:'Equilibrado', sub:'Dos planes con tiempo para descansar', art:'ritmo2'}, {v:3, label:'Con energía', sub:'Me apetece moverme y ver más sitios', art:'ritmo3'}]}));
   L.push(paso_({id:'duelo1', tipo:'single', bg:bg(), t:['Solo puedes una:','¿cuál?'], layout:'duelo', opts:[
     {v:'amanecer', label:'Ver amanecer desde arriba', art:'sol'}, {v:'ultimo_bar', label:'Cerrar el último bar', art:'copa'}]}));
   if(!ZF && necesitaCoche){ preguntaCoche.bg=bg(); L.push(preguntaCoche); }
@@ -692,7 +694,7 @@ function pasosPreguntas(t, a){
     {v:'street', label:'De pie y por la calle', sub:'Street food y mercados', art:'street'},
     {v:'trattoria', label:'Mesa y mantel', sub:'Trattoria sin prisa', art:'trattoria'},
     {v:'cocinar', label:a.dormir==='piso'?'Cocinar en el piso':'Mercado y picnic', sub:'Ahorrar para planes', art:'cocinar'}]}));
-  L.push(paso_({id:'dieta', tipo:'multi', max:4, bg:bg(), t:['¿Algo que','no comes o no bebes?'], s:'Marca lo que sea. Lo tengo en cuenta en cada comida.', layout:'three', exclusivo:'nada', opts:[
+  L.push(paso_({id:'dieta', tipo:'multi', max:4, bg:bg(), t:['¿Qué necesitáis','tener en cuenta al comer?'], s:'Marca tus restricciones. Si un plato necesita confirmación, verás qué preguntar al local.', layout:'three', exclusivo:'nada', opts:[
     {v:'nada', label:'Como de todo', art:'todo'}, {v:'vegetariano', label:'Vegetariano', art:'veg'}, {v:'sin_gluten', label:'Sin gluten', art:'singluten'}, {v:'sin_alcohol', label:'Sin alcohol', art:'sinalcohol'}, {v:'sin_pescado', label:'Nada de pescado', art:'pescado'}]}));
   L.push(paso_({id:'capricho', tipo:'single', bg:bg(), t:['Si toca','darse un capricho…'], s:'Una cosa en la que sí gastarías.', layout:'rows', opts:[
     {v:'barco', label:'Un barco o una excursión por mar', art:'barco'}, {v:'experiencia', label:'Algo especial con reserva', sub:'Una visita guiada, una cata, un sitio único', art:'ticket'}, {v:'cena', label:'Una cena buena de verdad', art:'copa'}, {v:'nada', label:'Prefiero no gastar extra', art:'hucha'}]}));
@@ -781,15 +783,15 @@ function swipeDeck(el, deck, a, F, Z){
   var pending = false;
   var host=$('#deck-host',el);
   function card(x){
-    var zz=Z || x._z, f=FOTOS_PLAN[zz.id]===x.id && FOTOS_ZONA[zz.id];
+    var zz=Z || x._z, fotoId=x.id==='plaza-maggiore'?'bologna':(x.id==='oltrarno-atardecer'?'florencia':(FOTOS_PLAN[zz.id]===x.id?zz.id:null));
+    var f=FOTOS_ZONA[fotoId];
     return '<article class="sw"><div class="top-il" style="background:'+zz.bg+'">'+
       '<div class="sw-landscape" aria-hidden="true">'+ART.vista(zz,false)+'</div>'+ART.q(ART_TIPO[x.tipo]||'mapa')+
-      (f?'<img class="sw-photo" src="'+fotoSrc(zz.id)+'" alt="'+esc(f[0])+'" decoding="async" draggable="false">':'')+'</div>'+
+      (f?'<img class="sw-photo" src="'+fotoSrc(fotoId)+'" alt="'+esc(f[0])+'" decoding="async" draggable="false">':'')+'</div>'+
       '<span class="stamp st-l">ME GUSTA</span><span class="stamp st-r">PASO</span><span class="stamp st-s">IMPRESCINDIBLE</span>'+
       '<div class="in"><div class="sw-meta">'+esc(zz.corto)+(x.donde&&x.donde!==zz.corto?' · '+esc(x.donde):'')+'</div>'+
       '<h3>'+esc(x.nombre)+'</h3>'+(x.descripcion?'<p>'+esc(x.descripcion)+'</p>':'')+
-      '<div class="row wrap" style="gap:6px"><span class="pill">'+(ETQ_COSTE[x.coste]||'')+'</span>'+
-      '<span class="pill">'+(ETQ_DUR[x.duracion]||'')+'</span>'+(x.coche?'<span class="pill">Con coche</span>':'')+'</div>'+
+      '<p class="sw-logistica">'+esc([ETQ_DUR[x.duracion],x.coche?'Con coche':''].filter(Boolean).join(' · '))+'</p>'+
       (f?'<details class="sw-credit"><summary>Créditos de la foto</summary>'+fotoCredito(f,true)+'</details>':'')+'</div></article>';
   }
   function show(){
@@ -798,7 +800,7 @@ function swipeDeck(el, deck, a, F, Z){
       '<button type="button" id="sw-no"><span aria-hidden="true">✕</span> Paso</button>'+
       '<button type="button" id="sw-si"><span aria-hidden="true">♥</span> Me gusta</button>'+
       '<button type="button" id="sw-si2"><span aria-hidden="true">★</span> Imprescindible</button></div>'+
-      '<p class="sw-tools"><span class="cap">'+(i+1)+' de '+deck.length+'</span>'+
+      '<p class="sw-tools"><span class="cap" role="status">Plan '+(i+1)+' de '+deck.length+'</span>'+
       (i>0&&votes[ids[i-1]]?'<button type="button" class="lnk" id="sw-deshacer">Deshacer</button>':'')+
       '<button type="button" class="lnk" id="sw-fin">Saltar el resto</button></p>';
     var c = $('.sw', host), foto=$('.sw-photo', c);
@@ -918,8 +920,13 @@ function vistaViaje(){
   var html = cabecera('<button class="btn xs ghost" id="b-back">← Viajes</button>');
   if(Z){
     var dark = ART.lum(Z.bg)<0.35;
-    html += '<div class="poster'+(dark?' dark':'')+'" style="--zbg:'+Z.bg+'"><div class="art">'+ART.vista(Z,true)+'</div><div class="tt"><div class="lab" style="color:inherit">'+esc(fechasTexto(t, agregado()))+'</div><div class="d reg" data-t="'+esc(Z.corto)+'" style="--signal:'+Z.inks[2]+'">'+esc(Z.corto)+'</div></div></div>';
-    html += '<p class="a" style="font-size:19px;margin:10px 0 2px">'+esc(t.plan ? cap(ENG.frasePlan(Z, t.plan)) : Z.lema)+'</p>';
+    var ciudades=(t.plan.tramos||[]).map(function(x){return x.ciudad;});
+    if(ciudades.join('|')==='bologna|florencia'){
+      html += '<section class="viaje-editorial"><div class="viaje-fotos">'+fotoZona({id:'bologna'},true)+fotoZona({id:'florencia'},true)+'</div><div class="viaje-titulo"><p>'+esc(fechasTexto(t,agregado()))+'</p><h1 class="d">Bolonia <span aria-hidden="true">→</span> Florencia</h1></div></section>';
+    }else{
+      html += '<div class="poster'+(dark?' dark':'')+'" style="--zbg:'+Z.bg+'"><div class="art">'+ART.vista(Z,true)+'</div><div class="tt"><div class="lab" style="color:inherit">'+esc(fechasTexto(t, agregado()))+'</div><div class="d reg" data-t="'+esc(Z.corto)+'" style="--signal:'+Z.inks[2]+'">'+esc(Z.corto)+'</div></div></div>';
+      html += '<p class="a" style="font-size:19px;margin:10px 0 2px">'+esc(t.plan ? cap(ENG.frasePlan(Z, t.plan)) : Z.lema)+'</p>';
+    }
   } else {
     var faseTxt = hechos===ints.length ? (destinoFijo(t) ? 'Ya estáis todos. Preparando el plan…' : (soyJefe ? 'Ya estáis todos. Elige propuesta y sale el plan.' : 'Ya estáis todos. Falta que '+esc(nombreDe(t, t.jefe))+' elija destino.')) : (hechos ? textoFaltan(t, R, me && me.miembro)+' Mientras, las propuestas son provisionales: pueden cambiar cuando responda'+(ints.length-hechos>1?'n':'')+'.' : 'Cuando respondáis, salen las propuestas de destino.');
     html += '<div class="card stack hero-prog"><div class="lab">'+esc(t.code)+' · '+hechos+' de '+ints.length+' han respondido</div><h2 class="d">'+esc(tituloViaje(t))+'</h2><div class="meter"><i style="width:'+Math.round(100*hechos/Math.max(1,ints.length))+'%"></i></div><p style="font-weight:700">'+faseTxt+'</p></div>';
@@ -953,8 +960,9 @@ function vistaViaje(){
     metrica('plan_visto', 'plan.'+code);
     wire(function(){ wireAviso(document); on('[data-sub]','click',function(e,b){ S.sub=b.dataset.sub; render(); var tb=$('.tabs'); if(tb && window.scrollY>tb.offsetTop) window.scrollTo(0, tb.offsetTop-8); }); on('#b-regen','click',function(){ generar(null); }); });
   }
-  if(me && ZSTORE.iaActiva) html += '<button class="btn coral full" id="b-ia" style="margin-top:14px">'+ART.q('nota')+' Pregúntale a Zaino</button>';
-  wire(function(){ on('#b-ia','click',function(){ hojaIA(t); }); on('#b-back','click',function(){ S.view='viajes'; render(); }); on('#b-resp','click',function(){ empezarPreguntas(code, me.miembro, t); }); on('#b-soy','click',function(){ if(t && t.token) unirseToken(t.token); else hojaCodigo(); }); });
+  if(me && ZSTORE.iaActiva && !t.plan) html += '<button class="btn coral full" id="b-ia" style="margin-top:14px">'+ART.q('nota')+' Pregúntale a Zaino</button>';
+  if(me && t.plan) html += '<button class="btn coral full" id="b-guia" style="margin-top:14px">'+ART.q('mapa')+' Guía de este viaje</button>';
+  wire(function(){ on('#b-ia','click',function(){ hojaIA(t); }); on('#b-guia','click',function(){ hojaGuiaViaje(t); }); on('#b-back','click',function(){ S.view='viajes'; render(); }); on('#b-resp','click',function(){ empezarPreguntas(code, me.miembro, t); }); on('#b-soy','click',function(){ if(t && t.token) unirseToken(t.token); else hojaCodigo(); }); });
   return html;
 }
 function nombreDe(t, id){ return ((t.integrantes||[]).filter(function(m){ return m.id===id; })[0]||{}).nombre || 'quien organiza'; }
@@ -1032,40 +1040,47 @@ function seccionPropuestas(t, me, soyJefe){
 }
 /* ---------- Explorador de ciudades: buscar, combinar y ver rutas compatibles ---------- */
 function hojaRuta(t){
-  var A=agregado(), total=Math.max(2, A.dias||3), R={q:'', sel:[]}, tope=(t.fechas&&t.fechas.modo==='fijas'&&t.fechas.inicio&&t.fechas.fin) ? A.dias : 0;
+  var A=agregado(), diasFijos=ENG.diasFijosViaje(t), total=diasFijos===null ? Math.max(2, A.dias||3) : diasFijos;
+  if(diasFijos!==null && diasFijos<2){ toast('Para combinar ciudades necesitáis al menos dos días de viaje.'); return; }
+  var R={q:'', sel:[]};
   function ids(){ return R.sel.map(function(x){ return x.ciudad; }); }
   function reparte(lista){ R.sel = ENG.repartirDias(lista, Math.max(total, lista.length)); }
   function suma(){ return R.sel.reduce(function(s,x){ return s+x.dias; }, 0); }
+  function completa(){ return R.sel.length>=2 && (diasFijos===null || suma()===diasFijos); }
   function nom(id){ var c=ENG.ciudad(id); return c ? c.nombre : id; }
   function pinta(){
     var cont=$('#r-cont'); if(!cont) return;
-    var sel=ids(), compat=ENG.rutasCompatibles(sel);
+    var sel=ids(), compat=ENG.rutasCompatibles(sel), asignados=suma();
+    var puedeAñadir=diasFijos===null || sel.length<diasFijos;
     var busc=ENG.buscarCiudades(R.q).filter(function(c){ return sel.indexOf(c.id)<0; }).slice(0, R.q ? 12 : 30);
     var h='<label class="f">Buscar ciudad<input type="search" id="r-q" autocomplete="off" value="'+esc(R.q)+'" placeholder="Bolonia, Florencia, Siena…"></label>'+
-      '<div class="row wrap" style="gap:6px">'+(busc.length ? busc.map(function(c){ return '<button type="button" class="chip" data-add-c="'+esc(c.id)+'">+ '+esc(c.nombre)+'</button>'; }).join('') : '<span class="muted" style="font-size:14px">Ninguna ciudad con ese nombre.</span>')+'</div>';
+      '<div class="route-cities">'+(busc.length ? busc.map(function(c){ return '<button type="button" class="chip" data-add-c="'+esc(c.id)+'"'+(puedeAñadir?'':' disabled')+'>+ '+esc(c.nombre)+'</button>'; }).join('') : '<span class="muted">Ninguna ciudad con ese nombre.</span>')+'</div>';
+    if(diasFijos!==null) h += '<p class="route-status" role="status">'+
+      (R.sel.length && asignados<diasFijos ? 'Días por repartir: '+(diasFijos-asignados)+'.' : 'Las fechas del viaje fijan '+diasFijos+' días. Para mover un día a otra ciudad, quítalo primero.')+'</p>';
     if(R.sel.length){
-      h += '<div class="lab" style="margin-top:12px">Vuestra ruta · '+suma()+' días</div><ol class="lst" style="list-style:none;padding:0;margin:6px 0">'+R.sel.map(function(x, i){
-        return '<li class="row" style="align-items:center;gap:6px;margin:4px 0"><b class="grow">'+esc(nom(x.ciudad))+'</b>'+
-          '<button type="button" class="btn xs ghost" data-dd="'+i+'.-1" aria-label="Un día menos en '+esc(nom(x.ciudad))+'">−</button><span class="num" aria-live="polite">'+x.dias+(x.dias===1?' día':' días')+'</span>'+
-          '<button type="button" class="btn xs ghost" data-dd="'+i+'.1" aria-label="Un día más en '+esc(nom(x.ciudad))+'">+</button>'+
-          '<button type="button" class="btn xs ghost" data-quita-c="'+i+'" aria-label="Quitar '+esc(nom(x.ciudad))+'">Quitar</button></li>'; }).join('')+'</ol>';
+      h += '<section class="route-sheet"><h3 class="d">Vuestra ruta · '+suma()+' días</h3><ol class="route-stops">'+R.sel.map(function(x, i){
+        return '<li><b>'+esc(nom(x.ciudad))+'</b><div class="route-stepper">'+
+          '<button type="button" class="btn xs ghost" data-dd="'+i+'.-1" aria-label="Un día menos en '+esc(nom(x.ciudad))+'"'+(x.dias<=1?' disabled':'')+'>−</button><span class="num" aria-live="polite">'+x.dias+(x.dias===1?' día':' días')+'</span>'+
+          '<button type="button" class="btn xs ghost" data-dd="'+i+'.1" aria-label="Un día más en '+esc(nom(x.ciudad))+'"'+(x.dias>=14 || (diasFijos!==null && asignados>=diasFijos)?' disabled':'')+'>+</button>'+
+          '<button type="button" class="btn xs ghost" data-quita-c="'+i+'" aria-label="Quitar '+esc(nom(x.ciudad))+'">Quitar</button></div></li>'; }).join('')+'</ol>';
       if(R.sel.length>1){
         h += (compat.length ? '<p class="muted" style="font-size:13px;margin:4px 0">Ruta compatible: '+esc(compat[0].nombre)+'. Es una propuesta del equipo, no un horario.</p>'
           : '<p class="note" style="font-size:13px;margin:4px 0">Estas ciudades no comparten ninguna ruta de las que proponemos. Se puede armar igual, pero tendréis que mirar los trenes en el operador.</p>');
         h += '<ul class="lst" style="font-size:13px;margin:6px 0">'+R.sel.slice(1).map(function(x, i){ var tr=ENG.tramoTren(R.sel[i].ciudad, x.ciudad);
           return '<li><b>'+esc(nom(R.sel[i].ciudad))+' → '+esc(nom(x.ciudad))+'</b>: '+(tr.verificado ? 'tren directo, unos '+tr.min+'–'+tr.max+' min · <a target="_blank" rel="noopener" href="'+esc(tr.fuentes[0].url)+'">fuente</a>' : 'sin horario comprobado, se consulta en el operador')+'</li>'; }).join('')+'</ul>';
       }
+      h += '</section>';
+      if(sel.indexOf('bologna')!==-1 && sel.indexOf('florencia')!==-1) h += '<div class="route-photo">'+fotoZona({id:'bologna'},true)+fotoZona({id:'florencia'},true)+'</div>';
     } else h += '<p class="muted" style="font-size:14px;margin:12px 0 0">Añadid al menos dos ciudades.</p>';
-    if(tope && suma()!==tope) h += '<p class="note" style="font-size:13px;margin:4px 0">El viaje dura '+tope+' días y la ruta suma '+suma()+'. Ajustad los días.</p>';
-    h += '<button class="btn full" id="r-ok" type="button"'+((R.sel.length<2||(tope&&suma()!==tope))?' disabled':'')+'>Proponer esta ruta</button>';
+    h += '<button class="btn full" id="r-ok" type="button"'+(completa()?'':' disabled')+'>Proponer esta ruta</button>';
     cont.innerHTML = h;
     var q=$('#r-q', cont); if(q){ q.addEventListener('input', function(){ R.q=q.value; var pos=q.selectionStart; pinta(); var q2=$('#r-q'); if(q2){ q2.focus(); try{ q2.setSelectionRange(pos,pos); }catch(e){} } }); }
-    on('[data-add-c]','click',function(e,b){ var lista=ids().concat([b.dataset.addC]), c=ENG.rutasCompatibles(lista); if(c.length) lista=c[0].orden; reparte(lista); R.q=''; pinta(); }, cont);
+    on('[data-add-c]','click',function(e,b){ if(!puedeAñadir) return; var lista=ids().concat([b.dataset.addC]), c=ENG.rutasCompatibles(lista); if(c.length) lista=c[0].orden; reparte(lista); R.q=''; pinta(); }, cont);
     on('[data-quita-c]','click',function(e,b){ var lista=ids(); lista.splice(Number(b.dataset.quitaC),1); reparte(lista); pinta(); }, cont);
-    on('[data-dd]','click',function(e,b){ var p=b.dataset.dd.split('.'), i=Number(p[0]), d=Number(p[1]); if(d>0 && tope && suma()>=tope){ toast('El viaje dura '+tope+(tope===1?' día':' días')+': quitad uno de otra ciudad primero'); return; } R.sel[i].dias=Math.max(1, Math.min(14, R.sel[i].dias+d)); pinta(); }, cont);
-    on('#r-ok','click',function(e,b){ b.disabled=true; b.textContent='Armando la ruta…'; pedirMotor('planear', null, R.sel.map(function(x){ return {ciudad:x.ciudad, dias:x.dias}; })).then(function(x){ cerrarHoja(); if(x!==null){ S.sub='resumen'; toast('Ruta propuesta'); } else toast('No se pudo armar la ruta'); }); }, cont);
+    on('[data-dd]','click',function(e,b){ var p=b.dataset.dd.split('.'), i=Number(p[0]), d=Number(p[1]); if(d>0 && diasFijos!==null && suma()>=diasFijos) return; R.sel[i].dias=Math.max(1, Math.min(14, R.sel[i].dias+d)); pinta(); }, cont);
+    on('#r-ok','click',function(e,b){ if(!completa()) return; b.disabled=true; b.textContent='Armando la ruta…'; pedirMotor('planear', null, R.sel.map(function(x){ return {ciudad:x.ciudad, dias:x.dias}; })).then(function(x){ cerrarHoja(); if(x!==null){ S.sub='resumen'; toast('Ruta propuesta'); } else toast('No se pudo armar la ruta'); }); }, cont);
   }
-  hoja('<div class="stack"><h2 class="d">Una ruta con varias ciudades</h2><p style="margin:0;font-size:14px">Elegid las ciudades y los días de cada una. Los trenes que no hemos comprobado salen como provisionales: la hora depende del billete que elijáis.</p><div id="r-cont"></div></div>', function(){ pinta(); });
+  hoja('<div class="stack route-editor"><div class="route-intro"><h2 class="d">Una ruta con varias ciudades</h2><p>Elegid las paradas y repartid los días. La hora del tren se confirma al elegir el billete.</p></div><div id="r-cont"></div></div>', function(){ pinta(); });
 }
 
 function hojaElegir(t, zonaId, res){
@@ -1079,6 +1094,22 @@ function hojaElegir(t, zonaId, res){
 }
 /* ---------- Pregúntale a Zaino (asistente en el servidor; nunca inventa precios ni sitios) ---------- */
 var charla = {};
+function hojaGuiaViaje(t){
+  var dias=t.plan.dias, traslado=(t.plan.traslados||[])[0];
+  var comida=dias.find(function(d){return d.slots.some(function(s){return s.k==='comida';});});
+  var acciones=[{titulo:'Ver el primer día',dia:dias[0].n}];
+  if(traslado) acciones.push({titulo:'Dónde coger el tren y consultar la tarifa',dia:traslado.dia});
+  if(comida) acciones.push({titulo:'Ver las paradas para comer',dia:comida.n});
+  hoja('<div class="stack"><h2 class="d">Guía de este viaje</h2><p class="muted">Ve a las paradas guardadas en vuestro plan.</p>'+
+    acciones.map(function(x){return '<button class="btn ghost full" type="button" data-guia-dia="'+x.dia+'">'+esc(x.titulo)+'</button>';}).join('')+
+    (ZSTORE.iaActiva?'<button class="btn coral full" type="button" id="b-guia-ia">Pregúntale a Zaino</button>':'')+'</div>',function(el){
+      on('[data-guia-dia]','click',function(e,b){
+        cerrarHoja(); S.sub='dias'; S.diaClave=t.code+'|'+t.plan.zona; S.dia=Number(b.dataset.guiaDia); render();
+        var destino=$('#dia-'+S.dia); if(destino) destino.scrollIntoView({block:'start'});
+      },el);
+      on('#b-guia-ia','click',function(){cerrarHoja();hojaIA(t);},el);
+    });
+}
 function hojaIA(t){
   var code=t.code, H = charla[code] = charla[code] || [];
   var ejemplos = t.plan ? ['¿Qué hacemos el día 2 si llueve?', 'Algo para Marta, que le va la cultura', '¿Cuánto nos va a costar más o menos?'] : ['¿Por qué sale primero este destino?', '¿Qué pasa si quitamos la fiesta?', '¿Cuál es más barato de los tres?'];
@@ -1185,15 +1216,32 @@ function tramoTxt(tr){ if(!tr) return ''; var m = tr.modo==='walking' ? 'a pie' 
   return (tr.km<0.5 ? 'A un paseo' : '≈ '+kmTxt(tr.km)+' km '+m+' · unos '+mins)+(tr.desde==='base'?' desde el alojamiento':'')+' · <a target="_blank" rel="noopener" href="'+esc(tr.maps)+'">ver ruta</a>'; }
 /* Tren entre ciudades: estaciones, tiempo y fuente si están comprobados; si no, solo el operador. La tarifa nunca se inventa. */
 function bloqueTren(tr, provisional){
-  var h='<div class="tren" style="margin:6px 0"><div class="row wrap" style="gap:6px">';
-  if(tr.verificado) h += '<span class="pill">Sale de '+esc(tr.desde)+'</span><span class="pill">Llega a '+esc(tr.hasta)+'</span><span class="pill">≈ '+tr.min+'–'+tr.max+' min</span>';
+  var h='<div class="tren route-train">';
+  if(tr.verificado) h += '<div class="route-stations"><div><span>Salida</span><strong>'+esc(tr.desde)+'</strong></div><div><span>Llegada</span><strong>'+esc(tr.hasta)+'</strong></div></div>';
+  h += '<div class="row wrap route-train-meta">';
+  if(tr.verificado) h += '<span class="pill">≈ '+tr.min+'–'+tr.max+' min</span>';
   else h += '<span class="pill warn">Horario sin comprobar</span>';
   h += '<span class="pill">'+esc(tr.precio.texto)+'</span>'+(provisional?'<span class="pill warn">Provisional</span>':'')+'</div>';
   if(tr.nota) h += '<p class="muted" style="font-size:13px;margin:6px 0">'+esc(tr.nota)+'</p>';
-  h += '<div class="lk">'+tr.operadores.map(function(o){ return '<a class="ext" target="_blank" rel="noopener" href="'+esc(o.url)+'">'+esc(o.nombre)+'</a>'; }).join('')+'<a class="ext map" target="_blank" rel="noopener" href="'+esc(tr.mapa)+'">Cómo llegar a la estación</a>'+
-    (tr.fuentes||[]).map(function(f, i){ return '<a class="ext" target="_blank" rel="noopener" href="'+esc(f.url)+'">Fuente '+(i+1)+'</a>'; }).join('')+'</div>';
+  if(tr.consulta) h += '<a class="btn full route-book" target="_blank" rel="noopener" href="'+esc(tr.consulta)+'">Consultar horarios y tarifa en Italo</a>';
+  h += '<div class="lk">'+tr.operadores.filter(function(o){return !tr.consulta || o.nombre!=='Italo';}).map(function(o){ return '<a class="ext" target="_blank" rel="noopener" href="'+esc(o.url)+'">'+esc(o.nombre)+'</a>'; }).join('')+'<a class="ext map" target="_blank" rel="noopener" href="'+esc(tr.mapa)+'">Ver trayecto en Maps</a></div>';
+  if((tr.fuentes||[]).length) h += '<details class="route-sources"><summary>Fuentes del trayecto</summary>'+tr.fuentes.map(function(f){ return '<a class="ext" target="_blank" rel="noopener" href="'+esc(f.url)+'">'+esc(f.titulo)+'</a>'; }).join('')+'</details>';
   if(tr.consultado) h += '<p class="muted" style="font-size:12px;margin:4px 0 0">Datos consultados el '+esc(tr.consultado)+'. Horario y tarifa los confirma el operador al elegir fecha.</p>';
   return h+'</div>';
+}
+
+function bloqueTarifaActividad(a){
+  var tarifas=ENG.tarifasPublicadas(a.precio), enlace=ENG.enlaceSeguro(a.enlace), fuente=ENG.enlaceSeguro(a.fuente);
+  if(fuente===a.maps || /google\.[^/]+\/maps/.test(fuente)) fuente='';
+  var producto=a.enlace_tipo==='reserva' && a.enlace_abierto && enlace;
+  var oficial=(a.enlace_tipo==='oficial' && enlace) || fuente;
+  var h=tarifas.length ? '<ul class="lst route-fares">'+tarifas.map(function(t){
+    var importe=new Intl.NumberFormat('es-ES',{style:'currency',currency:t.moneda}).format(t.importe);
+    return '<li><b>'+esc(importe)+'</b> · '+esc(t.concepto)+' <a target="_blank" rel="noopener" href="'+esc(t.fuente)+'">Fuente · '+esc(t.comprobado)+'</a></li>';
+  }).join('')+'</ul>' : '';
+  if(producto||oficial) h += '<a class="ext" target="_blank" rel="noopener" href="'+esc(producto||oficial)+'">'+(producto?'Ver producto de reserva':(tarifas.length?'Web oficial':'Consulta tarifa'))+'</a>';
+  if(!tarifas.length && !producto && !oficial) h += '<p class="muted">Tarifa sin comprobar</p>';
+  return h;
 }
 
 function subDias(t, Z, A){
@@ -1261,7 +1309,7 @@ function subDias(t, Z, A){
       if(a){
         if(a.descripcion) h += '<p style="font-size:14px">'+esc(a.descripcion)+'</p>';
         if((a.paradas||[]).length) h += '<details class="agenda-detail"><summary>Paradas del recorrido ('+a.paradas.length+')</summary><ol class="paradas" style="margin:2px 0 0 18px;padding:0;font-size:14px">'+a.paradas.map(function(p){ return '<li style="margin:3px 0"><a target="_blank" rel="noopener" href="'+esc(p.maps)+'">'+esc(p.nombre)+'</a>'+(p.nota?' <span class="muted">— '+esc(p.nota)+'</span>':'')+'</li>'; }).join('')+'</ol></details>';
-        h += '<div class="row wrap" style="gap:6px"><span class="pill">'+(ETQ_COSTE[a.coste]||'')+'</span><span class="pill">'+(ETQ_DUR[a.duracion]||'')+'</span>'+(a.reserva?'<span class="pill warn">Reservar antes</span>':'')+(a.coche?'<span class="pill">Con coche</span>':'')+(a.donde && (!bd || a.donde!==bd.nombre)?'<span class="pill">'+esc(a.donde)+'</span>':'')+'</div>';
+        h += '<div class="row wrap" style="gap:6px"><span class="pill">'+(ETQ_DUR[a.duracion]||'')+'</span>'+(a.reserva?'<span class="pill warn">Reservar antes</span>':'')+(a.coche?'<span class="pill">Con coche</span>':'')+(a.donde && (!bd || a.donde!==bd.nombre)?'<span class="pill">'+esc(a.donde)+'</span>':'')+'</div>'+bloqueTarifaActividad(a);
         if(a.consejo || a.consejoGuia || (a.fuentesGuia||[]).length) h += '<details class="agenda-detail"><summary>Antes de ir</summary>'+
           (a.consejo?'<p>'+esc(a.consejo)+'</p>':'')+(a.consejoGuia && a.consejoGuia!==a.consejo?'<p>'+esc(a.consejoGuia)+'</p>':'')+
           (a.fuentesGuia||[]).map(function(url, i){ return '<a class="ext" target="_blank" rel="noopener" href="'+esc(url)+'">Fuente '+(i+1)+'</a>'; }).join('')+'</details>';
@@ -1269,7 +1317,7 @@ function subDias(t, Z, A){
           var e=enlaceAf(tour[2]);
           return '<a class="agenda-link" target="_blank" rel="noopener'+(e.af?' sponsored':'')+'" href="'+esc(e.u)+'">'+esc(tour[1])+'<span>'+esc(tour[0]+(tour[3]?' · '+tour[3]:''))+'</span></a>';
         }).join('')+'</details>';
-        h += '<div class="lk">'+(a.enlace && a.enlace!==a.maps?'<a class="ext" target="_blank" rel="noopener" href="'+esc(a.enlace)+'">'+(a.enlace_tipo==='oficial'?'Web oficial':(a.enlace_tipo==='reserva'?'Ver y reservar':'Ver'))+'</a>':'')+'<a class="ext map" target="_blank" rel="noopener" href="'+esc(a.maps)+'">Mapa</a><a class="ext" target="_blank" rel="noopener" href="https://www.tripadvisor.es/Search?q='+encodeURIComponent(a.nombre.split(':')[0]+' '+String(a.donde||'').split(/[\/,(]/)[0])+'">Opiniones</a></div>';
+        h += (ENG.enlaceSeguro(a.maps)?'<div class="lk"><a class="ext map" target="_blank" rel="noopener" href="'+esc(a.maps)+'">Cómo llegar</a></div>':'');
       } else {
         if(s.descripcion) h += '<p style="font-size:14px">'+esc(s.descripcion)+'</p>';
         if(s.tren) h += bloqueTren(s.tren, d.provisional);
@@ -1278,7 +1326,7 @@ function subDias(t, Z, A){
           var localidad=ENG.norm(s.lugar || (s.momento==='cena'&&bd?bd.nombre:d.lugar||''));
           var sitios=(Z.sitios||[]).filter(function(x){ return ENG.norm(x.lugar)===localidad &&
             (s.momento==='merienda' ? /gelateri|pasteler|cafe|pasticcer/i.test(x.tipo) : !/gelateri|pasteler|cafe|pasticcer/i.test(x.tipo)); }).slice(0,2);
-          if(sitios.length) h += '<details class="agenda-detail"><summary>Sitios donde comer</summary>'+sitios.map(function(x){
+          if(sitios.length) h += '<details class="agenda-detail"><summary>'+(s.verificar_dieta?'Locales para consultar la carta':'Sitios donde comer')+'</summary>'+sitios.map(function(x){
             var dieta=A.dieta && Object.keys(A.dieta).some(function(k){ return k!=='nada' && A.dieta[k].length; });
             return '<a class="agenda-link" href="'+esc(x.maps)+'" target="_blank" rel="noopener">'+esc(x.nombre)+'<span>'+esc(x.direccion)+(dieta?'':(x.pedir?' · '+esc(x.pedir):''))+'</span></a>'+
               x.fuentes.map(function(url){ return '<a class="ext" href="'+esc(url)+'" target="_blank" rel="noopener">Fuente</a>'; }).join('');
@@ -1472,12 +1520,14 @@ function cargarImg(src){ return new Promise(function(res, rej){ var im=new Image
 async function dibujarTarjeta(cv, Z, t, A){
   await cargarFuentes();
   var modo = S.postalModo==='momentos' ? 'momentos' : 'portada';
-  var foto = ENG.fotoExportable(t.plan.tramos ? null : FOTOS_ZONA[t.plan.zona]);
+  var ciudades = (t.plan.tramos||[]).map(function(x){return x.ciudad;});
+  var fotoId = ciudades.indexOf('bologna')!==-1 && ciudades.indexOf('florencia')!==-1 ? (modo==='portada'?'bologna':'florencia') : (!ciudades.length?t.plan.zona:null);
+  var foto = ENG.fotoExportable(FOTOS_ZONA[fotoId]);
   var spec = ENG.postalSpec(t.plan, Z, modo, t, foto);
   var ctx=cv.getContext('2d'); var W=1080, H=1920;
   // fondo: foto con permiso de exportación si existe; si falta o no carga, la ilustración del destino
   var pintado=false;
-  if(spec.foto){ try{ var im0 = await cargarImg(fotoSrc(t.plan.zona)); var r0=Math.max(W/im0.width, H/im0.height), w0=im0.width*r0, h0=im0.height*r0; ctx.drawImage(im0,(W-w0)/2,(H-h0)/2,w0,h0); var gr=ctx.createLinearGradient(0,0,0,H); gr.addColorStop(0,'rgba(24,17,14,.55)'); gr.addColorStop(.45,'rgba(24,17,14,.12)'); gr.addColorStop(1,'rgba(24,17,14,.65)'); ctx.fillStyle=gr; ctx.fillRect(0,0,W,H); pintado='foto'; }catch(e){ pintado=false; } }
+  if(spec.foto){ try{ var im0 = await cargarImg(fotoSrc(fotoId)); var r0=Math.max(W/im0.width, H/im0.height), w0=im0.width*r0, h0=im0.height*r0; ctx.drawImage(im0,(W-w0)/2,(H-h0)/2,w0,h0); var gr=ctx.createLinearGradient(0,0,0,H); gr.addColorStop(0,'rgba(24,17,14,.68)'); gr.addColorStop(.45,'rgba(24,17,14,.18)'); gr.addColorStop(1,'rgba(24,17,14,.78)'); ctx.fillStyle=gr; ctx.fillRect(0,0,W,H); pintado='foto'; }catch(e){ pintado=false; } }
   if(!pintado){ try{ var im = await cargarImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ART.card(Z))); ctx.drawImage(im,0,0,W,H); pintado='ilustracion'; }catch(e){ ctx.fillStyle=Z.bg; ctx.fillRect(0,0,W,H); } }
   var dark = pintado==='foto' || ART.lum(Z.bg)<0.35, ink = dark?'#FBF4E6':'#30231F', acc = Z.inks[2]===Z.bg?Z.inks[1]:Z.inks[2];
   if(ART.lum(acc)>0.8) acc = Z.inks[1]; if(pintado==='foto') acc='#EFC65B';
@@ -1517,11 +1567,11 @@ async function dibujarTarjeta(cv, Z, t, A){
   // marca (sin código de viaje ni nombres)
   try{ var marcaImg = await cargarImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(MARCA.simbolo())); ctx.drawImage(marcaImg, 72, H-300, 64, 64); }catch(e){}
   esp(6); font(34,700,mono); ctx.fillStyle=ink; ctx.fillText(spec.marca, 156, H-256); esp(0);
-  if(spec.foto){ font(22,500,mono); ctx.globalAlpha=.8; ctx.textAlign='right'; ctx.fillText(('Foto: '+spec.foto.autor+' · Wikimedia Commons · '+spec.foto.licencia).slice(0,70), W-72, H-256); ctx.textAlign='left'; ctx.globalAlpha=1; }
+  if(pintado==='foto' && spec.foto){ font(22,500,mono); ctx.globalAlpha=.8; ctx.textAlign='right'; ctx.fillText(('Foto: '+spec.foto.autor+' · Wikimedia Commons · '+spec.foto.licencia).slice(0,70), W-72, H-256); ctx.textAlign='left'; ctx.globalAlpha=1; }
 }
 function rr(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 function guardarImagen(cv, Z){
-  var nombre='zaino-'+Z.id+'.png';
+  var nombre='zaino-'+Z.id+'-'+(S.postalModo==='momentos'?'tres-momentos':'portada')+'.png';
   cv.toBlob(function(blob){
     if(!blob){ toast('No se pudo crear la imagen'); return; }
     if(downloads){ downloads.save({filename:nombre, data:blob}).then(function(r){ if(r && r.status==='saved') toast('Imagen guardada'); }, function(e){ if(e && e.code==='declined') return; fallbackImg(cv); }); }

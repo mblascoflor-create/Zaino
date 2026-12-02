@@ -539,6 +539,53 @@ h2.d{font-size:clamp(28px,7vw,43px)}
 .agenda-slot-body .btn,.agenda-actions .btn{min-height:44px}
 .agenda-detail>summary,.slot-edit>summary{display:list-item;min-height:44px;padding-block:12px;box-sizing:border-box}
 .agenda-slot-body{min-width:0;overflow-wrap:anywhere}
+.route-intro{padding:18px;border-radius:12px;background:#332a42;color:#fff4df}
+.route-intro h2{margin:0;color:#ffda8b;font-size:clamp(26px,7vw,37px)}
+.route-intro p{margin:8px 0 0;font-size:14px;max-width:40ch}
+.route-cities{display:flex;flex-wrap:wrap;gap:6px;padding-block:4px}
+.route-cities .chip,.route-stepper .btn,.route-sources summary{min-height:44px}
+.route-status{padding:10px 12px;border-left:3px solid var(--teal);background:var(--chip);font-size:13px;margin:10px 0}
+.route-sheet,.route-train{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-block:12px}
+.route-sheet h3{margin:0;font-size:22px}
+.route-stops{list-style:none;padding:0;margin:6px 0}
+.route-stops li{display:flex;align-items:center;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--line)}
+.route-stepper{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.route-stepper .btn{min-width:44px}
+.route-photo .foto-zona img{aspect-ratio:2.1}
+.route-stations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.route-stations>div:nth-child(2){border-inline-start:1px solid var(--line);padding-inline-start:12px}
+.route-stations span{display:block;color:var(--ink2);font-size:12px}
+.route-stations strong{line-height:1.2;font-size:15px;display:block;margin-top:3px}
+.route-train-meta,.route-book{margin-top:10px}
+.route-sources summary{cursor:pointer;align-content:center}
+.route-sources a{margin:3px 4px 0 0}
+.portada{border-radius:16px;background:#28213a;align-items:center}
+.portada .hero-intro h1{font:650 clamp(50px,8.5vw,99px)/.95 var(--f-a);letter-spacing:-.05em}
+.portada .hero-intro h1 span{display:block;color:#ffda8b;font-style:italic}
+.portada .hero-intro p{font-size:clamp(17px,2.1vw,21px);line-height:1.55;max-width:37ch}
+.portada .foto-zona{padding:0;background:transparent;transform:none;box-shadow:none}
+.portada .foto-zona img{aspect-ratio:1.52;border-radius:10px;height:auto}
+.portada .foto-zona figcaption,.portada .foto-zona a{color:#e4dae8}
+.home-actions{gap:7px;flex-wrap:wrap;margin-top:8px}.home-actions .btn{min-height:48px}
+.home-explore{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 18px}
+.home-explore .foto-zona{margin:0}.home-explore .foto-zona img{aspect-ratio:1.55}
+.home-explore h2,.home-how h2,.trips-heading h2{margin:0}.home-explore p{margin:6px 0 12px;font-size:14px;max-width:42ch}
+.home-how{margin-top:12px;border-radius:16px}.trips-heading{justify-content:space-between;margin:4px 0 12px}
+.trip{border-radius:12px}.trip .th{border-right:0}
+.flow .opt{border-radius:12px}.flow .opt:focus-visible,.swb button:focus-visible,.sw-tools button:focus-visible{outline:2px solid #164836;outline-offset:3px}
+.sw{padding:0;border:1px solid #aeb8a9;border-radius:14px;background:#f9f2e4;color:#26362d;box-shadow:0 5px 16px #22291a20;overflow:hidden}
+.sw .top-il{max-height:clamp(132px,29vh,291px);border:0;border-bottom:1px solid #c5cbbe;border-radius:0}
+.sw .in{padding:12px 14px}.sw .in h3{font:650 clamp(24px,6.6vw,36px)/1.08 var(--f-a);letter-spacing:-.025em;text-transform:none;text-wrap:balance}
+.sw-meta,.sw-credit,.sw .in .sw-logistica{color:#40554a;font:600 12px/1.45 var(--f-m)}.sw .in .sw-logistica:empty{display:none}
+#sw-si{background:#164836;color:#fff4dc}
+.viaje-editorial{background:#28213a;color:#fff4dc;border-radius:14px;padding:12px;margin:0 0 12px}
+.viaje-fotos,.route-photo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.viaje-fotos .foto-zona{margin:0}.viaje-fotos img{aspect-ratio:1.52}.viaje-fotos figcaption,.viaje-fotos a{color:#e4dae8}
+.viaje-titulo{padding:10px 3px 6px}.viaje-titulo p{color:#e4dae8;margin:0 0 3px}
+.viaje-titulo h1{font:650 clamp(30px,8vw,48px)/1.05 var(--f-a);color:#ffda8b;margin:0;letter-spacing:-.045em}
+.route-fares{padding:8px 0 0 16px}.route-fares a{font-size:12px;margin-inline-start:5px}
+@media(max-width:480px){.home-explore{grid-template-columns:1fr}.home-explore .foto-zona img{aspect-ratio:2.1}}
+@media(max-width:360px){.route-train,.route-sheet{padding-inline:10px}}
 @media(max-width:360px){
  .agenda .slot{padding-inline-start:12px;padding-inline-end:4px}
  .agenda-slot>summary{grid-template-columns:3.5rem minmax(0,1fr) 1em;column-gap:6px}

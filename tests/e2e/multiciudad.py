@@ -43,6 +43,16 @@ def main():
         ok('Ruta compatible' in pg.text_content('#r-cont') and 'tren directo, unos 37–38 min' in pg.text_content('#r-cont'), '2. Con Bolonia y Florencia sale la ruta compatible y el tren con su tiempo')
         # 3 días: 2 + 1
         ok('3 días' in pg.text_content('#r-cont'), '2. El reparto suma los 3 días del viaje', pg.text_content('#r-cont')[:140])
+        menos_bolonia = pg.get_by_role('button', name='Un día menos en Bolonia')
+        mas_bolonia = pg.get_by_role('button', name='Un día más en Bolonia')
+        menos_florencia = pg.get_by_role('button', name='Un día menos en Florencia')
+        mas_florencia = pg.get_by_role('button', name='Un día más en Florencia')
+        ok(mas_bolonia.is_disabled() and mas_florencia.is_disabled(), '2. Con fechas fijas no se puede añadir un cuarto día')
+        menos_bolonia.click()
+        ok(pg.locator('#r-ok').is_disabled() and 'Días por repartir: 1' in pg.text_content('#r-cont'), '2. Un reparto incompleto no se puede guardar')
+        mas_florencia.click()
+        ok(pg.locator('#r-ok').is_enabled(), '2. Mover un día a Florencia recupera el reparto válido')
+        menos_florencia.click(); mas_bolonia.click()
         Hn.shot(pg, 'multi-02-explorador')
         pg.click('#r-ok'); pg.wait_for_timeout(3500)
         pg.evaluate("document.querySelector('[data-sub=dias]') && document.querySelector('[data-sub=dias]').click()"); pg.wait_for_timeout(800)
@@ -60,6 +70,7 @@ def main():
         # recarga: el viaje se reabre igual
         abrir(pg); pg.evaluate("document.querySelector('[data-sub=dias]') && document.querySelector('[data-sub=dias]').click()"); pg.wait_for_timeout(600)
         ok('Día 3' in pg.text_content('#app'), '5. Al recargar el viaje de varias ciudades se reabre con sus 3 días')
+        ok(pg.locator('[data-ir-dia]').count() == 3 and pg.locator('[data-ir-dia="4"]').count() == 0, '5. El mismo viaje no contiene un cuarto día después de reabrirlo')
         # postales
         pg.evaluate("document.querySelector('[data-sub=tarjeta]').click()"); pg.wait_for_timeout(1800)
         ok(pg.locator('#cv').count() == 1 and pg.evaluate("document.getElementById('cv').width") == 1080 and pg.evaluate("document.getElementById('cv').height") == 1920, '6. La postal es de 1080×1920')

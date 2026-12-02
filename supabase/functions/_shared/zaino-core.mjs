@@ -129,6 +129,7 @@ var CORREDORES = [
 var TRAMOS_TREN = {
   'bologna|florencia':{desde:'Bologna Centrale', hasta:'Firenze Santa Maria Novella', km:91, min:37, max:38,
     nota:'Tren de alta velocidad directo (Frecciarossa e Italo).', consultado:'2026-12-02',
+    consulta:'https://biglietti.italotreno.com/en/booking/ricerca-treni?dsc=SMN&osc=BC_',
     operadores:[{nombre:'Trenitalia', url:'https://www.trenitalia.com/'}, {nombre:'Italo', url:'https://www.italotreno.com/it/destinazioni-orari/treni-bologna-firenze'}],
     fuentes:[{titulo:'Italo · trenes Bolonia–Florencia (91 km, 37 min)', url:'https://www.italotreno.com/it/destinazioni-orari/treni-bologna-firenze'},
              {titulo:'e656 · enlaces directos Bolonia C.le–Florencia S.M.N. (37–38 min)', url:'https://www.e656.net/orario/collegamenti/bologna_c_le_av/firenze_santa_maria_novella.html'}],
@@ -159,6 +160,33 @@ var ENG = (function(){
   function iataDe(s){ var m=String(s||'').match(/\(([A-Z]{3})\)/); return m?m[1]:(/^[A-Z]{3}$/.test(s)?s:null); }
 
   /* ---------- 1. Normalizar una zona (acepta biblioteca v73 y v2) ---------- */
+  function enlaceSeguro(valor){
+    if(typeof valor!=='string' || !/^https:\/\/[^\s]+$/i.test(valor)) return '';
+    var host=valor.slice(8).split(/[\/?#]/)[0];
+    return /^(?:[a-z0-9-]+\.)+[a-z0-9-]+(?::\d+)?$/i.test(host) ? valor : '';
+  }
+  function fechaTarifa(fecha){
+    if(typeof fecha!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return NaN;
+    var ms=Date.parse(fecha+'T00:00:00Z');
+    return isFinite(ms) && new Date(ms).toISOString().slice(0,10)===fecha ? ms : NaN;
+  }
+  function tarifasPublicadas(precio, hoy){
+    if(!precio || precio.calidad!=='verificado') return [];
+    var fechaHoy = fechaTarifa(hoy || new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()));
+    var registros = Array.isArray(precio.tarifas) ? precio.tarifas : [];
+    if(!registros.length && precio.min===precio.max) registros=[{importe:precio.min}];
+    return registros.reduce(function(out, reg){
+      if(!reg || typeof reg.importe!=='number' || !isFinite(reg.importe) || reg.importe<0) return out;
+      var moneda=reg.moneda || precio.moneda, concepto=reg.concepto || precio.concepto;
+      var fuente=enlaceSeguro(reg.fuente || precio.fuente), comprobado=reg.comprobado || precio.comprobado;
+      var vigente=reg.vigente_hasta || precio.vigente_hasta;
+      var edad=fechaHoy-fechaTarifa(comprobado);
+      if(!/^[A-Z]{3}$/.test(moneda||'') || !concepto || !fuente || !(edad>=0 && edad<=30*86400000)) return out;
+      if(vigente && !(fechaTarifa(vigente)>=fechaHoy)) return out;
+      out.push({importe:reg.importe, moneda:moneda, concepto:concepto, fuente:fuente, comprobado:comprobado, nota:reg.nota||precio.nota||''});
+      return out;
+    }, []);
+  }
   function normalizar(z){
     var M = (typeof META!=='undefined' && META[z.id]) || {};
     var baseNombre = (typeof BASE_FALLBACK!=='undefined' && BASE_FALLBACK[z.id]) || z.nombre;
@@ -204,6 +232,7 @@ var ENG = (function(){
         tipo:tipoOk(a.tipo), tipos:(a.tipos_extra||[]).map(tipoOk), duracion:a.duracion||'medio_dia', momento:a.momento||'cualquiera',
         coste:a.coste||'bajo', coche:!!a.requiere_coche, reserva:!!a.requiere_reserva, esfuerzo:a.esfuerzo||'medio', ambiente:a.ambiente||'mixto',
         meses:a.meses||null, descripcion:a.descripcion||'', consejo:a.consejo||'', enlace:a.enlace||'', enlace_tipo:a.enlace_tipo||'mapa', maps:a.maps||maps(a.nombre+', '+(a.donde||bases[0].nombre)), fuente:a.fuente||'', consejoGuia:a.consejo_guia||'', fuentesGuia:a.fuentes_guia||[], tours:a.tours||[], geo:geoOk(a.geo), extra:!!a.extra, icono:!!a.icono,
+        precio:a.precio||null, enlace_abierto:a.verificado_via==='fetch',
         paradas:(a.paradas||[]).filter(function(p){ return p && p.nombre && geoOk(p.geo); }).map(function(p){ return {nombre:p.nombre, geo:geoOk(p.geo), nota:p.nota||'', maps:p.maps||maps(p.nombre+', '+(a.donde||bases[0].nombre))}; })}; });
     } else {
       (z.excursiones||[]).forEach(function(e){
@@ -323,6 +352,10 @@ var ENG = (function(){
   }
 
   function diasEntre(a,b){ var d1=new Date(a+'T12:00:00'), d2=new Date(b+'T12:00:00'); if(isNaN(d1)||isNaN(d2)) return 0; return Math.round((d2-d1)/86400000)+1; }
+  function diasFijosViaje(trip){
+    var fechas=trip && trip.fechas;
+    return fechas && fechas.modo==='fijas' ? diasEntre(fechas.inicio, fechas.fin) : null;
+  }
   function diasViaje(trip, R){
     if(trip.fechas && trip.fechas.modo==='fijas' && trip.fechas.inicio && trip.fechas.fin){ var d=diasEntre(trip.fechas.inicio, trip.fechas.fin); if(d>0) return Math.min(d,14); }
     if(trip.dias) return Math.max(1,Math.min(+trip.dias,14));
@@ -439,7 +472,6 @@ var ENG = (function(){
   var COSTE_N = {gratis:0, bajo:1, medio:2, alto:3};
   var NO_VEG = /carne|cerdo|ternera|cordero|salchich|speck|embutid|jamon|salami|porchetta|norcin|cinghial|jabali|lardo|lard |pancetta|guanciale|bresaola|coppa|nduja|ventricina|tripa|trippa|lampredotto|bistec|bistecca|ragu|carbonara|amatriciana|arrosticin|meusa|boudin|carbonade|mortadel|prosciutto|crudo|pollo|conejo|pato|higado|pescad|marisc|atun|anchoa|sardin|bacalao|baccala|stoccafisso|pulpo|polpo|vongol|cozze|mejillon|gamba|gamber|calamar|sepia|pez espada|brodetto|frutti di mare|crudo di mare|caviar|bottarga|erizo/;
   var CON_PESCADO = /pescad|marisc|atun|anchoa|sardin|bacalao|baccala|stoccafisso|pulpo|polpo|vongol|cozze|mejillon|gamba|gamber|calamar|sepia|pez espada|brodetto|frutti di mare|crudo di mare|bottarga|erizo|cuscus de pescado/;
-  var CON_GLUTEN = /pasta|pizza|\bpan\b|harina de trigo|focacc|rebozad|empanad|panzerott|strudel|tarta|bizcoch|canederli|gnocchi|pici|orecchiette|croissant|brioche|panzanella/;
   function puntuarAct(a, A, ctx){
     if(a.coche && !A.tieneCoche) return -99;
     if(a.meses && a.meses.length && ctx.mes && a.meses.indexOf(ctx.mes)===-1) return -99;
@@ -743,8 +775,13 @@ var ENG = (function(){
       if(A.sinAlcohol) lista = lista.filter(function(c){ return !/vino|spritz|cerveza|licor/i.test(c.plato); });
       if(A.vegetariano){ var lv=lista.filter(function(x){ return !NO_VEG.test(norm(x.plato+' '+x.que_es)); }); lista=lv; }
       if(A.dieta && A.dieta.sin_pescado){ var lp=lista.filter(function(x){ return !CON_PESCADO.test(norm(x.plato+' '+x.que_es)); }); lista=lp; }
-      if(A.dieta && A.dieta.sin_gluten) lista = lista.filter(function(x){ return !CON_GLUTEN.test(norm(x.plato+' '+x.que_es)); });
       var libre = {k:'comida', momento:momento, libre:true, nombre:(momento==='cena'?'Cena':(momento==='merienda'?'Merienda':'Comida'))+' a vuestro aire en '+sitio, lugar:sitio, descripcion:'Mirad la carta y consultad los ingredientes antes de pedir si hay restricciones en el grupo.', maps:maps((momento==='cena'?'dónde cenar ':'dónde comer ')+sitio+', Italia'), por_que:''};
+      if(A.dieta && A.dieta.sin_gluten){
+        if(momento==='merienda') return null;
+        libre.verificar_dieta=true;
+        libre.descripcion='Buscad una opción sin gluten y confirmad la carta, los ingredientes y la contaminación cruzada con el local antes de pedir.';
+        return libre;
+      }
       if(!lista.length) return momento==='merienda' ? null : libre;
       var c = lista.map(function(x, i){ var loc=localidad(x, punto), v = (loc==='aqui'?4:(loc==='region'?1.5:-3)) - i*0.05;
           if(loc!=='aqui' && tocaDespues(x, iDia)) v-=6; // guardarlo para el día que estemos donde es típico
@@ -758,7 +795,6 @@ var ENG = (function(){
       var pq = por || '';
       if(gusta.length && A.n>1 && gusta.length<A.n) pq = 'Para '+joinY(gusta.slice(0,3))+': '+(ESTILO_TXT[x.estilo]||'típico');
       else if(!pq) pq = (ESTILO_TXT[x.estilo]||'típico de aquí');
-      if(A.dieta && A.dieta.sin_gluten) pq += ' · consultad ingredientes y trazas en el local';
       if(c.loc==='lejos') return {k:'comida', momento:momento, sugerencia:true, lugar:sitio, nombre:(momento==='cena'?'Cenar en ':'Comer en ')+sitio,
         descripcion:'Para pedir si lo veis en carta: '+x.plato+' ('+x.que_es+'). Es más típico de otra parte de la región.', plato:x.plato, estilo:x.estilo, coste:x.coste,
         maps:maps((momento==='cena'?'dónde cenar ':'dónde comer ')+sitio+', Italia'), por_que:pq};
@@ -1159,6 +1195,7 @@ var ENG = (function(){
     if(t){
       o.desde = vuelta ? t.hasta : t.desde; o.hasta = vuelta ? t.desde : t.hasta; o.km = t.km; o.min = t.min; o.max = t.max; o.nota = t.nota;
       o.consultado = t.consultado; o.operadores = t.operadores.slice(); o.fuentes = t.fuentes.slice();
+      if(ida && t.consulta) o.consulta = t.consulta;
       o.mapa = dirTxt(o.desde+', Italia', o.hasta+', Italia');
     } else {
       o.operadores = [{nombre:'Trenitalia', url:'https://www.trenitalia.com/'}, {nombre:'Italo', url:'https://www.italotreno.com/'}];
@@ -1173,7 +1210,7 @@ var ENG = (function(){
     var CONSULTA = {estado:'consulta', texto:'Consulta tarifa', importe:null};
     if(!p) return CONSULTA;
     if(p.tipo!=='fijo') return Object.assign({}, CONSULTA, {motivo:'variable', referencia:p.referencia||null, fuente:p.fuente||null});
-    if(!(typeof p.importe==='number' && isFinite(p.importe) && p.importe>=0) || !p.moneda || !p.fuente || !p.fecha_consulta || !p.condiciones || !p.categoria) return Object.assign({}, CONSULTA, {motivo:'incompleto'});
+    if(!Number.isFinite(p.importe) || p.importe<0 || !p.moneda || !p.fuente || !p.fecha_consulta || !p.condiciones || !p.categoria) return Object.assign({}, CONSULTA, {motivo:'incompleto'});
     var d = diasDesde(p.fecha_consulta, hoy);
     if(d==null || d<0) return Object.assign({}, CONSULTA, {motivo:'fecha_invalida'});
     if(d > (p.vigencia_dias||30)) return Object.assign({}, CONSULTA, {estado:'caducado', motivo:'caducado', consultado:p.fecha_consulta, fuente:p.fuente});
@@ -1204,8 +1241,8 @@ var ENG = (function(){
       return {c:c, Z:Z, dias:Math.max(1, Math.round(t.dias||1))};
     });
     var total = ts.reduce(function(s,t){ return s+t.dias; }, 0);
-    var limite = (trip.fechas && trip.fechas.modo==='fijas' && trip.fechas.inicio && trip.fechas.fin) ? diasEntre(trip.fechas.inicio, trip.fechas.fin) : 0;
-    if(limite>0 && total!==limite) throw new Error('dias_no_cuadran_con_fechas:'+total+'/'+limite);
+    var diasFijos = diasFijosViaje(trip);
+    if(diasFijos!==null && total!==diasFijos) throw new Error('dias_no_cuadran_con_fechas:'+total+'/'+diasFijos);
     var dias=[], ruta=[], eventos=[], bases=[], tramosOut=[], traslados=[], off=0, p0=null, pL=null;
     ts.forEach(function(t, i){
       var ultimoTramo = i===ts.length-1;
@@ -1223,7 +1260,8 @@ var ENG = (function(){
           var tr = tramoTren(ts[i-1].c.id, t.c.id), sl0 = d.slots[0];
           var nuevo = {k:'traslado', momento:'manana', tren:tr,
             nombre:'Tren de '+ts[i-1].c.nombre+' a '+t.c.nombre,
-            descripcion:(tr.verificado ? ('Alta velocidad directa, unos '+tr.min+'–'+tr.max+' min. ') : '')+'Salid con margen, con el equipaje a mano, y '+(ultimoTramo ? 'dejad las maletas en consigna si hace falta. ' : 'dejad las maletas en el alojamiento antes de seguir. ')+'La hora exacta depende del billete que elijáis.',
+            descripcion:(tr.verificado ? ('Alta velocidad directa, unos '+tr.min+'–'+tr.max+' min. ') : '')+'Salid con margen y con el equipaje a mano. '+
+              (ultimoTramo && t.dias===1 ? 'Si seguís viaje hoy, consultad una consigna si la necesitáis. ' : 'Dejad las maletas en el alojamiento antes de seguir. ')+'La hora exacta depende del billete que elijáis.',
             maps:tr.mapa, por_que:'La ruta propuesta enlaza las dos ciudades sin coche'};
           if(sl0 && sl0.k==='llegada') d.slots[0] = nuevo; else d.slots.unshift(nuevo);
           d.titulo = 'Rumbo a '+t.c.nombre; d.provisional = !tr.verificado;
@@ -1293,8 +1331,8 @@ var ENG = (function(){
   }
 
   return {_enTemporada:enTemporada, _alcanzable:alcanzable, _KW:KW, _txt:txt, _km:km, _geo:geo, _elegirBase:elegirBase, _joinY:joinY, _corto:corto,
-    normalizar:normalizar, agregar:agregar, elegirDestino:elegirDestino, puntuarZona:puntuarZona, construirPlan:construirPlan, cronograma:cronograma, alternativas:alternativas, km:km, _pt:pt,
-    identidad:identidad, reservas:reservas, opinion:opinion, reparto:reparto, frasePlan:frasePlan, relato:relato, paraDia:paraDia, ciudad:ciudadPorId, buscarCiudades:buscarCiudades, corredoresDe:corredoresDe, rutasCompatibles:rutasCompatibles, tramoTren:tramoTren, estadoPrecio:estadoPrecio, estadoEnlace:estadoEnlace, repartirDias:repartirDias, construirPlanMulti:construirPlanMulti, zonaDePlan:zonaDePlan, postalSpec:postalSpec, fotoExportable:fotoExportable, VERSION:VERSION, encaje:encaje, fans:fans, slug:slug, norm:norm, maps:maps, estacion:estacion, diasEntre:diasEntre, iso:iso, hash:hash, ETQ_INT:ETQ_INT, ETQ_PAISAJE:ETQ_PAISAJE, proximoMes:proximoMes};
+    normalizar:normalizar, tarifasPublicadas:tarifasPublicadas, enlaceSeguro:enlaceSeguro, agregar:agregar, elegirDestino:elegirDestino, puntuarZona:puntuarZona, construirPlan:construirPlan, cronograma:cronograma, alternativas:alternativas, km:km, _pt:pt,
+    identidad:identidad, reservas:reservas, opinion:opinion, reparto:reparto, frasePlan:frasePlan, relato:relato, paraDia:paraDia, ciudad:ciudadPorId, buscarCiudades:buscarCiudades, corredoresDe:corredoresDe, rutasCompatibles:rutasCompatibles, tramoTren:tramoTren, estadoPrecio:estadoPrecio, estadoEnlace:estadoEnlace, repartirDias:repartirDias, construirPlanMulti:construirPlanMulti, zonaDePlan:zonaDePlan, postalSpec:postalSpec, fotoExportable:fotoExportable, VERSION:VERSION, encaje:encaje, fans:fans, slug:slug, norm:norm, maps:maps, estacion:estacion, diasEntre:diasEntre, diasFijosViaje:diasFijosViaje, iso:iso, hash:hash, ETQ_INT:ETQ_INT, ETQ_PAISAJE:ETQ_PAISAJE, proximoMes:proximoMes};
 })();
 
 ;

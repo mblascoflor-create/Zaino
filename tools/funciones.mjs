@@ -2,7 +2,8 @@
 //   completo: motor.ts / zaino-ia.ts llevan el motor y la biblioteca dentro (~750 KB)
 //   ligero:   motor-ligero.ts / zaino-ia-ligero.ts los descargan de la web al arrancar (necesitan el secreto ZAINO_ORIGEN)
 import { build } from 'esbuild'; import path from 'node:path'; import fs from 'node:fs';
-const H = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+import { fileURLToPath } from 'node:url';
+const H = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(H, 'dist-funciones'); fs.mkdirSync(OUT, { recursive: true });
 const remoto = { name: 'remoto', setup(b) {
   const R = path.join(H, 'supabase/functions/_shared/remoto.ts');

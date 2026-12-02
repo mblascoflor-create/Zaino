@@ -128,6 +128,7 @@ var CORREDORES = [
 var TRAMOS_TREN = {
   'bologna|florencia':{desde:'Bologna Centrale', hasta:'Firenze Santa Maria Novella', km:91, min:37, max:38,
     nota:'Tren de alta velocidad directo (Frecciarossa e Italo).', consultado:'2026-12-02',
+    consulta:'https://biglietti.italotreno.com/en/booking/ricerca-treni?dsc=SMN&osc=BC_',
     operadores:[{nombre:'Trenitalia', url:'https://www.trenitalia.com/'}, {nombre:'Italo', url:'https://www.italotreno.com/it/destinazioni-orari/treni-bologna-firenze'}],
     fuentes:[{titulo:'Italo · trenes Bolonia–Florencia (91 km, 37 min)', url:'https://www.italotreno.com/it/destinazioni-orari/treni-bologna-firenze'},
              {titulo:'e656 · enlaces directos Bolonia C.le–Florencia S.M.N. (37–38 min)', url:'https://www.e656.net/orario/collegamenti/bologna_c_le_av/firenze_santa_maria_novella.html'}],

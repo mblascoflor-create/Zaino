@@ -1,6 +1,7 @@
 // Páginas guía (SEO): se generan en dist/ con FAQ, JSON-LD válido, sin recursos externos y en el sitemap.
 import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert/strict'; import { execFileSync } from 'node:child_process';
-const H = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+import { fileURLToPath } from 'node:url';
+const H = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 execFileSync(process.execPath, [path.join(H, 'tools/build.mjs')], { stdio: 'ignore' });
 const D = f => fs.readFileSync(path.join(H, 'dist', f), 'utf8');
 
@@ -31,3 +32,12 @@ const app = D('app.js');
 assert.ok(app.includes('href="organizar-viaje-en-grupo.html"'), 'la portada enlaza la guía');
 assert.ok(fs.existsSync(path.join(H, 'dist', 'organizar-viaje-en-grupo.html')), 'el enlace apunta a una página que existe');
 console.log('OK enlace a la guía desde la portada');
+
+const italia = D('explorar-italia.html');
+assert.equal([...italia.matchAll(/data-ciudad="[^"]+"/g)].length, 30, 'la biblioteca usa las 30 ciudades del motor');
+assert.match(italia, /Bologna Centrale → Firenze Santa Maria Novella/);
+assert.match(italia, /data-ruta="bologna florencia"/);
+assert.match(italia, /src="fotos\/bologna\.jpg"/);
+assert.match(italia, /src="fotos\/florencia\.jpg"/);
+assert.match(app, /href="explorar-italia\.html"/);
+console.log('OK biblioteca de Italia: 30 ciudades, ruta piloto y fotos con crédito');

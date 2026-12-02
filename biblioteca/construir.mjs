@@ -1,7 +1,8 @@
 // Construye la biblioteca única (public/biblioteca.json) a partir de biblioteca/zonas, geo y costes,
 // revisa la calidad de los datos y genera la semilla SQL para Supabase.
 import fs from 'node:fs'; import path from 'node:path';
-const H = path.dirname(new URL(import.meta.url).pathname);
+import { fileURLToPath, pathToFileURL } from 'node:url';
+const H = path.dirname(fileURLToPath(import.meta.url));
 const leer = f => JSON.parse(fs.readFileSync(f, 'utf8'));
 const zonas = {}; for (const f of fs.readdirSync(path.join(H, 'zonas')).filter(f => f.endsWith('.json'))) zonas[f.replace('.json', '')] = leer(path.join(H, 'zonas', f));
 const salida = path.join(H, '..', 'public', 'biblioteca.json');
@@ -11,13 +12,13 @@ const toursComprobados = new Set(leer(path.join(H, 'investigacion', 'tours-compr
 const informe = { avisos: [], arreglos: [] };
 // Correcciones verificadas (biblioteca/correcciones.json): parches por plan/evento, cada uno con su fuente y fecha de comprobación
 const CORR = fs.existsSync(path.join(H, 'correcciones.json')) ? leer(path.join(H, 'correcciones.json')) : {};
-const HOY = new Date().toISOString().slice(0, 10);
+const HOY = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const esMapa = u => /^https:\/\/(www\.)?google\.com\/maps/.test(u || '');
 // Fichas extra: planes nuevos y paradas concretas dentro de cada plan (biblioteca/extra/d*.mjs)
 const extra = {};
-for (const f of fs.readdirSync(path.join(H, 'extra')).filter(f => /^d\d+\.mjs$/.test(f)).sort()) Object.assign(extra, (await import(path.join(H, 'extra', f))).default);
-const { Q: QX } = await import(path.join(H, 'extra', '_consultas.mjs'));
-const { ICONOS, AJUSTES } = await import(path.join(H, 'extra', '_iconos.mjs'));
+for (const f of fs.readdirSync(path.join(H, 'extra')).filter(f => /^d\d+\.mjs$/.test(f)).sort()) Object.assign(extra, (await import(pathToFileURL(path.join(H, 'extra', f)))).default);
+const { Q: QX } = await import(pathToFileURL(path.join(H, 'extra', '_consultas.mjs')));
+const { ICONOS, AJUSTES } = await import(pathToFileURL(path.join(H, 'extra', '_iconos.mjs')));
 const gmaps = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
 const sinPar = t => String(t).replace(/\s*\([^)]*\)/g, '').trim();
 const lugar1 = d => String(d).split(/\s*[\/,(]|\s+y\s+/)[0].trim();
@@ -36,7 +37,7 @@ for (const id of orden) {
   });
   const X = extra[id] || {};
   const ficha = path.join(H, 'investigacion', id + '.mjs');
-  const investigacion = fs.existsSync(ficha) ? await import(ficha) : {};
+  const investigacion = fs.existsSync(ficha) ? await import(pathToFileURL(ficha)) : {};
   const fuentes = ids => [...new Set((ids || []).map(n => investigacion.F?.[n]).filter(u => /^https:\/\//.test(u)))];
   for (const [n, investigado] of [...(X.nuevas || []).map(n => [n, false]), ...(investigacion.nuevas || []).map(n => [n, true])]) {
     if (vistos.has(n.id)) { informe.avisos.push(`${id}: extra ${n.id} repite id; no se añade`); continue; }
@@ -88,7 +89,7 @@ for (const id of orden) {
   if (!z.costes) informe.avisos.push(`${id}: sin costes orientativos`);
   out.push(z);
 }
-const lib = { version: 'v18', generado: new Date().toISOString().slice(0, 10), paises: ['IT'],
+const lib = { version: 'v18', generado: HOY, paises: ['IT'],
   nota: 'Biblioteca de Zaino. Cada dato lleva su calidad: verificado (fuente oficial), orientativo (fuente pública, cambia), desconocido. Los precios son orientativos y sin vuelos.',
   zonas: out };
 fs.mkdirSync(path.join(H, '..', 'public'), { recursive: true });
@@ -110,7 +111,9 @@ for (const z of out) {
   for (const e of z.eventos || []) sql += `insert into public.lib_eventos(destino_id,nombre,donde,cuando,meses,proxima_fecha,enlace,descripcion) values (${q(z.id)},${q(e.nombre)},${q(e.donde)},${q(e.cuando)},${arr(e.meses)},${q(e.proxima_fecha)},${q(e.enlace || e.fuente)},${q(e.descripcion)});\n`;
 }
 sql += 'commit;\n';
-fs.writeFileSync(path.join(H, '..', 'supabase', 'migrations', '20261111000003_biblioteca_datos.sql'), sql);
+if (!process.argv.includes('--solo-json')) {
+  fs.writeFileSync(path.join(H, '..', 'supabase', 'migrations', '20261111000003_biblioteca_datos.sql'), sql);
+}
 const nAct = out.reduce((s, z) => s + z.actividades.length, 0);
 console.log(`biblioteca ${lib.version}: ${out.length} zonas, ${nAct} actividades · arreglos ${informe.arreglos.length} · avisos ${informe.avisos.length}`);
 console.log(informe.arreglos.slice(0, 10).join('\n')); console.log(informe.avisos.slice(0, 15).join('\n'));

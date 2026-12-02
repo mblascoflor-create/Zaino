@@ -35,6 +35,7 @@ Deno.serve(async (req) => {
     }
     return json({ error: 'accion_desconocida' }, 400);
   } catch (e) {
+    if (e instanceof Error && e.message.startsWith('dias_no_cuadran_con_fechas:')) return json({ error: 'dias_no_cuadran_con_fechas' }, 400);
     console.error(e);
     return json({ error: 'fallo_servidor' }, 500);
   }
