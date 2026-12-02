@@ -38,5 +38,23 @@ var ITINERARIO = (function(){
     });
     return lineas.join('\n');
   }
-  return {detalle:detalle, exportar:exportar, web:web};
+  function documento(texto){
+    function esc(s){ return s.replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    function enlaces(linea){
+      return linea.split(/(https:\/\/[^\s]+)/).map(function(fragmento){
+        var link=fragmento.startsWith('https://') && web(fragmento);
+        return link ? '<a href="'+esc(link)+'" rel="noopener noreferrer" target="_blank">'+esc(fragmento)+'</a>' : esc(fragmento);
+      }).join('');
+    }
+    var lines=texto.split('\n'), titulo=lines.shift();
+    var contenido=lines.filter(Boolean).map(function(linea){
+      if(linea.startsWith('Día ')) return '<h2>'+esc(linea)+'</h2>';
+      if(linea.startsWith('• ')) return '<h3>'+esc(linea.slice(2))+'</h3>';
+      return '<p>'+enlaces(linea.trim())+'</p>';
+    }).join('');
+    return '<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(titulo)+' | Zaino</title>'+
+      '<style>body{max-width:48rem;margin:auto;padding:2rem 1rem;background:#fbf4e6;color:#193d30;font:1rem/1.53 system-ui}h1,h2,h3{font-family:Georgia,serif}h2{border-top:1px solid #c9b9a2;padding-top:1rem;margin-top:2rem}h3{margin:1rem 0 .35rem}p{margin:.25rem 0;overflow-wrap:anywhere}a{color:inherit}@media print{body{background:white}}</style>'+
+      '<main><h1>'+esc(titulo)+'</h1>'+contenido+'</main></html>';
+  }
+  return {detalle:detalle, exportar:exportar, documento:documento, web:web};
 })();

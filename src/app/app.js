@@ -327,13 +327,14 @@ function vistaViajes(){
       '<h1 class="d">Del chat <span class="r">al tren.</span></h1>'+
       '<p class="a">Organizad una escapada por Italia. Cada persona dice qué le apetece y Zaino propone un itinerario que encaja con el grupo.</p>'+
       '<div class="row home-actions"><button class="btn" id="b-crear">Organizar un viaje</button><button class="btn ghost" id="b-unirse">Tengo una invitación</button></div>'+
+      (db&&ZSTORE.modo==='supabase'&&!cuenta.correo?'<button class="lnk portada-cuenta" id="b-home-cuenta">Ya tengo cuenta</button>':'')+
     '</section>'+portadaRuta()+'</div>'+
     '<section class="home-how" aria-labelledby="como-funciona"><h2 class="d" id="como-funciona">De la idea al itinerario</h2><div class="home-pasos">'+
       paso('1','Invitad al grupo','Cread el viaje y compartid el enlace por el chat.')+
       paso('2','Contad qué os apetece','Cada persona responde desde su móvil. Su presupuesto es privado.')+
       paso('3','Elegid la ruta','Comparad destinos y guardad un plan día a día con visitas y traslados.')+
     '</div></section>'+ejemploVenecia()+enlaceGuia();
-    wire(function(){ on('#b-crear','click',crearViaje); on('#ej-crear','click',crearViaje); on('#b-unirse','click',function(){ hojaCodigo(); }); });
+    wire(function(){ on('#b-crear','click',crearViaje); on('#ej-crear','click',crearViaje); on('#b-unirse','click',function(){ hojaCodigo(); }); on('#b-home-cuenta','click',function(){ hojaCuenta(false); }); });
     return html;
   }
   html += '<div class="row trips-heading"><h2 class="d">Mis viajes</h2><button class="btn sm ghost" id="b-unirse2">Unirme</button></div><div class="stack">';
@@ -343,7 +344,8 @@ function vistaViajes(){
       '<div class="bd"><span class="lab">'+(v.rol==='jefe'?'Lo organizas tú':'Vas con el grupo')+' · '+esc(v.code)+'</span><b>'+esc(v.titulo||'Viaje')+'</b><span class="muted" style="font-size:13px">'+esc(v.estado||'Abre el viaje para ver cómo va')+'</span></div></button>';
   });
   html += '</div><button class="btn full" id="b-crear2" style="margin-top:16px">Crear otro viaje</button>'+enlaceGuia();
-  wire(function(){ on('[data-open]','click',function(e,b){ abrirViaje(b.dataset.open); }); on('#b-crear2','click',crearViaje); on('#b-unirse2','click',function(){ hojaCodigo(); }); });
+  if(db&&ZSTORE.modo==='supabase'&&!cuenta.correo) html += '<button class="lnk" id="b-guardar-cuenta">Vincular correo para recuperar estos viajes</button>';
+  wire(function(){ on('[data-open]','click',function(e,b){ abrirViaje(b.dataset.open); }); on('#b-crear2','click',crearViaje); on('#b-unirse2','click',function(){ hojaCodigo(); }); on('#b-guardar-cuenta','click',function(){ hojaCuenta(true); }); });
   return html;
 }
 // Enlace a la guía SEO (dist/organizar-viaje-en-grupo.html). Solo en la web publicada: la versión de prueba (artefacto) no tiene esa página.
@@ -1276,12 +1278,14 @@ function hojaCompartirPlan(Z, plan){
   var texto=ITINERARIO.exportar(Z,plan,fechaAgenda);
   hoja('<div class="stack"><h2 class="d">Compartir itinerario</h2><p>Incluye los días, horarios orientativos, descripciones, webs oficiales y mapas.</p>'+
     '<label class="f">Vista previa<textarea id="plan-exportado" readonly rows="10">'+esc(texto)+'</textarea></label>'+
-    '<div class="row wrap"><button class="btn" id="plan-copiar">Copiar texto</button><button class="btn ghost" id="plan-descargar">Descargar .txt</button>'+(navigator.share?'<button class="btn ghost" id="plan-enviar">Compartir…</button>':'')+'</div></div>',function(el){
+    '<div class="row wrap"><button class="btn" id="plan-copiar">Copiar texto</button><button class="btn ghost" id="plan-documento">Descargar itinerario web</button><button class="btn ghost" id="plan-descargar">Descargar .txt</button>'+(navigator.share?'<button class="btn ghost" id="plan-enviar">Compartir…</button>':'')+'</div></div>',function(el){
     on('#plan-copiar','click',function(){ copiar(texto,'Itinerario copiado'); },el);
-    on('#plan-descargar','click',function(){
-      var u=URL.createObjectURL(new Blob([texto],{type:'text/plain;charset=utf-8'}));
-      var a=document.createElement('a'); a.href=u; a.download='zaino-itinerario.txt'; a.click(); setTimeout(function(){ URL.revokeObjectURL(u); },1500);
-    },el);
+    function descargar(datos, tipo, extension){
+      var u=URL.createObjectURL(new Blob([datos],{type:tipo+';charset=utf-8'}));
+      var a=document.createElement('a'); a.href=u; a.download='zaino-itinerario.'+extension; a.click(); setTimeout(function(){ URL.revokeObjectURL(u); },1500);
+    }
+    on('#plan-descargar','click',function(){ descargar(texto,'text/plain','txt'); },el);
+    on('#plan-documento','click',function(){ descargar(ITINERARIO.documento(texto),'text/html','html'); },el);
     on('#plan-enviar','click',function(){ navigator.share({title:'Itinerario Zaino',text:texto}).catch(function(e){ if(e.name!=='AbortError') toast('Puedes copiar el itinerario o descargarlo'); }); },el);
   });
 }

@@ -157,6 +157,10 @@ def probar(navegador, portada):
     with ana.expect_download() as descarga:
         ana.get_by_role('button', name='Descargar .txt').click()
     assert Path(descarga.value.path()).read_text(encoding='utf8') == exportado
+    with ana.expect_download() as documento:
+        ana.get_by_role('button', name='Descargar itinerario web').click()
+    html = Path(documento.value.path()).read_text(encoding='utf8')
+    assert html.count('<h2>Día ') == 3 and '<a href="https://' in html
     print('OK · Nota persistida e itinerario completo descargado con los tres días y enlaces.', flush=True)
 
     recuperar(navegador, ana, portada, codigo, previo['id'])
