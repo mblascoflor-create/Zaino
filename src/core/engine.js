@@ -475,7 +475,9 @@ var ENG = (function(){
     opts = opts||{};
     var N = Math.max(1, A.dias||1);
     var ctx = {mes:A.mes, textos:norm(A.textos)};
-    var usable = Z.actividades.filter(function(a){ return !(a.coche && !A.tieneCoche) && enTemporada(a, A); });
+    var usable = Z.actividades.filter(function(a){
+      return !(a.coche && !A.tieneCoche) && enTemporada(a, A) && (!opts.entornoBase || distItem(a, opts.base)<=12);
+    });
     var candBases = Z.bases.filter(function(b){ return A.tieneCoche || b.sin_coche; }); if(!candBases.length) candBases = Z.bases.slice();
     // cada uno trae «su plan»: lo que mejor le encaja a esa persona y no ha cogido otro
     ANCLA = {}; var anclas = {};
@@ -1109,9 +1111,10 @@ var ENG = (function(){
       var ultimoTramo = i===ts.length-1;
       // un tramo que no es el último se pide con un día de más y se descarta: así su último día es un día completo, no el «último día» de una despedida
       var Ai = Object.assign({}, A, {dias:t.dias + (ultimoTramo ? 0 : 1)});
-      var p = construirPlan(t.Z, Ai, trip, {base:t.c.base});
+      var ajusteCiudad = {base:t.c.base, entornoBase:true};
+      var p = construirPlan(t.Z, Ai, trip, ajusteCiudad);
       var soloUltimo = ultimoTramo && i>0 && t.dias===1; // un único día al final: sirve el «último día» (mañana, comida y vuelta), que tras el tren cuadra mejor que una tarde de llegada
-      if(soloUltimo){ Ai = Object.assign({}, A, {dias:2}); p = construirPlan(t.Z, Ai, trip, {base:t.c.base}); p.dias = [p.dias[1]]; p.ruta = [{base:t.c.base, nombre:nombreBase(t.Z.bases.filter(function(b){ return b.id===t.c.base; })[0]||{nombre:t.c.nombre}), desde:1, hasta:1}]; }
+      if(soloUltimo){ Ai = Object.assign({}, A, {dias:2}); p = construirPlan(t.Z, Ai, trip, ajusteCiudad); p.dias = [p.dias[1]]; p.ruta = [{base:t.c.base, nombre:nombreBase(t.Z.bases.filter(function(b){ return b.id===t.c.base; })[0]||{nombre:t.c.nombre}), desde:1, hasta:1}]; }
       if(!ultimoTramo){ p.dias.pop(); p.ruta = (p.ruta||[]).filter(function(r){ return r.desde<=t.dias; }).map(function(r){ return {base:r.base, nombre:r.nombre, desde:r.desde, hasta:Math.min(r.hasta, t.dias)}; }); }
       if(i===0) p0=p; if(i===ts.length-1) pL=p;
       var nb = nombreBase(t.Z.bases.filter(function(b){ return b.id===t.c.base; })[0] || {nombre:t.c.nombre});

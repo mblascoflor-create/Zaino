@@ -35,6 +35,7 @@ const plan3 = () => { const t = viaje(4); return { t, plan: ENG.construirPlanMul
   ok(d.length === 3 && plan.tramos.length === 2 && plan.tramos.map(x => x.dias).join() === '2,1', '3. 3 días repartidos entre las dos ciudades', plan.tramos.map(x => x.nombre + ' ' + x.dias).join(' + '));
   ok(d.map(x => x.n).join() === '1,2,3' && d.map(x => x.fecha).join('|') === 'vie 7 may|sáb 8 may|dom 9 may', '3. Días y fechas seguidos');
   ok(d[0].slots[0].k === 'llegada' && d[0].zona === 'emilia-romana-gastronomica' && d[2].zona === 'toscana', '3. Llegada en Bolonia y los días llevan su zona');
+  ok(d.every(dia => !dia.km) && d.every(dia => dia.slots.every(s => s.ref !== 'parma-dia')), '3. El piloto conserva las dos ciudades elegidas sin introducir una excursión a Parma');
   const tr = d[2].slots[0]; ok(tr.k === 'traslado' && tr.tren && tr.tren.verificado && tr.tren.min === 37 && tr.tren.desde === 'Bologna Centrale' && tr.tren.hasta === 'Firenze Santa Maria Novella', '3. El traslado es un tren con estación de salida y llegada, tiempo y fuente', tr.nombre);
   ok(tr.tren.fuentes.length >= 2 && tr.tren.fuentes.every(f => /^https:\/\//.test(f.url)) && tr.tren.consultado, '3. El trayecto lleva fuentes con enlace y fecha de consulta');
   ok(d.filter(x => x.slots.some(s => s.k === 'vuelta')).length === 1 && d[2].slots.at(-1).k === 'vuelta', '3. Solo hay una vuelta y es el último día');

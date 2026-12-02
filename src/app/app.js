@@ -1529,8 +1529,7 @@ async function dibujarTarjeta(cv, Z, t, A){
   var pintado=false;
   if(spec.foto){ try{ var im0 = await cargarImg(fotoSrc(fotoId)); var r0=Math.max(W/im0.width, H/im0.height), w0=im0.width*r0, h0=im0.height*r0; ctx.drawImage(im0,(W-w0)/2,(H-h0)/2,w0,h0); var gr=ctx.createLinearGradient(0,0,0,H); gr.addColorStop(0,'rgba(24,17,14,.68)'); gr.addColorStop(.45,'rgba(24,17,14,.18)'); gr.addColorStop(1,'rgba(24,17,14,.78)'); ctx.fillStyle=gr; ctx.fillRect(0,0,W,H); pintado='foto'; }catch(e){ pintado=false; } }
   if(!pintado){ try{ var im = await cargarImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ART.card(Z))); ctx.drawImage(im,0,0,W,H); pintado='ilustracion'; }catch(e){ ctx.fillStyle=Z.bg; ctx.fillRect(0,0,W,H); } }
-  var dark = pintado==='foto' || ART.lum(Z.bg)<0.35, ink = dark?'#FBF4E6':'#30231F', acc = Z.inks[2]===Z.bg?Z.inks[1]:Z.inks[2];
-  if(ART.lum(acc)>0.8) acc = Z.inks[1]; if(pintado==='foto') acc='#EFC65B';
+  var dark = pintado==='foto' || ART.lum(Z.bg)<0.35, ink = dark?'#FBF4E6':'#30231F';
   var fam = '"TikTok Sans", "Arial Narrow", Arial, sans-serif', mono='"IBM Plex Mono", ui-monospace, monospace', serif='"Bodoni Moda", Didot, Georgia, serif';
   var cond = 'fontStretch' in ctx;
   function font(px, w, f, it){ ctx.font=(it?'italic ':'')+w+' '+px+'px '+f; }
@@ -1546,7 +1545,7 @@ async function dibujarTarjeta(cv, Z, t, A){
   var ancho=function(){ return Math.max.apply(null, lineas.map(function(l){ return ctx.measureText(l).width; })); };
   while(ancho()>936 && size>96){ size-=6; font(size,900,fam); if(cond) ctx.fontStretch='condensed'; }
   var y = 268 + size*0.92;
-  lineas.forEach(function(l){ ctx.globalAlpha=.92; ctx.fillStyle=acc; ctx.fillText(l, 81, y+7); ctx.globalAlpha=1; ctx.fillStyle=ink; ctx.fillText(l, 72, y); y += size*0.86; });
+  lineas.forEach(function(l){ ctx.fillStyle=ink; ctx.fillText(l, 72, y); y += size*0.86; });
   y -= size*0.86;
   if(cond) ctx.fontStretch='normal';
   esp(3); font(36,700,mono); ctx.fillStyle=ink; ctx.fillText(spec.fechas, 72, y+80); esp(0);
@@ -1558,10 +1557,10 @@ async function dibujarTarjeta(cv, Z, t, A){
     var py=Math.max(y+200, 760), pasos=spec.momentos;
     if(!pasos.length){ font(52,500,serif,true); ctx.fillStyle=ink; wrap(cap(spec.lema), 72, py, 900, 62, 3); }
     pasos.forEach(function(m){
-      ctx.fillStyle = dark ? 'rgba(251,244,230,.94)' : '#FBF4E6'; ctx.strokeStyle='#30231F'; ctx.lineWidth=5; rr(ctx,72,py,936,236,22); ctx.fill(); ctx.stroke();
-      ctx.fillStyle='#30231F'; esp(4); font(28,700,mono); ctx.fillText('DÍA '+m.dia+(m.lugar?'  ·  '+m.lugar.toUpperCase().slice(0,28):''), 104, py+56); esp(0);
-      var fs=64; font(fs,900,fam); if(cond) ctx.fontStretch='condensed'; while(lineasDe(m.nombre.toUpperCase(), 872)>2 && fs>40){ fs-=4; font(fs,900,fam); if(cond) ctx.fontStretch='condensed'; }
-      wrap(m.nombre.toUpperCase(), 104, py+56+fs*1.02, 872, fs*0.98, 2); if(cond) ctx.fontStretch='normal'; py+=262;
+      ctx.fillStyle = dark ? 'rgba(251,244,230,.95)' : '#FBF4E6'; rr(ctx,72,py,936,170,16); ctx.fill();
+      ctx.fillStyle='#30231F'; esp(2); font(26,700,mono); ctx.fillText('DÍA '+m.dia+(m.lugar?'  ·  '+m.lugar.toUpperCase().slice(0,28):''), 104, py+42); esp(0);
+      var fs=52; font(fs,650,serif); while(lineasDe(m.nombre, 872)>2 && fs>37){ fs-=3; font(fs,650,serif); }
+      wrap(m.nombre, 104, py+46+fs, 872, fs*0.95, 2); py+=194;
     });
   }
   // marca (sin código de viaje ni nombres)
