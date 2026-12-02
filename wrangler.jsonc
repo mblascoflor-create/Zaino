@@ -2,5 +2,6 @@
   // Cloudflare Workers Builds: build "ZAINO_PROD=1 npm run build", publica dist/ como web estática
   "name": "zaino",
   "compatibility_date": "2026-11-01",
-  "assets": { "directory": "./dist" }
+  "assets": { "directory": "./dist" },
+  "previews": {}
 }
