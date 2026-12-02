@@ -178,12 +178,12 @@ def enlace_correo(correo, vistos):
             vistos.add(m['ID'])
             with urlopen(inbox + '/message/' + m['ID'], timeout=5) as respuesta:
                 cuerpo = json.load(respuesta)
-            for href in re.findall(r'href="([^"]+)"', cuerpo['HTML']):
-                url = urlsplit(unescape(href))
+            for href in re.findall(r'https?://[^\s"\'<>]+', cuerpo['HTML']+' '+cuerpo.get('Text','')):
+                url = urlsplit(unescape(href.rstrip(').')))
                 if url.hostname in ('127.0.0.1', 'localhost') and url.path == '/auth/v1/verify':
                     return url.geturl()
         time.sleep(1)
-    raise AssertionError('No llegó un enlace de confirmación al buzón local')
+    raise AssertionError(f'No llegó un enlace de confirmación válido al buzón local ({len(vistos)} correos examinados)')
 
 
 def recuperar(navegador, ana, portada, codigo, id_viaje):
