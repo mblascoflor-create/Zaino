@@ -108,6 +108,16 @@ var ZSTORE = (function(){
       },
       uid: function(){ return uid; },
       vincularCorreo: function(email, redirect){ return sb.auth.updateUser({email:email}, {emailRedirectTo:redirect}).then(err); },
+      // Correo + contraseña: no depende de que llegue ningún correo si el proyecto no exige confirmarlo
+      guardarContrasena: async function(email, pass){
+        var r=err(await sb.auth.updateUser({email:email}));
+        var u=r.user||{};
+        if(!u.email_confirmed_at || u.email!==email) return {pendiente:true};
+        err(await sb.auth.updateUser({password:pass}));
+        return {pendiente:false};
+      },
+      ponerContrasena: function(pass){ return sb.auth.updateUser({password:pass}).then(err); },
+      entrarContrasena: function(email, pass){ return sb.auth.signInWithPassword({email:email, password:pass}).then(err); },
       entrarCorreo: function(email, redirect){ return sb.auth.signInWithOtp({email:email, options:{shouldCreateUser:false,emailRedirectTo:redirect}}).then(err); },
       viajesCuenta: async function(){
         var rows=err(await sb.from('miembros').select('miembro,rol,viajes!inner(code,data,updated_at)').eq('user_id',uid));

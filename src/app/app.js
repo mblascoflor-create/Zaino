@@ -1399,9 +1399,9 @@ function subDias(t, Z, A){
     h += '<div class="agenda-actions"><button class="btn xs ghost" data-anadir="'+di+'">+ Añadir un plan</button></div>';
     var comodines=ENG.alternativas(Z,A,plan,{momento:'tarde'},d.base||plan.base,null,function(a){
       var c=ENG.ciudad(d.ciudad);
-      return (!c||a.base===c.base) && ITINERARIO.web((ITINERARIO.detalle(a)||{}).enlace) &&
-        ['reserva','oficial'].includes(ITINERARIO.detalle(a).enlace_tipo);
-    }).slice(0,3);
+      return (!c||a.base===c.base) && !!a.descripcion;
+    }).map(function(a,i){ var de=ITINERARIO.detalle(a)||{}; return {a:a, i:i, w:(ITINERARIO.web(de.enlace) && ['reserva','oficial'].includes(de.enlace_tipo))?0:1}; })
+      .sort(function(x,y){ return x.w-y.w || x.i-y.i; }).map(function(x){ return x.a; }).slice(0,4);
     if(comodines.length) h += '<section class="agenda-comodines"><h3>Si os queda tiempo</h3>'+comodines.map(function(a){
       return '<article><strong>'+esc(a.nombre)+'</strong><p>'+esc(a.descripcion||'')+'</p>'+bloqueTarifaActividad(a)+
         '<button class="btn xs ghost" data-comodin="'+di+':'+esc(a.id)+'">Añadir al día '+d.n+'</button></article>';
@@ -1861,21 +1861,47 @@ function vistaPerfil(){
 }
 
 function hojaCuenta(vincular){
-  var titulo=vincular?'Vincular tu correo':'Entrar con tu correo';
+  var titulo=vincular?'Guarda tus viajes':'Entrar en tu cuenta';
   hoja('<form id="cuenta-form" class="stack"><h2 class="d">'+titulo+'</h2>'+
-    (!vincular&&misViajes().length?'<p class="note">Si estos viajes todavía están en tu sesión de invitado, vincula primero un correo desde Perfil para poder recuperarlos.</p>':'')+
+    (vincular?'<p class="muted" style="margin:0">Con tu correo y una contraseña recuperas tus viajes desde cualquier móvil o navegador, aunque borres los datos.</p>':'')+
+    (!vincular&&misViajes().length?'<p class="note">Si estos viajes todavía están en tu sesión de invitado, guárdalos primero desde Perfil con tu correo y contraseña.</p>':'')+
     '<label class="f">Correo electrónico<input name="correo" type="email" autocomplete="email" required maxlength="254"></label>'+
-    '<button class="btn" type="submit">Enviar enlace</button><p role="status" id="cuenta-respuesta"></p><button class="lnk" id="cuenta-cerrar" type="button">Cerrar</button></form>',function(el){
+    '<label class="f">Contraseña<input name="pass" type="password" autocomplete="'+(vincular?'new-password':'current-password')+'" required minlength="8" maxlength="72"></label>'+
+    (vincular?'<p class="muted" style="margin:0;font-size:13px">Mínimo 8 caracteres.</p>':'')+
+    '<button class="btn" type="submit">'+(vincular?'Guardar mis viajes':'Entrar')+'</button><p role="status" id="cuenta-respuesta"></p>'+
+    '<button class="lnk" id="cuenta-enlace" type="button">'+(vincular?'Prefiero que me mandéis un enlace por correo':'He olvidado la contraseña: mandadme un enlace')+'</button>'+
+    '<button class="lnk" id="cuenta-cerrar" type="button">Cerrar</button></form>',function(el){
     var f=$('#cuenta-form',el), boton=f.querySelector('button[type=submit]'), estado=$('#cuenta-respuesta',el);
+    var destino=new URL(location.pathname,location.origin).href;
     on('#cuenta-cerrar','click',cerrarHoja,el);
+    on('#cuenta-enlace','click',async function(){
+      var correo=f.correo.value.trim(); if(!f.correo.checkValidity()){ f.correo.reportValidity(); return; }
+      estado.textContent='Enviando enlace…';
+      try{ await (vincular?ZSTORE.vincularCorreo:ZSTORE.entrarCorreo)(correo,destino);
+        estado.textContent=vincular?'Revisa tu correo y abre el enlace para terminar.':'Si el correo tiene cuenta, recibirás un enlace para entrar.'; }
+      catch(e){ estado.textContent=vincular?'No se ha podido enviar el enlace. Prueba con contraseña.':'Si el correo tiene cuenta, recibirás un enlace para entrar.'; }
+    },el);
     f.onsubmit=async function(e){
-      e.preventDefault(); boton.disabled=true; estado.textContent='Enviando enlace…';
+      e.preventDefault(); boton.disabled=true;
+      var correo=f.correo.value.trim(), pass=f.pass.value;
       try{
-        var destino=new URL(location.pathname,location.origin).href;
-        await (vincular?ZSTORE.vincularCorreo:ZSTORE.entrarCorreo)(f.correo.value.trim(),destino);
-        estado.textContent=vincular?'Revisa tu correo y confirma el enlace para terminar de vincularlo.':'Si el correo está vinculado, recibirás un enlace para entrar.';
-        if(vincular) f.correo.readOnly=true;
-      }catch(e){ estado.textContent=vincular?'No se ha podido vincular este correo. Comprueba la dirección y vuelve a intentarlo.':'Si el correo está vinculado, recibirás un enlace para entrar.'; }
+        if(vincular){
+          estado.textContent='Guardando…';
+          var r=await ZSTORE.guardarContrasena(correo,pass);
+          if(r.pendiente){ estado.textContent='Te hemos mandado un correo para confirmar la dirección. Ábrelo y vuelve a guardar la contraseña desde Perfil.'; f.correo.readOnly=true; return; }
+          cuenta.correo=correo; cerrarHoja(); toast('Viajes guardados en '+correo); render();
+        } else {
+          estado.textContent='Entrando…';
+          await ZSTORE.entrarContrasena(correo,pass);
+          location.reload();
+        }
+      }catch(e){
+        var m=String(e&&(e.message||e.code)||'');
+        estado.textContent= /already|registered|exists/i.test(m) ? 'Ese correo ya tiene cuenta. Cierra y entra con «Ya tengo cuenta».'
+          : /invalid login|credentials/i.test(m) ? 'Correo o contraseña incorrectos.'
+          : /password/i.test(m) ? 'La contraseña no vale: usa al menos 8 caracteres.'
+          : 'No se ha podido. Comprueba la conexión y vuelve a intentarlo.';
+      }
       finally{ boton.disabled=false; }
     };
   });
