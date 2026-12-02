@@ -1032,7 +1032,7 @@ function seccionPropuestas(t, me, soyJefe){
 }
 /* ---------- Explorador de ciudades: buscar, combinar y ver rutas compatibles ---------- */
 function hojaRuta(t){
-  var A=agregado(), total=Math.max(2, A.dias||3), R={q:'', sel:[]};
+  var A=agregado(), total=Math.max(2, A.dias||3), R={q:'', sel:[]}, tope=(t.fechas&&t.fechas.modo==='fijas'&&t.fechas.inicio&&t.fechas.fin) ? A.dias : 0;
   function ids(){ return R.sel.map(function(x){ return x.ciudad; }); }
   function reparte(lista){ R.sel = ENG.repartirDias(lista, Math.max(total, lista.length)); }
   function suma(){ return R.sel.reduce(function(s,x){ return s+x.dias; }, 0); }
@@ -1056,12 +1056,13 @@ function hojaRuta(t){
           return '<li><b>'+esc(nom(R.sel[i].ciudad))+' → '+esc(nom(x.ciudad))+'</b>: '+(tr.verificado ? 'tren directo, unos '+tr.min+'–'+tr.max+' min · <a target="_blank" rel="noopener" href="'+esc(tr.fuentes[0].url)+'">fuente</a>' : 'sin horario comprobado, se consulta en el operador')+'</li>'; }).join('')+'</ul>';
       }
     } else h += '<p class="muted" style="font-size:14px;margin:12px 0 0">Añadid al menos dos ciudades.</p>';
-    h += '<button class="btn full" id="r-ok" type="button"'+(R.sel.length<2?' disabled':'')+'>Proponer esta ruta</button>';
+    if(tope && suma()!==tope) h += '<p class="note" style="font-size:13px;margin:4px 0">El viaje dura '+tope+' días y la ruta suma '+suma()+'. Ajustad los días.</p>';
+    h += '<button class="btn full" id="r-ok" type="button"'+((R.sel.length<2||(tope&&suma()!==tope))?' disabled':'')+'>Proponer esta ruta</button>';
     cont.innerHTML = h;
     var q=$('#r-q', cont); if(q){ q.addEventListener('input', function(){ R.q=q.value; var pos=q.selectionStart; pinta(); var q2=$('#r-q'); if(q2){ q2.focus(); try{ q2.setSelectionRange(pos,pos); }catch(e){} } }); }
     on('[data-add-c]','click',function(e,b){ var lista=ids().concat([b.dataset.addC]), c=ENG.rutasCompatibles(lista); if(c.length) lista=c[0].orden; reparte(lista); R.q=''; pinta(); }, cont);
     on('[data-quita-c]','click',function(e,b){ var lista=ids(); lista.splice(Number(b.dataset.quitaC),1); reparte(lista); pinta(); }, cont);
-    on('[data-dd]','click',function(e,b){ var p=b.dataset.dd.split('.'), i=Number(p[0]), d=Number(p[1]); R.sel[i].dias=Math.max(1, Math.min(14, R.sel[i].dias+d)); pinta(); }, cont);
+    on('[data-dd]','click',function(e,b){ var p=b.dataset.dd.split('.'), i=Number(p[0]), d=Number(p[1]); if(d>0 && tope && suma()>=tope){ toast('El viaje dura '+tope+(tope===1?' día':' días')+': quitad uno de otra ciudad primero'); return; } R.sel[i].dias=Math.max(1, Math.min(14, R.sel[i].dias+d)); pinta(); }, cont);
     on('#r-ok','click',function(e,b){ b.disabled=true; b.textContent='Armando la ruta…'; pedirMotor('planear', null, R.sel.map(function(x){ return {ciudad:x.ciudad, dias:x.dias}; })).then(function(x){ cerrarHoja(); if(x!==null){ S.sub='resumen'; toast('Ruta propuesta'); } else toast('No se pudo armar la ruta'); }); }, cont);
   }
   hoja('<div class="stack"><h2 class="d">Una ruta con varias ciudades</h2><p style="margin:0;font-size:14px">Elegid las ciudades y los días de cada una. Los trenes que no hemos comprobado salen como provisionales: la hora depende del billete que elijáis.</p><div id="r-cont"></div></div>', function(){ pinta(); });

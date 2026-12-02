@@ -100,4 +100,22 @@ const plan3 = () => { const t = viaje(4); return { t, plan: ENG.construirPlanMul
 { const v = ENG.tramoTren('florencia', 'bologna'); ok(v.verificado && v.desde === 'Firenze Santa Maria Novella' && v.hasta === 'Bologna Centrale', '9. El trayecto de vuelta intercambia las estaciones');
   ok(Object.values(TRAMOS_TREN).every(t => t.fuentes.length && t.consultado && t.operadores.length), '9. Todo tren de la tabla tiene fuente, fecha de consulta y operador'); }
 
+// 10. Regresión de la revisión de Codex sobre db14cb6
+{ const t = viaje(4), A = agregado(t, R4, 3);
+  let msg = ''; try { ENG.construirPlanMulti(ZS, A, t, [{ ciudad: 'bologna', dias: 3 }, { ciudad: 'florencia', dias: 1 }]); } catch (e) { msg = e.message; }
+  ok(/dias_no_cuadran_con_fechas:4\/3/.test(msg), '10. P1: 4 días en un viaje del 7 al 9 de mayo se rechaza en el motor', msg);
+  let srv = ''; try { SERVIDOR.elegir(ZS, Object.assign({}, t, { eleccion: null }), R4.map(r => ({ miembro: r.miembro, nombre: r.nombre })), R4, null, [{ ciudad: 'bologna', dias: 3 }, { ciudad: 'florencia', dias: 1 }]); } catch (e) { srv = e.message; }
+  ok(/dias_no_cuadran/.test(srv), '10. P1: el servidor rechaza lo mismo antes de guardar', srv);
+  const tf = viaje(4, { fechas: { modo: 'fijas', inicio: '2027-05-07', fin: '2027-05-10' } });
+  const p4 = ENG.construirPlanMulti(ZS, agregado(tf, R4, 4), tf, [{ ciudad: 'bologna', dias: 3 }, { ciudad: 'florencia', dias: 1 }]);
+  ok(p4.dias.length === 4 && p4.dias[3].fecha.includes('10 may'), '10. P1: con 4 días fijados el reparto 3+1 sí se acepta');
+  const p12 = ENG.construirPlanMulti(ZS, agregado(t, R4, 3), t, [{ ciudad: 'bologna', dias: 1 }, { ciudad: 'florencia', dias: 2 }]);
+  const noche = p12.dias[1].slots.filter(s => s.momento === 'noche' || s.momento === 'cena');
+  ok(noche.length > 0 && noche.every(s => !s.hora), '10. P2: tras un tren sin hora no se inventan horas de cena ni noche', JSON.stringify(noche.map(s => s.hora)));
+  const pl = plan3().plan; const txt = JSON.stringify(pl.dias[2].slots.filter(s => s.k === 'traslado'));
+  ok(!/maletas en el alojamiento/.test(txt) && /consigna/.test(txt), '10. P2: el último día habla de consigna, no de alojamiento');
+  const gratis = { tipo: 'fijo', importe: 0, moneda: 'EUR', fuente: 'https://museo.example', fecha_consulta: '2026-12-01', condiciones: 'Menores de 18', categoria: 'entrada' };
+  ok(ENG.estadoPrecio(gratis, '2026-12-02').estado === 'oficial' && ENG.estadoPrecio(gratis, '2026-12-02').importe === 0, '10. P3: una entrada gratuita completa es una tarifa oficial de 0 €');
+  ok(ENG.estadoPrecio(Object.assign({}, gratis, { importe: -1 }), '2026-12-02').estado === 'consulta' && ENG.estadoPrecio(Object.assign({}, gratis, { importe: undefined }), '2026-12-02').estado === 'consulta' && ENG.estadoPrecio(Object.assign({}, gratis, { importe: '5' }), '2026-12-02').estado === 'consulta', '10. P3: importe negativo, ausente o en texto sigue sin enseñarse'); }
+
 process.exit(fallos ? 1 : 0);

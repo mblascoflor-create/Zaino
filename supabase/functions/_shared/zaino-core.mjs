@@ -921,9 +921,9 @@ var ENG = (function(){
         if(s.momento==='cena') volverBase(o);
         if(s.momento==='comida'){ if(s.durante){ if(reloj) o.hora = hhmm(13.5*60); } else { t = Math.max(t, 13.25*60); if(reloj) o.hora = hhmm(t); t += 75; } }
         else if(s.momento==='merienda'){ t = Math.max(t, 17*60); if(reloj) o.hora = hhmm(t); t += 30; }
-        else { t = Math.max(t, 20.5*60); o.hora = hhmm(t); t += 90; }
+        else { t = Math.max(t, 20.5*60); if(reloj) o.hora = hhmm(t); t += 90; }
       } else if(s.momento==='noche'){
-        if(s.antes){ if(!a) volverBase(o); t = Math.max(t, 19*60); if(s.sol) o.etiqueta='Atardecer'; else o.hora = hhmm(t); t += 75; } else { t = Math.max(t, 22.5*60); o.hora = hhmm(t); }
+        if(s.antes){ if(!a) volverBase(o); t = Math.max(t, 19*60); if(s.sol) o.etiqueta='Atardecer'; else if(reloj) o.hora = hhmm(t); t += 75; } else { t = Math.max(t, 22.5*60); if(reloj) o.hora = hhmm(t); }
       } else if(s.k==='libre' && reloj){ if(s.momento==='tarde') t=Math.max(t, 16*60); o.hora = hhmm(t); t += 120; }
       else if(s.k==='vuelta'){ reloj=false; }
       out.push(o);
@@ -1173,7 +1173,7 @@ var ENG = (function(){
     var CONSULTA = {estado:'consulta', texto:'Consulta tarifa', importe:null};
     if(!p) return CONSULTA;
     if(p.tipo!=='fijo') return Object.assign({}, CONSULTA, {motivo:'variable', referencia:p.referencia||null, fuente:p.fuente||null});
-    if(!(p.importe>0) || !p.moneda || !p.fuente || !p.fecha_consulta || !p.condiciones || !p.categoria) return Object.assign({}, CONSULTA, {motivo:'incompleto'});
+    if(!(typeof p.importe==='number' && isFinite(p.importe) && p.importe>=0) || !p.moneda || !p.fuente || !p.fecha_consulta || !p.condiciones || !p.categoria) return Object.assign({}, CONSULTA, {motivo:'incompleto'});
     var d = diasDesde(p.fecha_consulta, hoy);
     if(d==null || d<0) return Object.assign({}, CONSULTA, {motivo:'fecha_invalida'});
     if(d > (p.vigencia_dias||30)) return Object.assign({}, CONSULTA, {estado:'caducado', motivo:'caducado', consultado:p.fecha_consulta, fuente:p.fuente});
@@ -1204,6 +1204,8 @@ var ENG = (function(){
       return {c:c, Z:Z, dias:Math.max(1, Math.round(t.dias||1))};
     });
     var total = ts.reduce(function(s,t){ return s+t.dias; }, 0);
+    var limite = (trip.fechas && trip.fechas.modo==='fijas' && trip.fechas.inicio && trip.fechas.fin) ? diasEntre(trip.fechas.inicio, trip.fechas.fin) : 0;
+    if(limite>0 && total!==limite) throw new Error('dias_no_cuadran_con_fechas:'+total+'/'+limite);
     var dias=[], ruta=[], eventos=[], bases=[], tramosOut=[], traslados=[], off=0, p0=null, pL=null;
     ts.forEach(function(t, i){
       var ultimoTramo = i===ts.length-1;
@@ -1221,7 +1223,7 @@ var ENG = (function(){
           var tr = tramoTren(ts[i-1].c.id, t.c.id), sl0 = d.slots[0];
           var nuevo = {k:'traslado', momento:'manana', tren:tr,
             nombre:'Tren de '+ts[i-1].c.nombre+' a '+t.c.nombre,
-            descripcion:(tr.verificado ? ('Alta velocidad directa, unos '+tr.min+'–'+tr.max+' min. ') : '')+'Salid con margen, con el equipaje a mano, y dejad las maletas en el alojamiento antes de seguir. La hora exacta depende del billete que elijáis.',
+            descripcion:(tr.verificado ? ('Alta velocidad directa, unos '+tr.min+'–'+tr.max+' min. ') : '')+'Salid con margen, con el equipaje a mano, y '+(ultimoTramo ? 'dejad las maletas en consigna si hace falta. ' : 'dejad las maletas en el alojamiento antes de seguir. ')+'La hora exacta depende del billete que elijáis.',
             maps:tr.mapa, por_que:'La ruta propuesta enlaza las dos ciudades sin coche'};
           if(sl0 && sl0.k==='llegada') d.slots[0] = nuevo; else d.slots.unshift(nuevo);
           d.titulo = 'Rumbo a '+t.c.nombre; d.provisional = !tr.verificado;
