@@ -4,6 +4,8 @@ project_id = "zaino"
 
 [auth]
 enable_anonymous_sign_ins = true
+enable_manual_linking = true
+additional_redirect_urls = ["http://127.0.0.1:8000/index.html"]
 
 [functions.motor]
 verify_jwt = false  # la sesión se comprueba dentro de la función (compatible con las claves nuevas de Supabase)

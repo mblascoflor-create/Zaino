@@ -478,7 +478,11 @@ var ENG = (function(){
     var s = 1;
     var L=(A.likes[a.id]||[]).length, S=(A.supers[a.id]||[]).length;
     s += L*3 + S*6;
-    if(A.resps && A.resps.length){ var es=A.resps.map(function(r){ return encaje(a,r).s; }); var mean=es.reduce(function(x,y){return x+y;},0)/es.length; s += mean*0.9 + Math.max.apply(null,es)*0.35; if(es.some(function(v){ return v<=-3.5; })) s -= 1.5; }
+    if(A.resps && A.resps.length){
+      var es=A.resps.map(function(r){ return encaje(a,r).s; });
+      var mean=es.reduce(function(x,y){return x+y;},0)/es.length, peor=Math.min.apply(null,es);
+      s += mean*0.9 + Math.max.apply(null,es)*0.35 + (es.length>1 ? Math.min(0,peor)*0.7 : 0);
+    }
     if(ctx.anclas && ctx.anclas[a.id]) s += 7;
     if(a.icono) s += 2.2; // lo imprescindible de la zona la primera vez
     s += (A.intereses[a.tipo]||0)*3;
@@ -620,9 +624,12 @@ var ENG = (function(){
     var candBases = Z.bases.filter(function(b){ return A.tieneCoche || b.sin_coche; }); if(!candBases.length) candBases = Z.bases.slice();
     // cada uno trae «su plan»: lo que mejor le encaja a esa persona y no ha cogido otro
     ANCLA = {}; var anclas = {};
-    (A.resps||[]).slice().sort(function(x,y){ return (x.nombre<y.nombre?-1:1); }).forEach(function(r){
-      var best=null, bs=3;
-      usable.forEach(function(a){ if(anclas[a.id]) return; var e=encaje(a,r).s - (a.momento==='noche'?1:0); if(e>bs){ bs=e; best=a; } });
+    (A.resps||[]).map(function(r){
+      var opciones=usable.map(function(a){ return {a:a, s:encaje(a,r).s-(a.momento==='noche'?1:0)}; })
+        .filter(function(o){ return o.s>3; }).sort(function(x,y){ return y.s-x.s; });
+      return {r:r, opciones:opciones};
+    }).sort(function(x,y){ return x.opciones.length-y.opciones.length; }).forEach(function(c){
+      var r=c.r, best=(c.opciones.find(function(o){ return !anclas[o.a.id]; })||{}).a;
       if(best) anclas[best.id]=r.nombre;
     });
     if((A.resps||[]).length>1) ANCLA = anclas;

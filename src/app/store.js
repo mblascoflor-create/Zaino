@@ -100,9 +100,22 @@ var ZSTORE = (function(){
     };
     return {
       modo:'supabase', db:db, downloads:descargas(), iaActiva: !!CFG.ia,
-      init: function(){ return sb.auth.getSession().then(function(r){ if(r.data && r.data.session){ uid=r.data.session.user.id; return; }
-          return sb.auth.signInAnonymously().then(function(x){ if(x.error) throw x.error; uid = x.data.user.id; }); }).then(function(){ return {uid:uid}; }); },
+      init: async function(){
+        var s=err(await sb.auth.getSession()).session;
+        var u=s ? s.user : err(await sb.auth.signInAnonymously()).user;
+        uid=u.id;
+        return {uid:uid, correo:u.email_confirmed_at&&!u.is_anonymous?u.email:''};
+      },
       uid: function(){ return uid; },
+      vincularCorreo: function(email, redirect){ return sb.auth.updateUser({email:email}, {emailRedirectTo:redirect}).then(err); },
+      entrarCorreo: function(email, redirect){ return sb.auth.signInWithOtp({email:email, options:{shouldCreateUser:false,emailRedirectTo:redirect}}).then(err); },
+      viajesCuenta: async function(){
+        var rows=err(await sb.from('miembros').select('miembro,rol,viajes!inner(code,data,updated_at)').eq('user_id',uid));
+        return rows.slice().sort(function(a,b){ return Date.parse(b.viajes.updated_at)-Date.parse(a.viajes.updated_at); }).map(function(m){
+          var v=m.viajes, data=v.data||{}, integrante=(data.integrantes||[]).find(function(i){ return i.id===m.miembro; });
+          return {code:v.code, miembro:m.miembro, rol:m.rol==='organizador'?'jefe':'amigo', titulo:data.titulo, nombre:integrante&&integrante.nombre, zona:data.plan&&data.plan.zona};
+        });
+      },
       crearViaje: function(data){ return sb.rpc('crear_viaje', {p_data:data}).then(function(r){ var d=err(r); ids[d.code]=d.id; tokens[d.code]=d.token; return d; }); },
       previa: function(token){ return sb.rpc('previa_invitacion', {p_token:token}).then(err); },
       unirse: function(token, miembro, nombre){ return sb.rpc('unirse_viaje', {p_token:token, p_miembro:miembro||null, p_nombre:nombre||null}).then(err); },

@@ -35,7 +35,7 @@ jobs:
         run: |
           supabase start
           supabase functions serve motor > "$RUNNER_TEMP/zaino-motor.log" 2>&1 &
-      - name: Guardar y reabrir Bolonia → Florencia
+      - name: Reabrir, exportar y recuperar el viaje en otro navegador
         run: python tests/e2e/supabase_local.py
       - name: Mostrar el registro del motor en caso de fallo
         if: failure()

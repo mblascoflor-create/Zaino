@@ -4,6 +4,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { renderExplorador } from './explorar-italia.mjs';
+import { visitas, descubrimientos } from '../biblioteca/visitas-it.mjs';
 const H = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rd = f => fs.readFileSync(path.join(H, f), 'utf8');
 const OUT = path.join(H, 'dist');
@@ -18,7 +19,9 @@ fs.writeFileSync(path.join(H, 'supabase/functions/_shared/zaino-core.mjs'),
 fs.copyFileSync(path.join(H, 'public/biblioteca.json'), path.join(H, 'supabase/functions/_shared/biblioteca.json'));
 
 // 2. Bundle del navegador
-const js = [nucleo, rd('src/core/art.js'), rd('src/app/ilustraciones.js'), rd('src/app/marca.js'), rd('src/app/store.js'), rd('src/app/cola.js'), rd('src/app/confianza.js'), rd('src/app/almacen.js'), rd('src/app/app.js')].join('\n;\n');
+const fichas = Object.values(visitas).concat(Object.values(descubrimientos).flat());
+const editorial = 'var FOTOS_IT='+rd('biblioteca/fotos-it.json')+';var VISITAS_IT='+JSON.stringify(Object.fromEntries(fichas.map(v=>[v.id,v])));
+const js = [nucleo, editorial, rd('src/core/art.js'), rd('src/app/ilustraciones.js'), rd('src/app/marca.js'), rd('src/app/store.js'), rd('src/app/cola.js'), rd('src/app/confianza.js'), rd('src/app/almacen.js'), rd('src/app/itinerario.js'), rd('src/app/app.js')].join('\n;\n');
 fs.writeFileSync(path.join(OUT, 'app.js'), '/* Zaino ' + VERSION + ' */\nvar ZAINO_VERSION = ' + JSON.stringify(VERSION) + ';\n' + js);
 execFileSync(process.execPath, ['--check', path.join(OUT, 'app.js')]);
 

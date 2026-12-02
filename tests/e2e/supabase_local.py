@@ -4,9 +4,12 @@ Ejecutar tras `npm run build`, `supabase start` y `supabase functions serve moto
 La prueba usa exclusivamente la API de Supabase en 127.0.0.1.
 """
 import json
+import re
 import subprocess
 import time
+from datetime import date, timedelta
 from functools import partial
+from html import unescape
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
@@ -69,10 +72,12 @@ def responder(pagina, ciudad):
     expect(inicio.or_(pagina.locator('#b-resp')).first).to_be_visible(timeout=20000)
     if not inicio.is_visible():
         pagina.locator('#b-resp').click()
+    pasos = []
     flujo.answer(pagina, {
-        'origen': ('es', ciudad), 'fechasOk': 'si', 'afinar': False,
+        'origen': ('es', ciudad), 'fechasOk': 'si',
         'prioridades': ['cultura', 'gastronomia'], 'dieta': ['nada'], 'presIdeal': 425, 'presMax': 825,
-    }, [])
+    }, pasos)
+    assert 'afinar' not in pasos and all(p in pasos for p in ('momento', 'andar', 'noche', 'comida', 'nota')), pasos
 
 
 def viaje_en_supabase(pagina, codigo):
@@ -88,9 +93,10 @@ def viaje_en_supabase(pagina, codigo):
 def probar(navegador, portada):
     _, ana = web.device(navegador, 'Ana')
     _, pol = web.device(navegador, 'Pol')
+    salida = date.today() + timedelta(days=120)
     token = flujo.crear(ana, {'jefe': 'Ana', 'crear': {
         'titulo': 'Bolonia y Florencia en tren', 'integrantes': ['Pol'], 'destModo': 'no',
-        'fModo': 'fijas', 'inicio': '2027-05-07', 'fin': '2027-05-09', 'ocasion': 'erasmus', 'pres': 400, 'obs': [],
+        'fModo': 'fijas', 'inicio': salida.isoformat(), 'fin': (salida + timedelta(days=2)).isoformat(), 'ocasion': 'erasmus', 'pres': 400, 'obs': [],
     }}, 'supabase-local')
     codigo = ana.evaluate("JSON.parse(localStorage.getItem('zaino.ult'))")
     assert codigo and ana.evaluate('ZSTORE.modo') == 'supabase'
@@ -138,10 +144,77 @@ def probar(navegador, portada):
     assert viaje_en_supabase(ana, codigo)['plan'] == plan_guardado
     print('OK · El motor rechaza el cuarto día y conserva el plan guardado.', flush=True)
 
+    ana.locator('[data-ir-dia="3"]').click()
+    ana.locator('.agenda-slot').filter(has_text='Tren de Bolonia a Florencia').locator('summary').first.click()
+    ana.locator('[data-nota-parada]:visible').first.click()
+    ana.get_by_label('Nota para el grupo').fill('Nos vemos bajo el reloj de la estación')
+    ana.get_by_role('button', name='Guardar nota').click()
+    expect(ana.get_by_text('Nos vemos bajo el reloj de la estación', exact=True)).to_be_visible(timeout=20000)
+    ana.locator('[data-compartir-plan]').click()
+    exportado = ana.locator('#plan-exportado').input_value()
+    assert all(t in exportado for t in ('Día 1', 'Día 2', 'Día 3', 'Tren de Bolonia a Florencia', 'https://', 'Nos vemos bajo el reloj'))
+    assert codigo not in exportado and 'presupuesto' not in exportado.lower()
+    with ana.expect_download() as descarga:
+        ana.get_by_role('button', name='Descargar .txt').click()
+    assert Path(descarga.value.path()).read_text(encoding='utf8') == exportado
+    print('OK · Nota persistida e itinerario completo descargado con los tres días y enlaces.', flush=True)
+
+    recuperar(navegador, ana, portada, codigo, previo['id'])
+
+
+def enlace_correo(correo, vistos):
+    inbox = 'http://127.0.0.1:54324/api/v1'
+    for _ in range(25):
+        with urlopen(inbox + '/messages', timeout=5) as respuesta:
+            mensajes = json.load(respuesta)['messages']
+        for m in mensajes:
+            if m['ID'] in vistos or not any(r['Address'] == correo for r in m['To']):
+                continue
+            vistos.add(m['ID'])
+            with urlopen(inbox + '/message/' + m['ID'], timeout=5) as respuesta:
+                cuerpo = json.load(respuesta)
+            for href in re.findall(r'href="([^"]+)"', cuerpo['HTML']):
+                url = urlsplit(unescape(href))
+                if url.hostname in ('127.0.0.1', 'localhost') and url.path == '/auth/v1/verify':
+                    return url.geturl()
+        time.sleep(1)
+    raise AssertionError('No llegó un enlace de confirmación al buzón local')
+
+
+def recuperar(navegador, ana, portada, codigo, id_viaje):
+    correo = 'ana-zaino@example.test'
+    vistos = set()
+    uid = ana.evaluate('ZSTORE.uid()')
+    ana.locator('[data-tab=perfil]').click()
+    ana.get_by_role('button', name='Vincular mi correo').click()
+    ana.get_by_label('Correo electrónico').fill(correo)
+    ana.get_by_role('button', name='Enviar enlace').click()
+    ana.goto(enlace_correo(correo, vistos))
+    ana.locator('[data-tab=perfil]').click()
+    expect(ana.get_by_text(correo, exact=True)).to_be_visible(timeout=20000)
+    assert ana.evaluate('ZSTORE.uid()') == uid
+
+    contexto, otro = web.device(navegador, 'Ana en otro navegador')
+    try:
+        otro.goto(portada)
+        otro.locator('[data-tab=perfil]').click()
+        otro.get_by_role('button', name='Ya tengo cuenta').click()
+        otro.get_by_label('Correo electrónico').fill(correo)
+        otro.get_by_role('button', name='Enviar enlace').click()
+        otro.goto(enlace_correo(correo, vistos))
+        otro.locator(f'[data-open="{codigo}"]').click(timeout=20000)
+        assert otro.evaluate('ZSTORE.uid()') == uid
+        assert viaje_en_supabase(otro, codigo)['id'] == id_viaje
+        otro.locator('[data-sub=dias]').click()
+        expect(otro.locator('[data-ir-dia]')).to_have_count(3)
+    finally:
+        contexto.close()
+    print('OK · Correo confirmado y viaje recuperado en otro navegador sin copiar datos locales.', flush=True)
+
 
 if __name__ == '__main__':
     assert (Path(web.SITE) / 'index.html').is_file(), 'Primero ejecuta npm run build'
-    with ThreadingHTTPServer(('127.0.0.1', 0), partial(PaginaLocal, config_local(), directory=web.SITE)) as servidor:
+    with ThreadingHTTPServer(('127.0.0.1', 8000), partial(PaginaLocal, config_local(), directory=web.SITE)) as servidor:
         web.PORT = servidor.server_port
         hilo = Thread(target=servidor.serve_forever, daemon=True)
         hilo.start()
