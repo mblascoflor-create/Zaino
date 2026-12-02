@@ -10,20 +10,27 @@
 .hero figure img{aspect-ratio:2.25;object-position:center 63%}
 .hero figcaption,.ciudad figcaption{color:#575244}
 .piloto{background:#efe2ca;color:#27372b;border:1px solid #d6c5a8}.piloto h2{color:#27372b}.piloto a:focus-visible{outline-color:#913e28}.dias>li{border-top-color:#bdad92}
-.ciudad-il{margin:.6rem 0}.ciudad-il>div{aspect-ratio:2.1;overflow:hidden;border-radius:.4rem;background:#efe2ca}.ciudad-il svg{display:block;width:100%;height:100%}
+.ciudad{background:#fffcf4;display:flex;flex-direction:column;align-items:stretch}
+.retrato{position:relative;isolation:isolate}.ciudad .retrato img{aspect-ratio:1.55}.ciudad figcaption{line-height:1.35;overflow-wrap:anywhere}
+.sello{position:absolute;right:.45rem;bottom:.4rem;width:2.9rem;aspect-ratio:1;display:grid;place-items:center;background:#f7ecdb;color:#813e2d;border:1px solid currentColor;outline:3px solid #f7ecdb;outline-offset:-1px;border-radius:.35rem;transform:rotate(6deg);box-shadow:0 2px 6px #24181044;pointer-events:none}
+.sello svg{width:2rem;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.sello-naturaleza{background:#e8efdd;color:#234b3b;outline-color:#e8efdd}.sello-cultura{background:#f9dfae;color:#754425;outline-color:#f9dfae}.sello-arte{background:#e9e9f2;color:#393e64;outline-color:#e9e9f2}
+.visitas{margin:.35rem 0}.visitas p{font-size:.87rem;margin:.25rem 0}.visitas>li{border-color:var(--line)}.ciudad>button{margin-top:auto;align-self:start}
+.filtres fieldset{padding:0;border:0;margin:.45rem 0;display:flex;flex-wrap:wrap;gap:.45rem}.filtres legend{font-weight:700;margin-bottom:.3rem}.filtres fieldset button{min-height:44px;background:#fffcf4}.filtres fieldset button[aria-pressed=true]{background:var(--green)}
 @media(max-width:48rem){.hero{grid-template-columns:1fr}.hero figure{grid-row:1}}
 </style>
 <header><a class="marca" href="./">Zaino</a><a href="#ciudades">Ver las ciudades</a></header>
 <main>
 <section class="hero"><div><p class="etiqueta">Cuaderno de viaje · Italia</p><h1>Italia entre amigos.</h1><p>Treinta ciudades para juntar plazas, trenes, sobremesas y noches de cultura. Elegid qué sitios os llaman y encontrad rutas para combinarlos.</p><a class="principal" href="#ciudades">Explorar 30 ciudades</a></div>__FOTO__</section>
 <section class="piloto" id="piloto"><p class="etiqueta">Itinerario de ejemplo · 3 días</p><h2>De Bolonia a Florencia.</h2><p>Una secuencia para organizaros. Elegid fechas y confirmad las horas, plazas y condiciones con cada operador.</p><p>__TREN__</p><ol class="dias">__PILOTO__</ol></section>
-<section id="ciudades"><h2>¿Qué ciudades os llaman?</h2><div id="filtres" class="filtres" hidden><label for="buscar">Buscar ciudad</label><input id="buscar" type="search" placeholder="P. ej. Florencia" autocomplete="off"><p id="resultado" role="status">30 ciudades</p><p id="estado" role="status">Elegid hasta tres ciudades.</p><div><button id="limpiar" type="button" disabled>Limpiar selección</button></div><a href="#rutas">Ver rutas compatibles</a></div><div class="ciudades">__CIUDADES__</div></section>
+<section id="ciudades"><h2>¿Qué ciudades os llaman?</h2><div id="filtres" class="filtres" hidden><label for="buscar">Buscar ciudad</label><input id="buscar" type="search" placeholder="P. ej. Florencia" autocomplete="off"><fieldset><legend>Qué os apetece</legend><button type="button" data-tema="" aria-pressed="true">Todo</button><button type="button" data-tema="arte" aria-pressed="false">Arte</button><button type="button" data-tema="historia" aria-pressed="false">Historia</button><button type="button" data-tema="naturaleza" aria-pressed="false">Naturaleza</button><button type="button" data-tema="cultura" aria-pressed="false">Cultura</button></fieldset><p id="resultado" role="status">30 ciudades</p><p id="estado" role="status">Elegid hasta tres ciudades.</p><div><button id="limpiar" type="button" disabled>Limpiar selección</button></div><a href="#rutas">Ver rutas compatibles</a></div><div class="ciudades">__CIUDADES__</div></section>
 <section id="rutas"><h2>Rutas que podéis combinar</h2><p>Son ideas de viaje. Consultad horarios, transbordos y disponibilidad para vuestras fechas.</p><p id="vacio" hidden>No hay una ruta publicada que reúna esas ciudades. Cambiad la selección para explorar otras combinaciones.</p><div class="rutas">__RUTAS__</div></section>
 </main>
 <script>
 const cards=[...document.querySelectorAll('[data-ciudad]')], routes=[...document.querySelectorAll('[data-ruta]')], selected=new Set();
 const search=document.querySelector('#buscar'), result=document.querySelector('#resultado'), status=document.querySelector('#estado');
 const reset=document.querySelector('#limpiar'), empty=document.querySelector('#vacio');
+const temas=[...document.querySelectorAll('[data-tema]')];
+let tema='';
 const normalize=s=>s.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().trim();
 const hoy=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 for(const list of document.querySelectorAll('.tarifas')){
@@ -40,9 +47,10 @@ for(const list of document.querySelectorAll('.tarifas')){
 }
 function render(){
   const query=normalize(search.value); let visible=0;
+  for(const filtro of temas) filtro.setAttribute('aria-pressed',String(filtro.dataset.tema===tema));
   for(const card of cards){
     const id=card.dataset.ciudad, button=card.querySelector('button');
-    card.hidden=!normalize(card.querySelector('h3').textContent).includes(query);
+    card.hidden=!normalize(card.querySelector('h3').textContent).includes(query) || Boolean(tema && !card.dataset.temas.split(' ').includes(tema));
     if(!card.hidden) visible++;
     button.setAttribute('aria-pressed',String(selected.has(id)));
     button.disabled=selected.size===3&&!selected.has(id);
@@ -62,8 +70,9 @@ function render(){
 for(const card of cards){const button=card.querySelector('button');button.hidden=false;button.addEventListener('click',()=>{const id=card.dataset.ciudad;if(selected.has(id))selected.delete(id);else if(selected.size<3)selected.add(id);render()});}
 document.querySelector('#filtres').hidden=false;
 search.addEventListener('input',render);
+for(const filtro of temas) filtro.addEventListener('click',()=>{tema=filtro.dataset.tema;render()});
 reset.addEventListener('click',()=>{selected.clear();render();search.focus()});
-for(const link of document.querySelectorAll('.paradas a')) link.addEventListener('click',()=>{search.value='';render()});
+for(const link of document.querySelectorAll('.paradas a')) link.addEventListener('click',()=>{search.value='';tema='';render()});
 render();
 </script>
 </html>

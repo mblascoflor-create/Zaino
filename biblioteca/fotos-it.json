@@ -1,0 +1,281 @@
+{
+  "portada": {
+    "path": "bologna-panorama.jpg",
+    "alt": "Los tejados y las torres de Bolonia al atardecer",
+    "source": "https://commons.wikimedia.org/wiki/File:Panorama_of_Bologna_at_sunset.jpg",
+    "author": "Alexandros Papadopoulos",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0/",
+    "edicion": "Encuadre adaptado"
+  },
+  "bologna": {
+    "path": "bologna.jpg",
+    "alt": "Piazza Maggiore, Bolonia",
+    "source": "https://commons.wikimedia.org/wiki/File:N%C3%A1m%C4%9Bst%C3%AD_Piazza_Maggiore_Bologna.jpg",
+    "author": "Vlach Pavel",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "edicion": null
+  },
+  "florencia": {
+    "path": "florencia.jpg",
+    "alt": "Ponte Vecchio sobre el Arno, Florencia",
+    "source": "https://commons.wikimedia.org/wiki/File:Ponte_Vecchio_Arno_Florence.jpg",
+    "author": "Jebulon",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "edicion": null
+  },
+  "roma": {
+    "path": "roma.jpg",
+    "alt": "Exterior del Coliseo",
+    "source": "https://commons.wikimedia.org/wiki/File:Rome_Colosseum_exterior_panorama.jpg",
+    "author": "Nicholas Hartmann",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "edicion": null
+  },
+  "venecia": {
+    "path": "veneto-venecia.jpg",
+    "alt": "El Gran Canal desde el puente de Rialto",
+    "source": "https://commons.wikimedia.org/wiki/File:Canal_Grande_from_Rialto.jpg",
+    "author": "Marie-Lan Nguyen",
+    "license": "CC BY 2.5",
+    "license_url": "https://creativecommons.org/licenses/by/2.5/",
+    "edicion": null
+  },
+  "amalfi": {
+    "path": "italia/amalfi.webp",
+    "alt": "La ciudad de Amalfi junto al mar, vista desde el golfo",
+    "source": "https://commons.wikimedia.org/wiki/File:Amalfi_sea_view_Italy.JPG",
+    "author": "No machine-readable author provided. Sudodana2048 assumed (based on copyright claims).",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "license": "CC BY-SA 3.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "ancona": {
+    "path": "italia/ancona.webp",
+    "alt": "El puerto de Ancona bajo el casco antiguo",
+    "source": "https://commons.wikimedia.org/wiki/File:Il_porto_di_Ancona_(2426413820).jpg",
+    "author": "Enrico Matteucci from Camerano, Ancona",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "license": "CC BY 2.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "bari": {
+    "path": "italia/bari.webp",
+    "alt": "El paseo marítimo de Bari junto al Adriático",
+    "source": "https://commons.wikimedia.org/wiki/File:Bari_-_Lungomare_Imperatore_Augusto_%26_Mare.jpg",
+    "author": "Benjamin Smith",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "license": "CC BY-SA 4.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "bergamo": {
+    "path": "italia/bergamo.webp",
+    "alt": "Bérgamo Alta entre las laderas verdes",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Upper_City_of_Bergamo._View_from_Via_al_Castello._Italy.jpg",
+    "author": "Ввласенко",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "license": "CC BY-SA 3.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "bolzano": {
+    "path": "italia/bolzano.webp",
+    "alt": "Bolzano desde el paseo de Oswald, rodeada de montañas",
+    "source": "https://commons.wikimedia.org/wiki/File:Bozen-Bolzano_from_the_Oswaldpromenade.jpg",
+    "author": "Bartleby08",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "license": "CC BY 4.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "catania": {
+    "path": "italia/catania.webp",
+    "alt": "Catania desde las alturas con el Etna al fondo",
+    "source": "https://commons.wikimedia.org/wiki/File:Catania_vista_dall%27alto_e_il_vulcano_Etna_a_sovrastarla.jpg",
+    "author": "Dariolp83",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "license": "CC BY-SA 4.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "genova": {
+    "path": "italia/genova.webp",
+    "alt": "La fuente de Piazza De Ferrari en Génova",
+    "source": "https://commons.wikimedia.org/wiki/File:Piazza_de_Ferrari,_Genoa.jpg",
+    "author": "Julian Lupyan",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "license": "CC0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "la-spezia": {
+    "path": "italia/la-spezia.webp",
+    "alt": "La Spezia y su golfo entre las colinas de Liguria",
+    "source": "https://commons.wikimedia.org/wiki/File:Spezia.jpg",
+    "author": "Zucchero82",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "license": "CC BY-SA 4.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "lecce": {
+    "path": "italia/lecce.webp",
+    "alt": "El rosetón barroco de la basílica de Santa Croce en Lecce",
+    "source": "https://commons.wikimedia.org/wiki/File:Lecce_-_Santa_Croce_-_16.jpg",
+    "author": "Benjamin Smith",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "license": "CC BY-SA 4.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "matera": {
+    "path": "italia/matera.webp",
+    "alt": "Las casas de piedra de los Sassi desde Sant’Agostino en Matera",
+    "source": "https://commons.wikimedia.org/wiki/File:Matera_-_View_from_Sant%27Agostino.jpg",
+    "author": "Benjamin Smith",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "license": "CC BY-SA 4.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "milan": {
+    "path": "italia/milan.webp",
+    "alt": "Las agujas de mármol del Duomo de Milán",
+    "source": "https://commons.wikimedia.org/wiki/File:Milan_Cathedral_from_Piazza_del_Duomo.jpg",
+    "author": "Jiuguang Wang",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "license": "CC BY-SA 3.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "modena": {
+    "path": "italia/modena.webp",
+    "alt": "El Duomo y la torre Ghirlandina desde la Piazza Grande de Módena",
+    "source": "https://commons.wikimedia.org/wiki/File:Modena_-_Piazza_Grande_-_Duomo.jpg",
+    "author": "Gerolamondo",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "license": "CC BY-SA 4.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "napoles": {
+    "path": "italia/napoles.webp",
+    "alt": "Nápoles y su golfo con el Vesubio al fondo",
+    "source": "https://commons.wikimedia.org/wiki/File:Napoli_-_Maschio_Angioino_-_202209302342_3.jpg",
+    "author": "Richard Nevell",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "license": "CC BY-SA 4.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "orvieto": {
+    "path": "italia/orvieto.webp",
+    "alt": "Orvieto sobre la meseta de toba y el valle umbro",
+    "source": "https://commons.wikimedia.org/wiki/File:Panorama_di_Orvieto.jpg",
+    "author": "NikonZ7II",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "license": "CC BY-SA 4.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "padua": {
+    "path": "italia/padua.webp",
+    "alt": "La plaza ajardinada de Prato della Valle, Padua",
+    "source": "https://commons.wikimedia.org/wiki/File:Prato_della_Valle.JPG",
+    "author": "Hannelore",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "license": "CC BY-SA 3.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "palermo": {
+    "path": "italia/palermo.webp",
+    "alt": "El santuario barroco de Santa Caterina en Palermo",
+    "source": "https://commons.wikimedia.org/wiki/File:Sicilia_Palermo5_tango7174.jpg",
+    "author": "Tango7174",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "license": "CC BY-SA 4.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "perugia": {
+    "path": "italia/perugia.webp",
+    "alt": "Perugia vista desde Viale Indipendenza",
+    "source": "https://commons.wikimedia.org/wiki/File:Panorama_perugia_da_viale_indipendenza_2023.jpg",
+    "author": "Messer Amanuense Perusino",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "license": "CC BY-SA 4.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "pisa": {
+    "path": "italia/pisa.webp",
+    "alt": "El Arno y sus dos orillas en Pisa",
+    "source": "https://commons.wikimedia.org/wiki/File:Italy_-_Pisa.jpg",
+    "author": "Arne Müseler",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+    "license": "CC BY-SA 3.0 de",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "rimini": {
+    "path": "italia/rimini.webp",
+    "alt": "El puente romano de Tiberio sobre el agua en Rímini",
+    "source": "https://commons.wikimedia.org/wiki/File:Ponte_di_Tiberio_Rimini_2.jpg",
+    "author": "Paperoastro",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "license": "CC BY-SA 4.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "salerno": {
+    "path": "italia/salerno.webp",
+    "alt": "Salerno y su bahía desde el castillo de Arechi",
+    "source": "https://commons.wikimedia.org/wiki/File:Panorama_of_salerno_from_arechi.jpg",
+    "author": "Cabalist12",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "license": "CC BY-SA 4.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "siena": {
+    "path": "italia/siena.webp",
+    "alt": "Tejados de ladrillo y Piazza del Campo en Siena",
+    "source": "https://commons.wikimedia.org/wiki/File:Siena_Cattedrale_nuova_Vista_su_la_Piazza_del_Campo_2.jpg",
+    "author": "Zairon",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "license": "CC BY 4.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "sorrento": {
+    "path": "italia/sorrento.webp",
+    "alt": "Los acantilados y el golfo de Sorrento",
+    "source": "https://commons.wikimedia.org/wiki/File:View_of_Sorrento.jpg",
+    "author": "Kim Traynor",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "license": "CC BY-SA 3.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "torino": {
+    "path": "italia/torino.webp",
+    "alt": "Piazza Castello en el centro histórico de Turín",
+    "source": "https://commons.wikimedia.org/wiki/File:Torino_Piazza_Castello_11.jpg",
+    "author": "Zairon",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "license": "CC BY-SA 4.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "trento": {
+    "path": "italia/trento.webp",
+    "alt": "Trento entre el valle y las montañas alpinas",
+    "source": "https://commons.wikimedia.org/wiki/File:Trento_visione_d%27insieme_6.jpg",
+    "author": "BelPatty86",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "license": "CC BY-SA 4.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "trieste": {
+    "path": "italia/trieste.webp",
+    "alt": "Los tejados de Trieste junto al Adriático",
+    "source": "https://commons.wikimedia.org/wiki/File:Trieste_(28766391880).jpg",
+    "author": "Nick Savchenko from Kiev, Ukraine",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "license": "CC BY-SA 2.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "verona": {
+    "path": "italia/verona.webp",
+    "alt": "El río Adigio rodea el casco histórico de Verona",
+    "source": "https://commons.wikimedia.org/wiki/File:Verona_cityscape_sunny.jpg",
+    "author": "Hoppend",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "license": "CC0",
+    "edicion": "Tamaño y encuadre adaptados"
+  }
+}

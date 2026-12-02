@@ -40,6 +40,15 @@ assert.match(italia, /data-ruta="bologna florencia"/);
 assert.match(italia, /src="fotos\/bologna\.jpg"/);
 assert.match(italia, /src="fotos\/florencia\.jpg"/);
 assert.match(italia, /src="fotos\/bologna-panorama\.jpg"/);
-assert.match(italia, /class="ciudad-il"/);
+const fichas = [...italia.matchAll(/<article class="ciudad"[^>]+>(.*?)<\/article>/g)].map(m => m[1]);
+const retratos = fichas.map(f => f.match(/<img src="(fotos\/[^\"]+)" alt="[^\"]+"/)?.[1]);
+assert.equal(new Set(retratos).size, 30, 'cada ciudad tiene un retrato propio');
+for (const [i, ficha] of fichas.entries()) {
+  assert.ok(retratos[i] && D(retratos[i]).length, 'cada retrato está incluido en la compilación');
+  assert.match(ficha, /https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+  assert.match(ficha, /data-web-tarifa href="https:\/\//);
+}
+assert.match(italia, /Consulta tarifa/);
+assert.match(italia, /data-tema="naturaleza"/);
 assert.match(app, /href="explorar-italia\.html"/);
 console.log('OK biblioteca de Italia: 30 ciudades, ruta piloto y fotos con crédito');
