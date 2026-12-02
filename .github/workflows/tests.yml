@@ -1,5 +1,5 @@
 name: tests
-on: [pull_request, push]
+on: [pull_request, push, workflow_dispatch]
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -13,7 +13,7 @@ jobs:
 
   supabase:
     name: Guardado de viaje en Supabase aislado
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     permissions:
