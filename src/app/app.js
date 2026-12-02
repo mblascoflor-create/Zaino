@@ -311,12 +311,12 @@ function portadaRuta(){
     '<path d="M199 208h75m-77 10h81" stroke="#ffbc78" stroke-width="2.5" stroke-linecap="round"/>'+
     '<path d="M371 25v32m-16-16h32M145 145v24m-12-12h24M297 219v17m-8.5-8.5h17" stroke="#ffbc78" stroke-width="2.5" stroke-linecap="round"/>'+
     '</svg>';
-  var ruta = '<div class="portada-billete"><span>Ruta de ejemplo · 3 días</span><strong>Bolonia → Florencia</strong></div>';
+  var ruta = '<div class="portada-billete"><span>Viajar por Italia en grupo</span><strong>Cada uno elige, Zaino propone</strong></div>';
   var creditos = '<details class="portada-creditos"><summary>Créditos de las fotos</summary><p>Bolonia · '+fotoCredito(FOTOS_ZONA['bologna-panorama'],false)+
     '</p><p>Florencia · '+fotoCredito(FOTOS_ZONA.florencia,false)+'</p></details>';
-  return '<aside class="portada-ruta" aria-label="Ruta de ejemplo de Bolonia a Florencia"><div class="portada-collage">'+
+  return '<aside class="portada-ruta" aria-label="Fotos de Bolonia y Florencia"><div class="portada-collage">'+
     recortePortada('bologna-panorama','recorte-bolonia')+recortePortada('florencia','recorte-florencia')+dibujo+'</div>'+
-    (typeof ZAINO_VERSION==='undefined' ? ruta : '<a class="portada-enlace" href="explorar-italia.html#piloto">'+ruta+'<span aria-hidden="true">↗</span></a>')+creditos+'</aside>';
+    ruta+creditos+'</aside>';
 }
 
 function vistaViajes(){
@@ -1095,7 +1095,9 @@ function hojaRuta(t){
       h += '</section>';
       if(sel.indexOf('bologna')!==-1 && sel.indexOf('florencia')!==-1) h += '<div class="route-photo">'+fotoZona({id:'bologna'},true)+fotoZona({id:'florencia'},true)+'</div>';
     } else h += '<p class="muted" style="font-size:14px;margin:12px 0 0">Añadid al menos dos ciudades.</p>';
-    h += '<button class="btn full" id="r-ok" type="button"'+(completa()?'':' disabled')+'>Proponer esta ruta</button>';
+    var faltanR = (t.integrantes||[]).filter(function(m){ return !(live.resps[m.id] && live.resps[m.id].done); }).length;
+    if(faltanR>0) h += '<p class="note" style="font-size:13px;margin:8px 0">Faltan '+faltanR+' por responder. La ruta se puede proponer cuando hayan contestado todos.</p>';
+    h += '<button class="btn full" id="r-ok" type="button"'+(completa()&&faltanR===0?'':' disabled')+'>Proponer esta ruta</button>';
     cont.innerHTML = h;
     var q=$('#r-q', cont); if(q){ q.addEventListener('input', function(){ R.q=q.value; var pos=q.selectionStart; pinta(); var q2=$('#r-q'); if(q2){ q2.focus(); try{ q2.setSelectionRange(pos,pos); }catch(e){} } }); }
     on('[data-add-c]','click',function(e,b){ if(!puedeAñadir) return; var lista=ids().concat([b.dataset.addC]), c=ENG.rutasCompatibles(lista); if(c.length) lista=c[0].orden; reparte(lista); R.q=''; pinta(); }, cont);
@@ -1109,7 +1111,11 @@ function hojaRuta(t){
 function hojaElegir(t, zonaId, res){
   var Z = zona(zonaId); if(!Z) return;
   var faltan = res.n_total - res.respondidos.length;
-  hoja('<div class="stack"><h2 class="d">¿Vamos a '+esc(Z.corto)+'?</h2>'+(faltan>0?'<div class="note">Faltan '+faltan+' por responder. Si eliges ya, su opinión no cuenta para el destino (sí para el plan, cuando respondan, si recalculáis).</div>':'')+
+  if(faltan>0){
+    hoja('<div class="stack"><h2 class="d">Faltan '+faltan+' por responder</h2><p>Para elegir destino tienen que contestar todos: así cuenta la opinión de cada uno y nadie queda fuera. Mientras tanto, las propuestas son provisionales.</p><button class="btn full" id="b-el-no">Vale, esperamos</button></div>', function(el){ on('#b-el-no','click',cerrarHoja,el); });
+    return;
+  }
+  hoja('<div class="stack"><h2 class="d">¿Vamos a '+esc(Z.corto)+'?</h2>'+
     '<p>Se hace el plan día a día con lo que ha pedido cada uno. Lo veréis todos y lo podéis editar. Nada queda reservado.</p><button class="btn full" id="b-el-si">Sí, hacer el plan</button><button class="btn ghost full" id="b-el-no">Todavía no</button></div>', function(el){
     on('#b-el-no','click',cerrarHoja,el);
     on('#b-el-si','click',function(e,b){ b.disabled=true; b.textContent='Haciendo el plan…'; pedirMotor('planear', zonaId).then(function(x){ cerrarHoja(); if(x!==null){ S.sub='resumen'; toast('¡Plan listo!'); } }); }, el);

@@ -10,6 +10,7 @@ var ITINERARIO = (function(){
     if(!ficha) return a;
     return Object.assign({}, a, {enlace:ficha.enlace, enlace_tipo:'oficial', precio:ficha.precio});
   }
+  var DUR={'1h':'una hora','2h':'un par de horas',medio_dia:'medio día',dia_completo:'día entero'}, COSTE={gratis:'gratis',bajo:'barato',medio:'precio medio',alto:'caro'};
   function exportar(Z, plan, formatoDia){
     var actividades = Object.fromEntries(Z.actividades.map(function(a){ return [a.id, detalle(a)]; }));
     var ruta = (plan.tramos||[]).map(function(t){ return t.nombre; }).join(' → ') || Z.corto;
@@ -24,11 +25,21 @@ var ITINERARIO = (function(){
         var descripcion=(a&&a.descripcion)||s.descripcion;
         if(descripcion) lineas.push('  '+descripcion);
         if(a&&a.donde) lineas.push('  Lugar: '+a.donde);
+        if(s.de||s.por_que) lineas.push('  Por qué está: '+[s.de?'plan de '+s.de:'', s.por_que].filter(Boolean).join(' · '));
+        if(a){
+          var ficha=[DUR[a.duracion]?'Duración: '+DUR[a.duracion]:'', COSTE[a.coste]?'Coste: '+COSTE[a.coste]:'', a.reserva?'Hay que reservar antes':'', a.coche?'Mejor con coche':''].filter(Boolean);
+          if(ficha.length) lineas.push('  '+ficha.join(' · '));
+          var pr=a.precio;
+          if(pr&&pr.calidad==='verificado'&&Number.isFinite(pr.min)) lineas.push('  Precio: '+(pr.min===pr.max?pr.min:pr.min+'–'+pr.max)+' € ('+(pr.concepto?String(pr.concepto).split(' / ')[0]:'tarifa oficial')+')'+(pr.comprobado?' · comprobado el '+pr.comprobado:'')+(web(pr.fuente)?' · '+web(pr.fuente):''));
+        }
+        if(s.descripcion&&!(a&&a.descripcion)&&s.k==='comida'&&s.donde) lineas.push('  Dónde: '+s.donde);
         if(a&&a.consejo) lineas.push('  Antes de ir: '+a.consejo);
+        if(a&&a.consejoGuia&&a.consejoGuia!==a.consejo) lineas.push('  Consejo: '+a.consejoGuia);
         if(s.notaGrupo) lineas.push('  Nota del grupo: '+s.notaGrupo);
         if(tren&&(tren.desde||tren.hasta)) lineas.push('  Estaciones: '+(tren.desde||'')+' → '+(tren.hasta||''));
         var oficial=web(tren&&tren.consulta)||web(a&&(a.enlace_tipo==='oficial'||a.enlace_tipo==='reserva')&&a.enlace);
-        if(oficial) lineas.push('  Web oficial y tarifas: '+oficial);
+        if(oficial) lineas.push('  Web oficial y tarifas: '+oficial+(a&&a.verificado_en?' (enlace comprobado el '+a.verificado_en+')':''));
+        (a&&a.tours||[]).slice(0,2).forEach(function(tr){ if(web(tr[2])) lineas.push('  Visita guiada opcional: '+tr[1]+(tr[3]?' ('+tr[3]+')':'')+' · '+web(tr[2])); });
         var mapa=web(a&&a.maps)||web(s.maps);
         if(mapa) lineas.push('  Cómo llegar: '+mapa);
         (a&&a.paradas||[]).forEach(function(p){ lineas.push('  ↳ '+p.nombre+(p.nota?' · '+p.nota:'')+(web(p.maps)?' · '+web(p.maps):'')); });

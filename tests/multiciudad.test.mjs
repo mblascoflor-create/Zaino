@@ -113,4 +113,12 @@ const plan3 = () => { const t = viaje(4); return { t, plan: ENG.construirPlanMul
 { const v = ENG.tramoTren('florencia', 'bologna'); ok(v.verificado && v.desde === 'Firenze Santa Maria Novella' && v.hasta === 'Bologna Centrale', '9. El trayecto de vuelta intercambia las estaciones');
   ok(Object.values(TRAMOS_TREN).every(t => t.fuentes.length && t.consultado && t.operadores.length), '9. Todo tren de la tabla tiene fuente, fecha de consulta y operador'); }
 
+// 11. Exportación del itinerario con todo el detalle
+{ vm.runInContext(fs.readFileSync('src/app/itinerario.js', 'utf8') + '\nthis.ITINERARIO=ITINERARIO;', ctx, { filename: 'itinerario.js' });
+  const { t, plan } = plan3(); const Z0 = ZS.find(z => z.id === plan.dias[0].zona);
+  const txt = ctx.ITINERARIO.exportar(Z0, plan, f => f);
+  ok(/Día 1/.test(txt) && /Día 3/.test(txt) && !/Día 4/.test(txt), '11. La exportación tiene los 3 días y ninguno más');
+  ok(/Duración: /.test(txt) && /Coste: /.test(txt), '11. Cada actividad exporta duración y coste');
+  ok(/Precio: /.test(txt) && /comprobado el 20/.test(txt) && !/undefined|NaN/.test(txt), '11. Lleva precios comprobados con fecha y no filtra undefined ni NaN'); }
+
 process.exit(fallos ? 1 : 0);
