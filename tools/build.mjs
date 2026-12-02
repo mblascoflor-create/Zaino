@@ -53,7 +53,7 @@ cp('public/fotos', 'fotos');
 cp('public/fonts', 'fonts'); // fuentes propias (OFL), sin pedir nada a Google
 cp('src/app/local-db.js', 'local-db.js');
 // config.js: si existe public/config.js (el tuyo, con tus claves públicas) se usa; si no, la plantilla vacía (modo prueba)
-cp(fs.existsSync(path.join(H, 'public/config.js')) ? 'public/config.js' : (process.env.ZAINO_PROD || process.env.WORKERS_CI || process.env.CF_PAGES) ? 'config.produccion.js' : 'config.ejemplo.js', 'config.js');
+cp(fs.existsSync(path.join(H, 'public/config.js')) ? 'public/config.js' : process.env.WORKERS_CI_BRANCH === 'oficina/claude-italia' ? 'config.beta.js' : (process.env.ZAINO_PROD || process.env.WORKERS_CI || process.env.CF_PAGES) ? 'config.produccion.js' : 'config.ejemplo.js', 'config.js');
 // Páginas guía (SEO): src/paginas/<nombre>.html → dist/<nombre>.html, con su FAQ (<nombre>.faq.json) en HTML y en JSON-LD
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const PAGINAS = fs.readdirSync(path.join(H, 'src/paginas')).filter(f => f.endsWith('.html'));
