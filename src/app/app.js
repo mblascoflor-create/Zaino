@@ -578,8 +578,9 @@ function pantallaCompartir(t, nuevo){
 async function unirseToken(token){
   if(!db){ toast('Sin conexión con Zaino: recarga cuando tengas internet'); return; }
   if(ZSTORE.puedeEscribir===false){ hoja('<div class="stack"><h2 class="d">Casi dentro</h2><p>En esta versión de prueba, para entrar en un viaje quien te pasó el enlace tiene que invitarte por correo como <b>Editor</b> (menú Compartir del artefacto). Cuando lo haga, abre otra vez el mismo enlace.</p><button class="btn full" id="h-ok">Vale</button></div>', function(el){ on('#h-ok','click',cerrarHoja,el); }); return; }
-  var p=null; try{ p = await ZSTORE.previa(token); }catch(e){ console.warn(e); }
-  if(!p){ hoja('<div class="stack"><h2 class="d">Esta invitación no funciona</h2><p>Puede que el enlace esté incompleto o que quien organiza lo haya cambiado. Pídele que te lo reenvíe.</p><button class="btn full" id="h-ok">Vale</button></div>', function(el){ on('#h-ok','click',cerrarHoja,el); }); return; }
+  var p=null, fallo=false; try{ p = await ZSTORE.previa(token); }catch(e){ console.warn(e); fallo=true; }
+  if(fallo){ hoja('<div class="stack"><h2 class="d">No se ha podido abrir la invitación</h2><p>Ha fallado la conexión con Zaino, no el enlace. Prueba otra vez; si sigue igual, abre el enlace directamente en Safari o Chrome, no dentro de otra app.</p><button class="btn full" id="h-re">Reintentar</button></div>', function(el){ on('#h-re','click',function(){ cerrarHoja(); unirseToken(token); },el); }); return; }
+  if(!p){ hoja('<div class="stack"><h2 class="d">Esta invitación no funciona</h2><p>Este enlace no corresponde a ningún viaje: puede estar cortado al copiarlo o ser un enlace antiguo que quien organiza ha cambiado. Pídele que te envíe el enlace actual, en un solo mensaje y sin cortar.</p><button class="btn full" id="h-ok">Vale</button></div>', function(el){ on('#h-ok','click',cerrarHoja,el); }); return; }
   var ints = p.integrantes||[];
   var mio = ints.filter(function(i){ return i.soy_yo; })[0];
   if(p.ya_dentro && mio){ guardarMiViaje({code:p.code, miembro:mio.id, nombre:mio.nombre, rol: mio.id===p.jefe?'jefe':'grupo', titulo:p.titulo||'Viaje'}); abrirViaje(p.code); return; }
