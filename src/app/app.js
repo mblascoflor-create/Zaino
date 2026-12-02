@@ -1179,7 +1179,7 @@ function aplicarPropuestaIA(t, pr, ok){
 function estadoTexto(t){ var R=live.resps, ints=t.integrantes||[]; var h=ints.filter(function(m){ return R[m.id]&&R[m.id].done; }).length; if(t.plan){ var Z=zonaPlan(t.plan); return 'Plan listo'+(Z?': '+Z.corto:'')+' · '+t.plan.dias.length+' días'; } if(h && h===ints.length) return (destinoFijo(t)?'Preparando el plan':'Todos han respondido · toca elegir destino'); return h+' de '+ints.length+' han respondido'; }
 function fechasTexto(t, A){
   var f=t.fechas||{}; var dias = A ? A.dias : t.dias;
-  if(f.modo==='fijas' && f.inicio && f.fin){ var a=new Date(f.inicio+'T12:00:00'), b=new Date(f.fin+'T12:00:00'); return a.getDate()+(a.getMonth()!==b.getMonth()?' '+MESES_CORTO[a.getMonth()]:'')+' – '+b.getDate()+' '+MESES_CORTO[b.getMonth()]+' '+b.getFullYear()+' · '+dias+' días'; }
+  if(f.modo==='fijas' && f.inicio && f.fin){ if(!A) dias = ENG.diasEntre(f.inicio, f.fin) || dias; var a=new Date(f.inicio+'T12:00:00'), b=new Date(f.fin+'T12:00:00'); return a.getDate()+(a.getMonth()!==b.getMonth()?' '+MESES_CORTO[a.getMonth()]:'')+' – '+b.getDate()+' '+MESES_CORTO[b.getMonth()]+' '+b.getFullYear()+' · '+dias+' días'; }
   var mes = A ? A.mes : f.mes; return (mes?cap(MESES_LARGO[mes-1])+' · ':'')+dias+' días';
 }
 
