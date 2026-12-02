@@ -1278,7 +1278,7 @@ function hojaCompartirPlan(Z, plan){
   var texto=ITINERARIO.exportar(Z,plan,fechaAgenda);
   hoja('<div class="stack"><h2 class="d">Compartir itinerario</h2><p>Incluye los días, horarios orientativos, descripciones, webs oficiales y mapas.</p>'+
     '<label class="f">Vista previa<textarea id="plan-exportado" readonly rows="10">'+esc(texto)+'</textarea></label>'+
-    '<div class="row wrap"><button class="btn" id="plan-copiar">Copiar texto</button><button class="btn ghost" id="plan-documento">Descargar itinerario web</button><button class="btn ghost" id="plan-descargar">Descargar .txt</button>'+(navigator.share?'<button class="btn ghost" id="plan-enviar">Compartir…</button>':'')+'</div></div>',function(el){
+    '<div class="row wrap"><button class="btn" id="plan-copiar">Copiar texto</button><button class="btn ghost" id="plan-documento">Descargar itinerario web</button><button class="btn ghost" id="plan-descargar">Descargar .txt</button>'+(navigator.share?'<button class="btn ghost" id="plan-enviar">Compartir…</button>':'')+'</div><button class="lnk" id="plan-cerrar">Cerrar</button></div>',function(el){
     on('#plan-copiar','click',function(){ copiar(texto,'Itinerario copiado'); },el);
     function descargar(datos, tipo, extension){
       var u=URL.createObjectURL(new Blob([datos],{type:tipo+';charset=utf-8'}));
@@ -1286,6 +1286,7 @@ function hojaCompartirPlan(Z, plan){
     }
     on('#plan-descargar','click',function(){ descargar(texto,'text/plain','txt'); },el);
     on('#plan-documento','click',function(){ descargar(ITINERARIO.documento(texto),'text/html','html'); },el);
+    on('#plan-cerrar','click',cerrarHoja,el);
     on('#plan-enviar','click',function(){ navigator.share({title:'Itinerario Zaino',text:texto}).catch(function(e){ if(e.name!=='AbortError') toast('Puedes copiar el itinerario o descargarlo'); }); },el);
   });
 }
@@ -1855,8 +1856,9 @@ function hojaCuenta(vincular){
   hoja('<form id="cuenta-form" class="stack"><h2 class="d">'+titulo+'</h2>'+
     (!vincular&&misViajes().length?'<p class="note">Si estos viajes todavía están en tu sesión de invitado, vincula primero un correo desde Perfil para poder recuperarlos.</p>':'')+
     '<label class="f">Correo electrónico<input name="correo" type="email" autocomplete="email" required maxlength="254"></label>'+
-    '<button class="btn" type="submit">Enviar enlace</button><p role="status" id="cuenta-respuesta"></p></form>',function(el){
-    var f=$('#cuenta-form',el), boton=f.querySelector('button'), estado=$('#cuenta-respuesta',el);
+    '<button class="btn" type="submit">Enviar enlace</button><p role="status" id="cuenta-respuesta"></p><button class="lnk" id="cuenta-cerrar" type="button">Cerrar</button></form>',function(el){
+    var f=$('#cuenta-form',el), boton=f.querySelector('button[type=submit]'), estado=$('#cuenta-respuesta',el);
+    on('#cuenta-cerrar','click',cerrarHoja,el);
     f.onsubmit=async function(e){
       e.preventDefault(); boton.disabled=true; estado.textContent='Enviando enlace…';
       try{

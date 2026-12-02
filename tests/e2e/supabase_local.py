@@ -161,6 +161,7 @@ def probar(navegador, portada):
         ana.get_by_role('button', name='Descargar itinerario web').click()
     html = Path(documento.value.path()).read_text(encoding='utf8')
     assert html.count('<h2>Día ') == 3 and '<a href="https://' in html
+    ana.get_by_role('button', name='Cerrar', exact=True).click()
     print('OK · Nota persistida e itinerario completo descargado con los tres días y enlaces.', flush=True)
 
     recuperar(navegador, ana, portada, codigo, previo['id'])
@@ -193,6 +194,7 @@ def recuperar(navegador, ana, portada, codigo, id_viaje):
     ana.get_by_role('button', name='Vincular mi correo').click()
     ana.get_by_label('Correo electrónico').fill(correo)
     ana.get_by_role('button', name='Enviar enlace').click()
+    expect(ana.locator('#cuenta-respuesta')).to_contain_text('confirma el enlace', timeout=15000)
     ana.goto(enlace_correo(correo, vistos))
     ana.locator('[data-tab=perfil]').click()
     expect(ana.get_by_text(correo, exact=True)).to_be_visible(timeout=20000)
