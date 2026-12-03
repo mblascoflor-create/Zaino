@@ -294,11 +294,14 @@ function alFallarImagen(img, restaurar){
   img.addEventListener('error', restaurar, {once:true});
   if(img.complete && !img.naturalWidth) restaurar();
 }
-function infoFoto(titulo, credito){
-  return botonCreditos('<li>'+esc(titulo)+' · '+credito+'</li>');
+function creditoCuadro(cuadro){
+  return cuadro&&cuadro.fuente?'<li>'+esc(cuadro.titulo)+' · '+esc(cuadro.autor)+' · <a href="'+esc(cuadro.fuente)+'" target="_blank" rel="noopener">The Met</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a></li>':'';
+}
+function infoFoto(titulo, credito, cuadro){
+  return botonCreditos('<li>'+esc(titulo)+' · '+credito+'</li>'+creditoCuadro(cuadro));
 }
 function botonCreditos(items){
-  return '<span class="foto-info"><button type="button" class="foto-info-boton" aria-label="Créditos de las fotos" aria-haspopup="dialog">'+
+  return '<span class="foto-info"><button type="button" class="foto-info-boton" aria-label="Créditos de las imágenes" aria-haspopup="dialog">'+
     '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5m0-8h.01"/></svg></button>'+
     '<template><ul>'+items+'</ul></template></span>';
 }
@@ -308,7 +311,7 @@ document.addEventListener('click',function(e){
   var dialog=document.createElement('dialog');
   dialog.className='creditos-foto';
   dialog.setAttribute('aria-labelledby','creditos-foto-titulo');
-  dialog.innerHTML='<header><h2 id="creditos-foto-titulo">Créditos de las fotos</h2><button type="button" class="icb" aria-label="Cerrar créditos" autofocus>×</button></header>';
+  dialog.innerHTML='<header><h2 id="creditos-foto-titulo">Créditos de las imágenes</h2><button type="button" class="icb" aria-label="Cerrar créditos" autofocus>×</button></header>';
   dialog.appendChild(boton.parentElement.querySelector('template').content.cloneNode(true));
   dialog.querySelector('button').onclick=function(){ dialog.close(); };
   dialog.addEventListener('close',function(){ dialog.remove(); });
@@ -323,12 +326,7 @@ function fotoEditorialZona(Z){
 }
 function nombresDeZona(Z){
   var nombres=ciudadesDeZona(Z).map(function(id){ return CIUDADES_IT[id].nombre; });
-  var usados=new Set(nombres.map(ENG.norm));
-  (Z.bases||[]).forEach(function(b){
-    var nombre=ENG.norm(b.nombre);
-    if(nombre&&!usados.has(nombre)){ usados.add(nombre); nombres.push(b.nombre); }
-  });
-  return nombres;
+  return nombres.length?nombres:(Z.bases||[]).map(function(base){ return base.nombre; });
 }
 function destinosVisual(plan, Z){
   if(plan && (plan.tramos||[]).length) return plan.tramos.map(function(t){ return t.ciudad; });
@@ -507,7 +505,7 @@ function titulo(st){
 }
 // Ejemplos reales de la edición italiana. En rutas con varios destinos se prioriza un motivo de la ruta.
 var EJEMPLOS_IT = {
-  mar:[['foto','polignano','puglia-salento','Lama Monachile'],['foto','amalfi'],['foto','sorrento'],['foto','rimini']],
+  mar:[['foto','polignano','puglia-salento','Lama Monachile'],['foto','amalfi'],['foto','sorrento'],['foto','plan-rimini-playa','emilia-romana-gastronomica','Playa de Rímini']],
   naturaleza:[['foto','catania','sicilia','Catania y el Etna'],['foto','bolzano'],['foto','trento'],['foto','plan-sentiero-degli-dei','costa-amalfitana','Costa amalfitana']],
   montana:[['foto','plan-tre-cime','dolomitas','Tre Cime · Dolomitas'],['foto','trento'],['foto','catania','sicilia','Catania y el Etna']],
   ciudad:[['foto','plan-san-luca','emilia-romana-gastronomica','Pórticos · Bolonia'],['foto','florencia'],['foto','milan'],['foto','torino'],['foto','lecce'],['foto','roma']],
@@ -529,7 +527,7 @@ function ejemploPregunta(tipo, destinos){
   var elegido=lista.find(function(e){ var ciudad=CIUDADES_IT[e[1]]; return destinos.includes(e[2]||(ciudad&&ciudad.zona)); })||lista[0];
   var foto=fotoCiudad(elegido[1]);
   var ciudad=CIUDADES_IT[elegido[1]];
-  var motivo=elegido[1]==='polignano'?'polignano':ILUS.motivo({id:elegido[1].replace(/^plan-/,'')});
+  var motivo={polignano:'polignano',venecia:'canal',roma:'coliseo','plan-uffizi':'escultura'}[elegido[1]]||ILUS.motivo({id:elegido[1].replace(/^plan-/,'')});
   var cuadro=ILUS.cuadro(motivo);
   var tema={mar:'costa',barco:'costa',lido:'costa',naturaleza:'naturaleza',montana:'naturaleza',aventura:'naturaleza',arte:'arte',escultura:'arte',historia:'historia',comida:'mesa',noche:'noche'}[tipo]||'camino';
   return foto ? {foto:foto, cuadro:cuadro, texto:elegido[3]||(ciudad?ciudad.nombre:'Bolonia al atardecer'), respaldo:motivo?ILUS.lugar(motivo):ILUS.grabado(tema)} : null;
@@ -545,7 +543,8 @@ function optsHtml(st, ans){
     if(ej){
       if(ej.cuadro){
         imagen='<img class="opt-cuadro" src="'+esc(ej.cuadro.src)+'" alt="" decoding="async">';
-        pie='<span class="opt-lugar">'+esc(ej.cuadro.titulo)+' · Ilustración</span>';
+        pie='<span class="opt-lugar">'+esc(ej.cuadro.titulo)+' · '+esc(ej.cuadro.autor||'Ilustración')+'</span>';
+        if(ej.cuadro.fuente) creditos.set(ej.cuadro.src,creditoCuadro(ej.cuadro));
       }else{
         creditos.set(ej.foto.src, '<li>'+esc(ej.foto.alt)+' · '+ej.foto.credito+'</li>');
         imagen='<img class="opt-foto" src="'+esc(ej.foto.src)+'" alt="" decoding="async"'+encuadreFoto(ej.foto)+'>';
@@ -927,12 +926,13 @@ function swipeDeck(el, deck, a, F, Z){
     return '<article class="sw"><figure class="sw-media"><div class="top-il">'+
       '<div class="sw-landscape">'+(motivo?ILUS.lugar(motivo):ILUS.grabado(tipo))+
       (cuadro?'<img class="sw-pintura" src="'+esc(cuadro.src)+'" alt="" decoding="async">':'')+'</div>'+
-      (media?'<img class="sw-photo" src="'+esc(media.src)+'" alt="'+esc(media.alt)+'" decoding="async" draggable="false"'+encuadreFoto(media)+'>'+infoFoto(media.alt,media.credito):'')+
+      (media?'<img class="sw-photo" src="'+esc(media.src)+'" alt="'+esc(media.alt)+'" decoding="async" draggable="false"'+encuadreFoto(media)+'>'+infoFoto(media.alt,media.credito,cuadro)
+        :(cuadro&&cuadro.fuente?botonCreditos(creditoCuadro(cuadro)):''))+
       (lugar?'<span class="sw-contexto">'+esc(mismoLugar?'Vista de '+ciudadNombre:'Foto de la zona: '+(ciudadNombre||zz.corto))+'</span>':'')+'</div>'+
-      (motivo?'<figcaption class="sw-caption"'+(media?' hidden':'')+'>Ilustración · '+esc(cuadro?cuadro.titulo:ILUS.motivoTitulo(motivo))+'</figcaption>':'')+'</figure>'+
+      (motivo?'<figcaption class="sw-caption"'+(media?' hidden':'')+'>'+esc(cuadro&&cuadro.autor?cuadro.autor:'Ilustración')+' · '+esc(cuadro?cuadro.titulo:ILUS.motivoTitulo(motivo))+'</figcaption>':'')+'</figure>'+
       '<span class="stamp st-l">ME GUSTA</span><span class="stamp st-r">PASO</span><span class="stamp st-s">IMPRESCINDIBLE</span>'+
       '<div class="in"><div class="sw-meta">'+ILUS.sello(tipo)+'<span>'+esc(zz.corto)+(x.donde&&x.donde!==zz.corto?' · '+esc(x.donde):'')+'</span></div>'+
-      '<h3>'+esc(x.nombre)+'</h3>'+(cuadro&&media?'<figure class="sw-estudio"><img src="'+esc(cuadro.src)+'" alt="" decoding="async"><figcaption>'+esc(cuadro.titulo)+' · Ilustración</figcaption></figure>':'')+
+      '<h3>'+esc(x.nombre)+'</h3>'+(cuadro&&media?'<figure class="sw-estudio"><img src="'+esc(cuadro.src)+'" alt="" decoding="async"><figcaption>'+esc(cuadro.autor||'Ilustración')+'</figcaption></figure>':'')+
       (x.descripcion?'<p class="sw-descripcion">'+esc(x.descripcion)+'</p>':'')+
       '<p class="sw-logistica">'+esc([ETQ_DUR[x.duracion],x.coche?'Con coche':''].filter(Boolean).join(' · '))+'</p></div></article>';
   }
@@ -953,7 +953,7 @@ function swipeDeck(el, deck, a, F, Z){
     if(foto){
       alFallarImagen(foto,function(){
         foto.remove();
-        $('.foto-info',c).remove();
+        if(!pintura||!pintura.isConnected) $('.foto-info',c).remove();
         var nota=$('.sw-estudio',c); if(nota) nota.remove();
         var contexto=$('.sw-contexto',c); if(contexto) contexto.remove();
         var pie=$('.sw-caption',c); if(pie) pie.hidden=false;

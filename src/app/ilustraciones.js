@@ -135,14 +135,17 @@ var ILUS = (function(){
     porticos:['porticos','Pórticos de Bolonia'],
     archiginnasio:['porticos','Pórticos de Bolonia'],
     botticelli:['florencia','Una logia florentina'],
-    escultura:['florencia','Una logia florentina'],
+    escultura:['cecchi-bargello','Patio del Bargello','S. Cecchi',338443],
     firenze:['florencia','Una logia florentina'],
-    dolomitas:['dolomitas','Tre Cime · Dolomitas'],
-    polignano:['polignano','Lama Monachile · Polignano a Mare']
+    dolomitas:['sargent-dolomitas','Valle de los Dolomitas','John Singer Sargent',12150],
+    polignano:['polignano','Lama Monachile · Polignano a Mare'],
+    canal:['canaletto-rialto','El Gran Canal hacia Rialto','Canaletto',438100],
+    coliseo:['piranesi-coliseo','Vista del Coliseo','Giovanni Battista Piranesi',360270]
   };
   function cuadro(id){
     var c=CUADROS[id];
-    return c ? {src:'fotos/arte-it/'+c[0]+'.webp', titulo:c[1]} : null;
+    return c ? {src:'fotos/arte-it/'+c[0]+'.webp', titulo:c[1], autor:c[2],
+      fuente:c[3]?'https://www.metmuseum.org/art/collection/search/'+c[3]:null} : null;
   }
   function lugar(id){
     var m=LUGARES[id]; if(!m) return '';
