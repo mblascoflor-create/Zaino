@@ -722,10 +722,12 @@ em,i,cite,dfn,var,address{font-style:normal}
   .portada-cuadro::after{background:linear-gradient(180deg,var(--marca-tinta),transparent 36%),linear-gradient(0deg,#193957c9,transparent 23%)}
 }
 .sw .top-il .sw-pintura{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.sw-estudio{float:inline-end;width:95px;margin:6px 0 8px 11px;text-align:right}
-.sw-estudio img{width:100%;height:59px;display:block;object-fit:cover;border-radius:3px;mask-image:linear-gradient(90deg,transparent 0%,#000 26%)}
+.sw .in:has(.sw-estudio){display:grid;grid-template-columns:minmax(0,1fr) clamp(70px,23vw,100px);gap:4px 11px;align-items:start}
+.sw .in:has(.sw-estudio) :is(.sw-meta,h3,.sw-logistica){grid-column:1/-1}
+.sw .in:has(.sw-estudio) .sw-descripcion{grid-column:1;grid-row:3;margin-block:6px}
+.sw-estudio{grid-column:2;grid-row:3;margin:6px 0 0;text-align:right}
+.sw-estudio img{width:100%;height:64px;display:block;object-fit:cover;border-radius:3px;mask-image:linear-gradient(90deg,transparent 0%,#000 25%)}
 .sw-estudio figcaption{font-size:9.5px;line-height:1.2;color:#43596c;margin-top:3px}
-.sw .in .sw-logistica{clear:both}
 .perfil-panel{overflow:hidden;padding:0 14px 14px}
 .perfil-cabecera{min-height:112px;margin:0 -14px;padding:22px 14px;display:flex;align-items:end;background:linear-gradient(90deg,var(--marca-tinta) 12%,#193957c0 48%,#19395733),url(fotos/arte-it/porticos.webp) right 54%/cover;color:#fff2db}
 .perfil-cabecera h1{font:700 clamp(38px,9vw,54px)/1 var(--f-a);text-transform:none;letter-spacing:-.05em}
