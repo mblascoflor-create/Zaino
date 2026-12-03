@@ -971,6 +971,11 @@ var ENG = (function(){
         if(s.antes){ if(!a) volverBase(o); t = Math.max(t, 19*60); if(s.sol) o.etiqueta='Atardecer'; else if(reloj) o.hora = hhmm(t); t += 75; } else { t = Math.max(t, 22.5*60); if(reloj) o.hora = hhmm(t); }
       } else if(s.k==='libre' && reloj){ if(s.momento==='tarde') t=Math.max(t, 16*60); o.hora = hhmm(t); t += 120; }
       else if(s.k==='vuelta'){ reloj=false; }
+      else if(s.k==='llegada' && !reloj){
+        // sin hora de vuelo o tren: agenda orientativa a partir de una llegada a media mañana
+        var dur = s.tren && s.tren.max ? s.tren.max : (s.k==='llegada' ? 120 : 90);
+        t = Math.max(t, 10*60) + dur + 45; reloj = true; o.etiqueta = 'Según billete';
+      }
       out.push(o);
     });
     var regreso = (ultimo && gb && km(ultimo, gb)>=3 && !d.slots.some(function(s){ return s.k==='vuelta'; })) ? {km:km(ultimo, gb), modo: coche?'driving':'transit', maps:dirPts(ultimo, gb, coche?'driving':'transit')} : null;
