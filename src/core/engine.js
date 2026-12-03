@@ -93,7 +93,7 @@ var ENG = (function(){
         tipo:tipoOk(a.tipo), tipos:(a.tipos_extra||[]).map(tipoOk), duracion:a.duracion||'medio_dia', momento:a.momento||'cualquiera',
         coste:a.coste||'bajo', coche:!!a.requiere_coche, reserva:!!a.requiere_reserva, esfuerzo:a.esfuerzo||'medio', ambiente:a.ambiente||'mixto',
         meses:a.meses||null, descripcion:a.descripcion||'', consejo:a.consejo||'', enlace:a.enlace||'', enlace_tipo:a.enlace_tipo||'mapa', maps:a.maps||maps(a.nombre+', '+(a.donde||bases[0].nombre)), fuente:a.fuente||'', consejoGuia:a.consejo_guia||'', fuentesGuia:a.fuentes_guia||[], tours:a.tours||[], geo:geoOk(a.geo), extra:!!a.extra, icono:!!a.icono,
-        precio:a.precio||null, enlace_abierto:a.verificado_via==='fetch', verificado_en:a.verificado_en||'',
+        precio:a.precio||null, enlace_abierto:a.verificado_via==='fetch', verificado_en:a.verificado_en||'', detalle:a.detalle||'',
         paradas:(a.paradas||[]).filter(function(p){ return p && p.nombre && geoOk(p.geo); }).map(function(p){ return {nombre:p.nombre, geo:geoOk(p.geo), nota:p.nota||'', maps:p.maps||maps(p.nombre+', '+(a.donde||bases[0].nombre))}; })}; });
     } else {
       (z.excursiones||[]).forEach(function(e){

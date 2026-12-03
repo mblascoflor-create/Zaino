@@ -1354,9 +1354,9 @@ function subDias(t, Z, A){
       var mom = s.k==='llegada'?'Llegada':(s.k==='vuelta'?'Vuelta':(s.k==='traslado'?(s.tren?'Tren':'Cambio de alojamiento'):(s.antes&&!s.sol?'Aperitivo':(MOM[s.momento]||''))));
       var detalleId='agenda-'+esc(t.code)+'-'+d.n+'-'+si;
       var contexto=(a&&a.descripcion)||s.descripcion;
-      h += '<div class="slot'+cls+(s===destacado?' agenda-destacado':'')+(s.editado?' edited':'')+'" data-parada="'+esc(s.k)+'"><details class="agenda-slot" id="'+detalleId+'">'+
+      h += '<div class="slot'+cls+(s===destacado?' agenda-destacado':'')+(s.editado?' edited':'')+'" data-parada="'+esc(s.k)+'"><details class="agenda-slot" id="'+detalleId+'"'+(a&&a.detalle&&s.k==='act'?' open':'')+'>'+
         '<summary><span class="agenda-slot-hora">'+esc(hora||mom)+'</span><strong>'+esc(s.nombre)+'</strong>'+
-        (a&&a.reserva?'<span class="pill warn">Requiere reserva</span>':'')+(contexto?'<span class="agenda-contexto">'+esc(contexto)+'</span>':'')+'</summary><div class="agenda-slot-body">'+
+        (a&&a.reserva?'<span class="pill warn">Requiere reserva</span>':'')+(contexto?'<span class="agenda-contexto">'+esc(contexto)+'</span>':'')+'</summary><div class="agenda-slot-body">'+(a&&a.detalle?'<p class="agenda-detalle">'+esc(a.detalle)+'</p>':'')+
         (EDITABLE[s.k]?'<details class="slot-edit"><summary>Editar parada</summary><span class="ed">'+
           (si>0&&EDITABLE[d.slots[si-1].k]?'<button class="btn xs ghost" data-mover="'+di+'.'+si+'.-1" aria-label="Subir">↑</button>':'')+
           (si<d.slots.length-1&&EDITABLE[d.slots[si+1].k]?'<button class="btn xs ghost" data-mover="'+di+'.'+si+'.1" aria-label="Bajar">↓</button>':'')+
