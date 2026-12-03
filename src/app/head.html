@@ -543,20 +543,12 @@ h2.d{font-size:clamp(28px,7vw,43px)}
 .portada .btn{background:#ffc58c;color:#203a2e;border:1px solid #ffc58c;min-height:48px;padding-inline:14px;border-radius:8px}
 .portada .btn.ghost{color:#fff5de;background:none;border-color:#a3b7a4}
 .portada :is(a,button):focus-visible{outline:2px solid #ffc58c;outline-offset:4px}
-.portada-ruta{min-width:0;--recorte:#fbf1de}
-.portada-collage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.portada-ventana{margin:0;padding:4px 4px 6px;background:var(--recorte);color:#193d30;border-radius:4px;overflow:hidden}
-.portada-ventana:first-child{grid-column:1/-1}
-.portada-imagen{aspect-ratio:1.9;overflow:hidden;border-radius:2px;background:#dce7cf}
-.portada-ventana:first-child .portada-imagen{aspect-ratio:2.55}
-.portada-imagen :is(img,svg){display:block;width:100%;height:100%;object-fit:cover}
-.portada-ventana figcaption{padding:4px 4px 0;line-height:1.3}
-.portada-ventana figcaption strong{display:block;font:700 clamp(15px,2vw,22px)/1.15 var(--f-a)}
-.portada-ventana figcaption span{display:block;font-size:10px;margin-top:3px;overflow-wrap:anywhere}
-.portada-ventana figcaption a{color:inherit;text-underline-offset:2px}
+.portada-cuadro{min-width:0;max-width:100%;margin:0;padding:5px 5px 0;background:var(--marca-papel);color:var(--marca-tinta);border-radius:5px}
+.portada-cuadro img{display:block;width:100%;height:auto;aspect-ratio:1.5;object-fit:cover;border-radius:2px}
+.portada-cuadro figcaption{padding:6px 5px 7px;font:500 11px/1.3 var(--f-d)}
 .home-how{margin:0 0 28px}.home-how h2,.trips-heading h2{margin:0}.home-pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:14px}.home-paso{display:grid;grid-template-columns:2rem minmax(0,1fr);align-items:start;gap:10px;padding-block:12px;border-top:1px solid var(--line)}.home-paso>span{display:grid;place-items:center;aspect-ratio:1;border:1px solid #a34a34;border-radius:50%;color:#873825;font:700 19px/1 var(--f-a)}.home-paso p{margin:4px 0 0;color:var(--ink2);font-size:14px}
 .trips-heading{justify-content:space-between;margin:4px 0 12px}
-@media(max-width:719px){.portada{grid-template-columns:minmax(0,1fr);border-radius:14px;margin-bottom:26px;gap:15px}.portada .hero-intro h1{font-size:clamp(44px,12vw,76px)}.portada-ruta{width:100%;max-width:430px;justify-self:center}.home-pasos{grid-template-columns:1fr;gap:0}}
+@media(max-width:719px){.portada{grid-template-columns:minmax(0,1fr);border-radius:14px;margin-bottom:26px;gap:15px}.portada .hero-intro h1{font-size:clamp(44px,12vw,76px)}.portada-cuadro{width:100%;max-width:520px;justify-self:center}.home-pasos{grid-template-columns:1fr;gap:0}}
 @media(max-width:400px){.home-actions{display:grid;grid-template-columns:1fr}.home-actions .btn{width:100%}}
 @media(max-width:360px){.portada{padding:15px}.home-actions .btn{padding-inline:10px}}
 .trip{border-radius:12px}.trip .th{border-right:0}
@@ -613,7 +605,7 @@ em,i,cite,dfn,var,address{font-style:normal}
 .taller-postal h2{margin:0}.taller-postal [role=group]{gap:7px}.taller-postal .cardwrap{background:#193d30;padding:8px;border-radius:13px}.nota-postal{margin:0;font-size:13px}
 .viaje-aviso-cuenta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;padding:10px 12px;margin:8px 0}.viaje-aviso-cuenta p{font-size:13px;line-height:1.35;color:var(--ink2);margin:2px 0 0}.viaje-aviso-cuenta .btn{min-height:44px}
 .agenda-aviso{font-size:13px;color:var(--ink2);border-bottom:1px solid var(--line);margin:2px 0}.agenda-aviso summary{cursor:pointer;min-height:44px;align-content:center;font-weight:650}.agenda-aviso p{margin:0 0 9px}
-@media(max-width:400px){.portada-collage{gap:5px}.portada-ventana figcaption span{font-size:9px}.agenda .slot{padding-inline:11px 8px}.agenda-contexto{font-size:13px}.swb button span{font-size:14px}}
+@media(max-width:400px){.agenda .slot{padding-inline:11px 8px}.agenda-contexto{font-size:13px}.swb button span{font-size:14px}}
 
 /* La colección de cada destino se enmarca con los mismos colores de Zaino. */
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .brand .marca-t{color:#e4eef2}}
@@ -644,10 +636,10 @@ em,i,cite,dfn,var,address{font-style:normal}
 .viaje-titulo h1{color:var(--marca-tinta)}
 @media(max-width:360px){.flow .opciones-lugar.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-.foto-zona,.portada-imagen,.viaje-fotos figure,.flow .body:has(.opt-creditos){position:relative}
+.foto-zona,.viaje-fotos figure,.flow .body:has(.opt-creditos){position:relative}
 .foto-info{position:absolute;top:3px;right:3px;z-index:4}
 .foto-info-boton{display:grid;place-items:center;min-width:36px;min-height:36px;padding:4px;border:0;border-radius:6px;background:none;color:#fff4e3;cursor:pointer}
-.foto-info-boton svg,.portada-imagen .foto-info-boton svg,.sw .top-il .foto-info-boton svg,.prop-il .foto-info-boton svg{display:block;width:22px;height:22px;fill:#193957dd;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;border-radius:50%}
+.foto-info-boton svg,.sw .top-il .foto-info-boton svg,.prop-il .foto-info-boton svg{display:block;width:22px;height:22px;fill:#193957dd;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;border-radius:50%}
 .foto-info-boton:focus-visible{outline:2px solid #fa866c;outline-offset:0}
 .opt-creditos .foto-info{top:12px;right:0}
 .flow .body:has(.opt-creditos) .qt{padding-inline-end:39px}
@@ -666,8 +658,6 @@ em,i,cite,dfn,var,address{font-style:normal}
 .portada .hero-intro h1 .r{color:var(--marca-coral)}
 .portada .btn:not(.ghost){background:var(--marca-coral);color:var(--marca-tinta);border-color:var(--marca-coral)}
 .portada .btn.ghost{border-color:#9bb7c8}
-.portada-ventana{color:var(--marca-tinta)}
-.portada-ruta{--recorte:var(--marca-papel)}
 .tabbar{border-top:1px solid var(--line)}
 .tab.on{border-radius:8px 8px 0 0;background:var(--chip)}
 .tab.plus span.b{border-radius:10px}
@@ -682,5 +672,37 @@ em,i,cite,dfn,var,address{font-style:normal}
 .agenda .slot[data-parada=traslado]{background:var(--chip);border-inline-start-color:var(--cta)}
 .agenda .slot.agenda-destacado,.agenda-proximo{border-inline-start-color:var(--signal)}
 .taller-postal .cardwrap{background:var(--marca-tinta);border-color:var(--marca-tinta)}
+
+/* La foto y el grabado comparten marco, color de papel y jerarquía. */
+.flow .opciones-lugar.three{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:560px){.flow .opciones-lugar.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.flow .opciones-lugar{gap:10px}
+.flow .opciones-lugar .opt{border-radius:8px;padding:4px;border-color:#c3bcae;background:#fffbf2}
+.opciones-lugar .opt .il{aspect-ratio:1.55;border-radius:4px;background:#e8e4d7}
+.opciones-lugar .opt-copy{padding:7px 5px 6px}
+.opciones-lugar .opt .tx{font-size:clamp(14px,3.8vw,17px)}
+.opciones-lugar .opt-lugar{color:#4d5b66;font-size:11.5px}
+.flow .opciones-lugar .opt.on{background:#e4eef2}
+.sw{padding:5px;border-color:#c3bcae;border-radius:12px}
+.sw .top-il{aspect-ratio:1.43;max-height:min(43vh,330px);border-radius:7px}
+.sw .in{padding:12px 9px 10px}
+.sw .in h3{margin-top:5px}
+.sw-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sw-meta .sello-tema{position:static;padding:3px 6px;color:var(--marca-tinta);border:1px solid #9faab0;background:#f7f0e2;box-shadow:none;border-radius:5px}
+.sw-meta .sello-tema svg{width:18px;height:18px}
+.sw-contexto{top:auto;bottom:8px;left:8px;background:#fff2df;color:var(--marca-tinta)}
+.sw-caption{background:transparent;padding:5px 3px 0}
+.sw .in .sw-descripcion{max-width:52ch;margin-block:8px 7px;font:500 15px/1.48 var(--f-d);color:var(--marca-tinta)}
+.destino-buscador{color:var(--marca-tinta)}
+.destino-buscador input{min-height:44px;background:#fffbf2;color:var(--marca-tinta)}
+.opciones-destino{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.flow .destino-opt{align-items:stretch;gap:0;padding:4px;border:1px solid #c3bcae;background:#fffbf2;border-radius:8px;overflow:hidden}
+.destino-arte{position:relative;display:block;width:100%;aspect-ratio:2.1;overflow:hidden;border-radius:4px;background:#e8e4d7}
+.destino-arte :is(svg,img){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.destino-texto{display:grid;gap:3px;padding:7px 5px 6px;min-width:0}
+.destino-texto strong{font:700 clamp(15px,4vw,19px)/1.12 var(--f-a);overflow-wrap:anywhere}
+.destino-texto>span{font-size:12px;line-height:1.28;color:#43596c;overflow-wrap:anywhere}
+.prop-ciudades{margin:0;color:var(--ink2);font-size:13px;font-weight:650}
+.destino-opt.on::after{top:7px;right:7px;background:var(--marca-tinta);border-color:var(--marca-papel);width:25px;height:25px;font-size:15px}
 @media(prefers-reduced-motion:reduce){.flow.enter .body{animation:none}}
 </style>

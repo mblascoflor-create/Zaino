@@ -28,7 +28,7 @@ var ILUS = (function(){
     if(plan.tipo==='cultura'||plan.tipo==='postal'){
       if(/galer|pinacotec|pintur|arte|uffizi|bargello|fresc|escultur|mosaico/.test(nombre)) return 'arte';
       if(/bibliotec|mercad|tradici|barrio|artesan/.test(nombre)) return 'cultura';
-      if(/castill|palaci|ruina|romano|arqueol|catedral|duomo|muralla|torre|hist[oó]r/.test(nombre)) return 'historia';
+      if(/castill|palaci|ruina|romano|arqueol|catedral|duomo|muralla|torre|hist[oó]r|p[oó]rtic/.test(nombre)) return 'historia';
     }
     return {cultura:'cultura', naturaleza:'naturaleza', aventura:'naturaleza', bienestar:'naturaleza', playa:'costa', agua:'costa', gastronomia:'mesa', fiesta:'noche', musica:'noche', compras:'cultura'}[plan.tipo]||'camino';
   }
@@ -122,7 +122,7 @@ var ILUS = (function(){
   var POR_PLAN = {
     uffizi:'botticelli', bargello:'escultura', 'duomo-florencia':'firenze', 'palazzo-vecchio':'firenze',
     'san-luca':'porticos', 'torre-asinelli':'porticos', 'santo-stefano':'porticos', 'zamboni-universidad':'archiginnasio',
-    archiginnasio:'archiginnasio', quadrilatero:'pasta', 'osterie-bolonia':'pasta', 'clase-pasta':'pasta',
+    archiginnasio:'archiginnasio', quadrilatero:'pasta', 'osterie-bolonia':'pasta', 'clase-pasta':'pasta', 'bolo-musica':'vinilo',
     'ravena-mosaicos':'mosaico', 'gran-canal-vaporetto':'canal', 'traghetto-gran-canal':'canal',
     'coliseo-foro':'coliseo', pompeya:'pompeya', vesubio:'pompeya', 'pizza-sfogliatella':'pizza',
     etna:'etna', 'tre-cime':'dolomitas', 'polignano-grutas-barco':'polignano',
