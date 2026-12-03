@@ -804,15 +804,15 @@ function swipeDeck(el, deck, a, F, Z){
   function card(x){
     var zz=Z || x._z, fotoId=x.id==='plaza-maggiore'?'bologna':(x.id==='oltrarno-atardecer'?'florencia':(FOTOS_PLAN[zz.id]===x.id?zz.id:null));
     var f=FOTOS_ZONA[fotoId];
-    var ciudad=Object.keys(CIUDADES_IT).find(function(id){ var c=CIUDADES_IT[id]; return c.zona===zz.id && c.base===x.base; });
+    var ciudad=Object.keys(CIUDADES_IT).find(function(id){ var c=CIUDADES_IT[id]; return c.zona===zz.id && c.base===x.base; }) || Object.keys(CIUDADES_IT).find(function(id){ return CIUDADES_IT[id].zona===zz.id && typeof FOTOS_IT!=='undefined' && FOTOS_IT[id]; });
     var ciudadNombre=ciudad&&CIUDADES_IT[ciudad].nombre, mismoLugar=ciudadNombre&&ENG.norm(x.donde)===ENG.norm(ciudadNombre);
-    var lugar=!f&&mismoLugar?fotoCiudad(ciudad):null;
+    var lugar=!f&&ciudad?fotoCiudad(ciudad):null; // como ayer: siempre hay foto; si el plan no es en esa ciudad, el pie lo dice
     var media=f?{src:fotoSrc(fotoId),alt:f[0],credito:fotoCredito(f,false)}:lugar;
     var tipo=ILUS.tema(x);
     return '<article class="sw"><figure class="sw-media"><div class="top-il">'+
       '<div class="sw-landscape">'+ILUS.grabado(tipo)+'</div>'+ILUS.sello(tipo)+
       (media?'<img class="sw-photo" src="'+esc(media.src)+'" alt="'+esc(media.alt)+'" decoding="async" draggable="false">':'')+'</div>'+
-      (media?'<figcaption class="sw-credit">'+(lugar?esc('Vista de '+ciudadNombre)+' · ':'')+media.credito+'</figcaption>':'')+'</figure>'+
+      (media?'<figcaption class="sw-credit">'+(lugar?esc((mismoLugar?'Vista de ':'Foto de la zona: ')+ciudadNombre)+' · ':'')+media.credito+'</figcaption>':'')+'</figure>'+
       '<span class="stamp st-l">ME GUSTA</span><span class="stamp st-r">PASO</span><span class="stamp st-s">IMPRESCINDIBLE</span>'+
       '<div class="in"><div class="sw-meta">'+esc(zz.corto)+(x.donde&&x.donde!==zz.corto?' · '+esc(x.donde):'')+'</div>'+
       '<h3>'+esc(x.nombre)+'</h3>'+(x.descripcion?'<p>'+esc(x.descripcion)+'</p>':'')+
