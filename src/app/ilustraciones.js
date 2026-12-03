@@ -21,7 +21,10 @@ var ILUS = (function(){
     costa:['Mar y costa','#d4e5e3','#255665','M5 35c4-5 7-5 11 0s7 5 11 0 7-5 11 0l5 2M8 27c4-5 7-5 11 0s7 5 11 0 7-5 11 0M18 18a7 7 0 0 1 14 0'],
     mesa:['Gastronomía','#f4ddbc','#723d27','M10 19h28a14 14 0 0 1-28 0zm-3 19h34M18 14c-5-5 5-6 0-11m10 11c-5-5 5-6 0-11'],
     noche:['Noche y música','#e9ddeb','#503957','M32 6a17 17 0 1 0 10 29A19 19 0 0 1 32 6zM36 17h9m-4.5-4.5v9M34 28h5m-2.5-2.5v5'],
-    camino:['Explorar','#e3e7d8','#355345','M24 6v36M6 24h36M14 34l6-14 14-6-6 14z M24 8a16 16 0 1 0 0 32 16 16 0 0 0 0-32z']
+    camino:['Explorar','#e3e7d8','#355345','M24 6v36M6 24h36M14 34l6-14 14-6-6 14z M24 8a16 16 0 1 0 0 32 16 16 0 0 0 0-32z'],
+    tren:['Tren','#e4e6d9','#3a5368','M13 29V11q0-5 5-5h12q5 0 5 5v18q0 5-5 5H18q-5 0-5-5zm0-8h22M19 11h10M16 42l5-8m11 8-5-8m-8 4h10M19 27h.1m9.9 0h.1'],
+    equipaje:['Equipaje','#efdfc4','#664839','M14 15h20v25H14a4 4 0 0 1-4-4V19a4 4 0 0 1 4-4z M34 15a4 4 0 0 1 4 4v17a4 4 0 0 1-4 4 M20 15V9h8v6m-11 0v25m14-25v25'],
+    pausa:['Tiempo libre','#dce8df','#375955','M15 36h18M24 36V21m0 7c-8 0-13-5-13-12 8 0 13 5 13 12zm0-7c0-7 5-12 13-12 0 7-5 12-13 12z']
   };
   function tema(plan){
     var nombre=(plan.nombre||'').toLowerCase();
@@ -46,6 +49,18 @@ var ILUS = (function(){
   }
   // Los motivos pertenecen a la edición de cada destino. La Z y el marco se comparten.
   var LUGARES = {
+    neptuno: {
+      titulo:'Fuente de Neptuno · Bolonia', papel:'#ecd9bf', color:'#818f7c',
+      dibujo:'<path d="M37 143V75h40v68m9 0V52h32v91m89 0V80h68v63M49 89h18m31-19h9m120 25h34m-34 13h34" fill="#ca987b" opacity=".8"/><path d="M150 140v-17h37v17m-53 4h69v12h-69z" fill="#d2a581"/><path d="M165 122l1-23-8-15 2-17 9-6 10 5 1 13 13 2 6-14 3 2-4 19-17 3-2 12 7 19h-7l-6-15-3 15zm-6-47-10 7-11-3-7 5m81-49v90m-9-89v13l9 8 9-8V36" fill="var(--m-color)"/><circle cx="170" cy="55" r="8" fill="var(--m-color)"/><path d="M71 150q17-13 46 2l12 9m105-11q-17-13-46 2l-12 9" fill="none" stroke="#719eab"/><ellipse cx="160" cy="166" rx="96" ry="15" fill="#93b3b0"/><path d="M64 166q96 22 192 0v7q-94 22-192 0z" fill="#ccb190"/>'
+    },
+    finestrella: {
+      titulo:'Canal de las Moline · Bolonia', papel:'#f0ddbd', color:'#a65f4b',
+      dibujo:'<path d="M69 165V48h43l30 17 26-8 29 10 29-19h24v117Z" fill="#f3e5c4"/><path d="M68 165V57l70 20 1 68-30 20zm182 0V56l-65 21v68l27 20z" fill="#bd7860"/><path d="M124 166l33-35h15l37 35zm38-31v-29q0-12 13-12q12 0 12 12v39z" fill="#80a6a6"/><path d="M85 81v16l11 3V87zm23 10v17l11 3V96zm126-8v16l-11 3V87zm-23 10v16l-10 3V96z" fill="#f2d5a5"/><path d="M57 170V62q0-20 21-20h164q21 0 21 20v108H57zM49 172h222v12H49z" fill="none" stroke="var(--m-color)" stroke-width="8"/><path d="M133 158h25m13-3h12m-27 9h43" fill="none" stroke="#ede2c6"/>'
+    },
+    pitti: {
+      titulo:'Palazzo Pitti y Boboli · Florencia', papel:'#ebdfc6', color:'#bd936a',
+      dibujo:'<path d="M37 154q26-66 72-33t87-15 87 27v45H37z" fill="#8f9b74"/><path d="M58 144V79l102-21 102 21v65zm0-27h204m-204-19h204" fill="var(--m-color)"/><path d="M68 131v-8a7 7 0 0 1 14 0v8m14 0v-8a7 7 0 0 1 14 0v8m18 0v-8a7 7 0 0 1 14 0v8m8 13v-19a10 10 0 0 1 20 0v19m11-13v-8a7 7 0 0 1 14 0v8m18 0v-8a7 7 0 0 1 14 0v8m13 0v-8a7 7 0 0 1 14 0v8" fill="#e9d8b8"/><path d="M72 91h11m11-4h13m19-8h14m14-4h12m13 4h14m22 8h13m12 4h11m-175 14h12m17-1h12m17 0h12m16 0h12m15 0h12m17 0h12m16 0h12" fill="none"/><path d="M30 170q22-23 52-13h34m174 13q-22-23-52-13h-34M107 183l53-36 53 36" fill="none" stroke="#557865"/><path d="M46 164v-21m-9 13 9-31 9 31zm239 8v-21m-9 13 9-31 9 31z" fill="#67816d"/>'
+    },
     botticelli: {
       titulo:'La concha de Botticelli · Florencia', papel:'#e8e8d5', color:'#d28670',
       dibujo:'<path d="M37 68q49-25 110 0t136 0M33 87q43-22 115 0t139 0M32 151q45-19 116 0t140 0M34 170q52-19 117 0t135 0" fill="none" opacity=".34"/><path d="M151 152C113 138 75 119 74 94q4-13 18-11 0-17 20-16 7-16 25-11 12-10 23-5 15-6 28 5 18-3 24 11 19 0 20 16 15-1 16 13-5 28-76 56l-2 12h-17z" fill="#f3c3a9"/><path d="m160 153-71-60m72 61L111 76m51 78-27-86m28 86-3-93m4 93 23-86m-21 85 43-77m-43 77 63-59" fill="none"/><path d="M58 106l3 6 6 3-6 3-3 6-3-6-6-3 6-3zm200-43 3 6 6 3-6 3-3 6-3-6-6-3 6-3z" fill="var(--m-color)"/>'
@@ -120,8 +135,9 @@ var ILUS = (function(){
     }
   };
   var POR_PLAN = {
-    uffizi:'botticelli', bargello:'escultura', 'duomo-florencia':'firenze', 'palazzo-vecchio':'firenze',
+    uffizi:'botticelli', bargello:'escultura', 'duomo-florencia':'firenze', 'palazzo-vecchio':'firenze', 'pitti-boboli':'pitti',
     'san-luca':'porticos', 'torre-asinelli':'porticos', 'santo-stefano':'porticos', 'zamboni-universidad':'archiginnasio',
+    'plaza-maggiore':'neptuno', finestrella:'finestrella',
     archiginnasio:'archiginnasio', quadrilatero:'pasta', 'osterie-bolonia':'pasta', 'clase-pasta':'pasta', 'bolo-musica':'vinilo',
     'ravena-mosaicos':'mosaico', 'gran-canal-vaporetto':'canal', 'traghetto-gran-canal':'canal',
     'coliseo-foro':'coliseo', pompeya:'pompeya', vesubio:'pompeya', 'pizza-sfogliatella':'pizza',

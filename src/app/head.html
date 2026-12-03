@@ -735,5 +735,19 @@ em,i,cite,dfn,var,address{font-style:normal}
 .perfil-identidad .av{width:72px;height:72px;font-size:29px;background-color:var(--chip);color:var(--ink);border-color:var(--line)}
 .perfil-panel p{margin:0}
 .cuenta-card:has(#cuenta-estado){background:var(--chip)}
+
+.agenda-arte{position:relative;display:block;width:100%;max-width:70px;aspect-ratio:1.55;border:1px solid #b8b2a1;border-radius:4px;overflow:hidden;background:var(--marca-papel)}
+.agenda-arte :is(svg,img){position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.agenda-slot>summary{grid-template-columns:minmax(3.2rem,4.7rem) minmax(0,1fr) clamp(2.6rem,13vw,4.3rem) .85rem}
+.agenda-slot>summary .agenda-arte{grid-column:3;grid-row:1;align-self:start;margin-top:1px}
+.agenda-slot>summary::after{grid-column:4}
+.agenda-slot>summary .agenda-contexto{grid-column:2/5}
+.agenda-vistazo{display:grid;grid-template-columns:clamp(2.8rem,14vw,4.4rem) minmax(0,1fr);align-items:start;gap:10px}
+.agenda-vistazo .agenda-arte{margin-top:2px}
+.agenda-arte-autor{font-size:11px;color:var(--ink2);margin-top:4px}
+.agenda-arte-autor a{text-underline-offset:2px}
+.sumday.sumday-arte{display:grid;grid-template-columns:1.75rem minmax(0,1fr) clamp(2.6rem,13vw,4.3rem);align-items:start;gap:8px}
+.sumday-arte .agenda-arte{margin-top:3px}
+@media(max-width:360px){.agenda-slot>summary{grid-template-columns:3rem minmax(0,1fr) 2.45rem .65rem;column-gap:5px}}
 @media(prefers-reduced-motion:reduce){.flow.enter .body{animation:none}}
 </style>
