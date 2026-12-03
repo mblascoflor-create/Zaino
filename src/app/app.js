@@ -200,7 +200,7 @@ async function recuperarViajesCuenta(){
 function rutaHash(){
   var h = location.hash.replace('#','');
   var m = h.match(/^v-([A-Z0-9]{6})$/i);
-  if(m){ var code=m[1].toUpperCase(); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} if(miEntrada(code)) abrirViaje(code); else hojaSinInvitacion(); return; }
+  if(m){ var code=m[1].toUpperCase(); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} if(miEntrada(code)) abrirViaje(code); else hojaCodigo(code); return; }
   var mi = h.match(/^i-([a-f0-9]{24,64})$/i);
   if(mi){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} unirseToken(mi[1].toLowerCase()); }
 }
@@ -392,14 +392,25 @@ function hojaCrearUnirse(){
   });
 }
 function hojaCodigo(pref){
-  hoja('<form class="stack" id="f-code"><h2 class="d">Unirme a un viaje</h2><label class="f">Pega el enlace de invitación<input type="text" id="i-code" autocomplete="off" placeholder="https://…#i-…" value="'+esc(pref||'')+'"></label><div class="err" id="e-code" hidden></div><button class="btn full" type="submit">Entrar</button><p class="muted" style="font-size:13px">El enlace lo comparte quien organiza, desde «Invita al grupo». Abrirlo directamente también funciona.</p></form>', function(el){
-    $('#f-code',el).addEventListener('submit', function(e){ e.preventDefault(); var v=$('#i-code',el).value.trim(); var m=v.match(/i-([a-f0-9]{24,64})/i) || v.match(/^([a-f0-9]{24,64})$/i);
-      if(!m){ var er=$('#e-code',el); er.hidden=false; er.textContent='Eso no parece un enlace de invitación de Zaino. Pide que te lo reenvíen.'; return; }
-      cerrarHoja(); unirseToken(m[1].toLowerCase()); });
+  hoja('<form class="stack" id="f-code"><h2 class="d">Unirme a un viaje</h2><label class="f">Código del viaje o enlace de invitación<input type="text" id="i-code" autocomplete="off" autocapitalize="characters" placeholder="Ej. 5SK4QQ" value="'+esc(pref||'')+'"></label><div class="err" id="e-code" hidden></div><button class="btn full" type="submit">Entrar</button><p class="muted" style="font-size:13px">Pide a quien organiza el código de 6 letras o el enlace (está en «Invita al grupo»).</p></form>', function(el){
+    var f=$('#f-code',el), er=$('#e-code',el), bt=f.querySelector('button');
+    function fallo(t){ er.hidden=false; er.textContent=t; bt.disabled=false; }
+    f.addEventListener('submit', async function(e){ e.preventDefault(); er.hidden=true; var v=$('#i-code',el).value.trim();
+      var m=v.match(/i-([a-f0-9]{24,64})/i) || v.match(/^([a-f0-9]{24,64})$/i);
+      if(m){ cerrarHoja(); unirseToken(m[1].toLowerCase()); return; }
+      var c=(v.match(/v-([A-Z0-9]{6})/i)||v.replace(/[\s-]/g,'').match(/^([A-Z0-9]{6})$/i)||[])[1];
+      if(!c) return fallo('Escribe el código de 6 letras o pega el enlace.');
+      c=c.toUpperCase();
+      if(miEntrada(c)){ cerrarHoja(); abrirViaje(c); return; }
+      if(!ZSTORE.tokenPorCodigo) return fallo('En este modo solo funciona el enlace.');
+      bt.disabled=true;
+      try{ var tk=await ZSTORE.tokenPorCodigo(c); if(!tk) return fallo('No hay ningún viaje con ese código. Revisa las letras.'); cerrarHoja(); unirseToken(tk); }
+      catch(e2){ fallo(/demasiados/.test(String(e2&&(e2.message||e2.code)||''))?'Demasiados intentos. Espera un rato o pide el enlace.':'No se ha podido comprobar el código. Revisa la conexión.'); }
+    });
   });
 }
 function hojaSinInvitacion(){
-  hoja('<div class="stack"><h2 class="d">Hace falta la invitación</h2><p>Para entrar en un viaje necesitas el enlace que comparte quien lo organiza. El código del viaje solo sirve a quien ya está dentro.</p><button class="btn full" id="h-ok">Vale</button></div>', function(el){ on('#h-ok','click',cerrarHoja,el); });
+  hoja('<div class="stack"><h2 class="d">Hace falta la invitación</h2><p>Para entrar en un viaje necesitas el enlace o el código que comparte quien lo organiza.</p><button class="btn full" id="h-ok">Vale</button></div>', function(el){ on('#h-ok','click',cerrarHoja,el); });
 }
 
 /* ---------- motor de flujos a pantalla completa ---------- */
@@ -580,7 +591,7 @@ function wireCompartir(root, t){ var msg=mensajeInvitacion(t); on('[data-copy]',
 function pantallaCompartir(t, nuevo){
   Flow({ who:tituloViaje(t), ans:{}, bg:'#4EAAA0', steps:function(){ return [
     {id:'share', t:[nuevo?'¡Viaje creado!':'Invita al grupo'], s:'Pasa el enlace por WhatsApp o donde queráis. Cada uno lo abre en su móvil, elige su nombre y responde. Sin registrarse.',
-      html:function(){ return botonesCompartir(t)+'<p class="qs"><span class="cap">Quien tenga el enlace puede entrar. Si se comparte donde no debe, puedes cambiarlo desde Grupo.</span></p>'; },
+      html:function(){ return botonesCompartir(t)+'<p class="qs" style="text-align:center">O que entren con el código <b style="font-size:20px;letter-spacing:3px">'+esc(t.code)+'</b> desde «Unirme a un viaje».</p><p class="qs"><span class="cap">Quien tenga el enlace o el código puede entrar. Si se comparte donde no debe, puedes cambiarlo desde Grupo.</span></p>'; },
       wire:function(el){ wireCompartir(el,t); }, cta:'Responder mis preguntas', skip:'Ahora no'}
   ]; }, onDone:function(){ empezarPreguntas(t.code, 'm1'); }, onClose:function(){ S.view='viaje'; } });
 }

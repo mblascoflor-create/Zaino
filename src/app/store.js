@@ -127,6 +127,7 @@ var ZSTORE = (function(){
         });
       },
       crearViaje: function(data){ return sb.rpc('crear_viaje', {p_data:data}).then(function(r){ var d=err(r); ids[d.code]=d.id; tokens[d.code]=d.token; return d; }); },
+      tokenPorCodigo: function(code){ return sb.rpc('invitacion_por_codigo', {p_code:code}).then(err); },
       previa: function(token){ return sb.rpc('previa_invitacion', {p_token:token}).then(err); },
       unirse: function(token, miembro, nombre){ return sb.rpc('unirse_viaje', {p_token:token, p_miembro:miembro||null, p_nombre:nombre||null}).then(err); },
       token: function(code){ return tokens[code] || null; },
