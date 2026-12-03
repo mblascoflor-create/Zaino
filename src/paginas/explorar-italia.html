@@ -18,6 +18,22 @@
 .visitas{margin:.35rem 0}.visitas p{font-size:.87rem;margin:.25rem 0}.visitas>li{border-color:var(--line)}.ciudad>button{margin-top:auto;align-self:start}
 .filtres fieldset{padding:0;border:0;margin:.45rem 0;display:flex;flex-wrap:wrap;gap:.45rem}.filtres legend{font-weight:700;margin-bottom:.3rem}.filtres fieldset button{min-height:44px;background:#fffcf4}.filtres fieldset button[aria-pressed=true]{background:var(--green)}
 @media(max-width:48rem){.hero{grid-template-columns:1fr}.hero figure{grid-row:1}}
+:root{--ink:#193957;--green:#193957;--paper:#fcf4e3;--line:#b8c2c6;--accent:#fa866c;background:var(--paper);color:var(--ink)}
+.marca{font-family:Georgia,serif;font-size:1.55rem}
+.hero h1,.piloto h2{color:inherit}.hero .etiqueta{color:#914437}
+.principal{background:var(--accent);color:var(--ink)}.principal:hover{background:#ffad98}
+.piloto{background:#e4eef2;border-color:var(--line);color:var(--ink);border-radius:.85rem}
+.dias>li{border-top-color:var(--line)}
+.ruta,.ciudad{border-radius:.85rem}
+.ciudad:has(button[aria-pressed=true]){outline:2px solid var(--ink);outline-offset:-2px;background:#edf3f3}
+.rutas .paradas a{padding:.15rem .4rem;background:#e4eef2;border-radius:.2rem}
+.hero figure,.ciudad figure{position:relative}
+.hero figcaption,.ciudad figcaption{position:absolute;inset:0 .25rem auto auto;margin:0;color:var(--ink);z-index:2}
+.ciudad figcaption{top:.6rem}
+.credito-foto summary{display:grid;place-items:center;min-height:36px;width:36px;padding:4px;list-style:none;border-radius:6px;margin-inline-start:auto}
+.credito-foto summary::-webkit-details-marker{display:none}
+.credito-foto svg{width:22px;height:22px;fill:#193957dd;stroke:#fcf4e3;stroke-width:1.55;stroke-linecap:round;border-radius:50%}
+.credito-foto p{margin:0;padding:.65rem .8rem;width:min(16rem,66vw);background:#fffbf2;border:1px solid var(--line);border-radius:.55rem;box-shadow:0 3px 14px #19395726}
 </style>
 <header><a class="marca" href="./"><img class="marca-z" src="icons/favicon.svg" alt="" width="30" height="30">Zaino</a><a href="#ciudades">Ver las ciudades</a></header>
 <main>

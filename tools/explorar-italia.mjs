@@ -75,7 +75,7 @@ function ficha(a, hoy) {
 
 function foto({path, alt, source, author, license, license_url, edicion}, tema) {
   const dibujo = tema ? `<span class="sello sello-${tema}" aria-hidden="true"><svg viewBox="0 0 48 42" fill="none"><path d="${motivos[tema]}"/></svg></span>` : '';
-  return `<figure><div class="retrato"><img src="fotos/${esc(path)}" alt="${esc(alt)}" ${tema ? 'loading="lazy" ' : ''}decoding="async">${dibujo}</div><figcaption>${accion(source, `${author} / Wikimedia Commons`)} · ${accion(license_url, license)}${edicion?' · '+esc(edicion):''}</figcaption></figure>`;
+  return `<figure><div class="retrato"><img src="fotos/${esc(path)}" alt="${esc(alt)}" ${tema ? 'loading="lazy" ' : ''}decoding="async">${dibujo}</div><figcaption><details class="credito-foto"><summary aria-label="Créditos de la foto"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5m0-8h.01"/></svg></summary><p>${accion(source, `${author} / Wikimedia Commons`)} · ${accion(license_url, license)}${edicion?' · '+esc(edicion):''}</p></details></figcaption></figure>`;
 }
 
 export function renderExplorador(template, lib, hoy = fechaItalia.format(new Date())) {

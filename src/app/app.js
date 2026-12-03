@@ -270,16 +270,16 @@ var FOTOS_PLAN = {
   'puglia-salento':'polignano-lama-monachile', 'veneto-venecia':'rialto-mercado',
 };
 function fotoSrc(id){ return typeof zainoDemoFotos!=='undefined' && zainoDemoFotos[id] || 'fotos/'+id+'.jpg'; }
-function fotoCredito(f, titulo){
+function fotoCredito(f){
   return '<a href="https://commons.wikimedia.org/wiki/File:'+f[1]+'" target="_blank" rel="noopener">'+
-    (titulo?esc(f[5]||f[0])+' · ':'')+esc(f[2])+' / Wikimedia Commons</a> · <a href="https://creativecommons.org/'+
+    esc(f[2])+' / Wikimedia Commons</a> · <a href="https://creativecommons.org/'+
     (f[3].startsWith('zero/')?'publicdomain/':'licenses/')+f[3]+'/" target="_blank" rel="noopener">Licencia CC</a>'+(f[4]?' · '+esc(f[4]):'');
 }
 function fotoZona(Z, eager){
   var f=FOTOS_ZONA[Z.id];
   if(!f) return '';
   return '<figure class="foto-zona"><img src="'+fotoSrc(Z.id)+'" alt="'+esc(f[0])+'" loading="'+(eager?'eager':'lazy')+
-    '" decoding="async"><figcaption>'+fotoCredito(f,eager)+'</figcaption></figure>';
+    '" decoding="async">'+infoFoto(f[0],fotoCredito(f))+'</figure>';
 }
 function fotoCiudad(id){
   var f=typeof FOTOS_IT!=='undefined' && FOTOS_IT[id];
@@ -287,6 +287,31 @@ function fotoCiudad(id){
   return {src:typeof zainoDemoFotos!=='undefined'&&zainoDemoFotos[f.path] || 'fotos/'+f.path, alt:f.alt,
     credito:'<a href="'+esc(f.source)+'" target="_blank" rel="noopener">'+esc(f.author)+'</a> · <a href="'+esc(f.license_url)+'" target="_blank" rel="noopener">'+esc(f.license)+'</a>'+(f.edicion?' · '+esc(f.edicion):'')};
 }
+function alFallarImagen(img, restaurar){
+  img.addEventListener('error', restaurar, {once:true});
+  if(img.complete && !img.naturalWidth) restaurar();
+}
+function infoFoto(titulo, credito){
+  return botonCreditos('<li>'+esc(titulo)+' · '+credito+'</li>');
+}
+function botonCreditos(items){
+  return '<span class="foto-info"><button type="button" class="foto-info-boton" aria-label="Créditos de las fotos" aria-haspopup="dialog">'+
+    '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5m0-8h.01"/></svg></button>'+
+    '<template><ul>'+items+'</ul></template></span>';
+}
+document.addEventListener('click',function(e){
+  var boton=e.target.closest('.foto-info-boton');
+  if(!boton) return;
+  var dialog=document.createElement('dialog');
+  dialog.className='creditos-foto';
+  dialog.setAttribute('aria-labelledby','creditos-foto-titulo');
+  dialog.innerHTML='<header><h2 id="creditos-foto-titulo">Créditos de las fotos</h2><button type="button" class="icb" aria-label="Cerrar créditos" autofocus>×</button></header>';
+  dialog.appendChild(boton.parentElement.querySelector('template').content.cloneNode(true));
+  dialog.querySelector('button').onclick=function(){ dialog.close(); };
+  dialog.addEventListener('close',function(){ dialog.remove(); });
+  document.body.appendChild(dialog);
+  dialog.showModal();
+});
 function destinosVisual(plan, Z){
   if(plan && (plan.tramos||[]).length) return plan.tramos.map(function(t){ return t.ciudad; });
   return Object.keys(CIUDADES_IT).filter(function(id){ return CIUDADES_IT[id].zona===Z.id; }).slice(0,1);
@@ -295,7 +320,7 @@ function planCabecera(t, Z){
   var ruta=destinosVisual(t.plan,Z), nombre=(t.plan.tramos||[]).map(function(x){ return x.nombre; }).join(' → ')||Z.corto;
   if(S.sub!=='resumen') return '<header class="viaje-editorial compacta"><div class="viaje-titulo"><p>'+esc(fechasTexto(t,agregado()))+'</p><h1 class="d">'+esc(nombre)+'</h1></div></header>';
   var fotos=ruta.slice(0,2).map(function(id){ var f=fotoCiudad(id); if(!f) return '';
-    return '<figure><img src="'+esc(f.src)+'" alt="'+esc(f.alt)+'" decoding="async"><figcaption>'+f.credito+'</figcaption></figure>';
+    return '<figure><img src="'+esc(f.src)+'" alt="'+esc(f.alt)+'" decoding="async">'+infoFoto(f.alt,f.credito)+'</figure>';
   }).filter(Boolean);
   return '<section class="viaje-editorial"><div class="viaje-titulo"><p>'+esc(fechasTexto(t,agregado()))+'</p><h1 class="d">'+esc(nombre)+'</h1></div>'+
     (fotos.length?'<div class="viaje-fotos'+(fotos.length===1?' una':'')+'">'+fotos.join('')+'</div>':'<div class="viaje-grabado" aria-hidden="true">'+ART.vista(Z,false)+'</div>')+'</section>';
@@ -304,8 +329,8 @@ function portadaRuta(){
   var lugares=[['venecia','Venecia','cultura'],['lecce','Lecce','historia'],['catania','Catania','naturaleza']];
   var collage=lugares.map(function(p){
     var f=fotoCiudad(p[0]);
-    return '<figure class="portada-ventana"><div class="portada-imagen">'+(f?'<img src="'+esc(f.src)+'" alt="'+esc(f.alt)+'" decoding="async" fetchpriority="'+(p[0]==='venecia'?'high':'auto')+'">':ILUS.grabado(p[2]))+'</div>'+
-      '<figcaption><strong>'+p[1]+'</strong>'+(f?'<span>'+f.credito+'</span>':'')+'</figcaption></figure>';
+    return '<figure class="portada-ventana"><div class="portada-imagen">'+(f?'<img src="'+esc(f.src)+'" alt="'+esc(f.alt)+'" decoding="async" fetchpriority="'+(p[0]==='venecia'?'high':'auto')+'">'+infoFoto(f.alt,f.credito):ILUS.grabado(p[2]))+'</div>'+
+      '<figcaption><strong>'+p[1]+'</strong></figcaption></figure>';
   }).join('');
   return '<aside class="portada-ruta" aria-label="Destinos de Italia"><div class="portada-collage">'+collage+'</div></aside>';
 }
@@ -452,15 +477,58 @@ function titulo(st){
   if(!st.t) return '';
   return '<h2 class="qt">'+esc(st.t.join(' '))+'</h2>'+(st.s?'<p class="qs">'+esc(st.s)+'</p>':'');
 }
+// Ejemplos reales de la edición italiana. En rutas con varios destinos se prioriza un motivo de la ruta.
+var EJEMPLOS_IT = {
+  mar:[['dibujo','polignano','puglia-salento'],['foto','amalfi'],['foto','sorrento'],['foto','rimini']],
+  naturaleza:[['foto','catania'],['foto','bolzano'],['foto','trento'],['dibujo','polignano','puglia-salento']],
+  montana:[['dibujo','dolomitas','dolomitas'],['foto','trento'],['dibujo','etna','sicilia']],
+  ciudad:[['dibujo','porticos','emilia-romana-gastronomica'],['dibujo','firenze','toscana'],['foto','milan'],['foto','torino'],['foto','lecce'],['foto','roma']],
+  arte:[['dibujo','botticelli','toscana'],['dibujo','mosaico','emilia-romana-gastronomica'],['foto','lecce']],
+  historia:[['dibujo','coliseo','roma'],['dibujo','pompeya','napoles'],['dibujo','matera','basilicata-matera'],['dibujo','trulli','puglia-salento']],
+  comida:[['dibujo','pasta','emilia-romana-gastronomica'],['dibujo','pizza','napoles']],
+  noche:[['dibujo','vinilo','emilia-romana-gastronomica']],
+  aventura:[['dibujo','sendero','costa-amalfitana'],['dibujo','dolomitas','dolomitas']],
+  calma:[['foto','la-spezia'],['foto','sorrento'],['foto','trento']],
+  postal:[['foto','venecia'],['foto','florencia'],['foto','matera'],['foto','orvieto'],['foto','bologna']],
+  mirador:[['foto','portada','emilia-romana-gastronomica'],['foto','bergamo'],['foto','matera']],
+  barrios:[['dibujo','porticos','emilia-romana-gastronomica'],['dibujo','canal','veneto-venecia'],['foto','perugia'],['dibujo','matera','basilicata-matera']],
+  barco:[['dibujo','canal','veneto-venecia'],['foto','amalfi'],['foto','la-spezia']],
+  escultura:[['dibujo','escultura','toscana'],['dibujo','mosaico','emilia-romana-gastronomica']]
+};
+function ejemploPregunta(tipo, destinos){
+  var lista=EJEMPLOS_IT[tipo]; if(!lista) return null;
+  var elegido=lista.find(function(e){ var ciudad=CIUDADES_IT[e[1]]; return destinos.includes(e[2]||(ciudad&&ciudad.zona)); })||lista[0];
+  if(elegido[0]==='dibujo') return {dibujo:ILUS.lugar(elegido[1]), texto:ILUS.motivoTitulo(elegido[1])};
+  var foto=fotoCiudad(elegido[1]);
+  return foto ? {foto:foto, texto:elegido[1]==='portada'?'Bolonia al atardecer':CIUDADES_IT[elegido[1]].nombre} : null;
+}
 function optsHtml(st, ans){
   var multi = st.tipo==='multi', sel = ans[st.id], cls = st.layout==='rows'?'one':(st.layout==='three'?'three':(st.layout==='duelo'?'duelo':''));
-  return '<div class="opts '+cls+'">'+st.opts.map(function(op){
+  var creditos=new Map(), visual=st.opts.some(function(op){ return op.ejemplo; });
+  var html=st.opts.map(function(op){
     var isOn = multi ? (sel||[]).indexOf(op.v)>-1 : sel===op.v;
-    return '<button type="button" class="opt'+(st.layout==='rows'?' row':'')+(isOn?' on':'')+'" data-v="'+esc(op.v)+'" aria-pressed="'+isOn+'"><span class="il'+(op.escena?' esc':'')+'">'+(op.escena?ILUS.svg(op.escena,{deco:true, recorte:true}):(op.svg||ART.q(op.art||'mapa')))+'</span><span><span class="tx"><span class="cap">'+esc(op.label)+'</span></span>'+(op.sub?'<br><span class="sb">'+esc(op.sub)+'</span>':'')+'</span></button>';
-  }).join('')+'</div>';
+    var ej=op.ejemplo&&ejemploPregunta(op.ejemplo,st.destinos||[]);
+    var arte=op.escena?ILUS.svg(op.escena,{deco:true, recorte:true}):(op.svg||ART.q(op.art||'mapa'));
+    var imagen='', pie='';
+    if(ej){
+      if(ej.foto){
+        creditos.set(ej.foto.src, '<li>'+esc(ej.foto.alt)+' · '+ej.foto.credito+'</li>');
+        imagen='<img class="opt-foto" src="'+esc(ej.foto.src)+'" alt="" decoding="async">';
+      } else arte=ej.dibujo;
+      pie='<span class="opt-lugar">'+esc(ej.texto)+'</span>';
+    }
+    return '<button type="button" class="opt'+(st.layout==='rows'?' row':'')+(isOn?' on':'')+'" data-v="'+esc(op.v)+'" aria-pressed="'+isOn+'"><span class="il'+(op.escena?' esc':'')+'">'+arte+imagen+'</span><span class="opt-copy"><span class="tx"><span class="cap">'+esc(op.label)+'</span></span>'+(op.sub?'<span class="sb">'+esc(op.sub)+'</span>':'')+pie+'</span></button>';
+  }).join('');
+  return (creditos.size?'<div class="opt-creditos">'+botonCreditos(Array.from(creditos.values()).join(''))+'</div>':'')+
+    '<div class="opts '+cls+(visual?' opciones-lugar':'')+'">'+html+'</div>';
 }
 function wireOpts(st){
   return function(el, ans, F){
+    $$('.opt-foto',el).forEach(function(img){ alFallarImagen(img,function(){
+      var pie=img.closest('button').querySelector('.opt-lugar');
+      if(pie) pie.remove();
+      img.remove();
+    }); });
     on('.opt','click',function(e,b){
       var v=b.dataset.v;
       if(st.tipo==='multi'){
@@ -669,14 +737,13 @@ function pasosPreguntas(t, a){
   }
   var mesConocido = fixedMes || ((a.meses||[]).length && (a.meses||[]).every(function(m){ return ENG.estacion(m)===ENG.estacion(a.meses[0]); }) ? a.meses[0] : 0);
   var est = ENG.estacion(mesConocido);
-  // Playa, montaña y ciudad llevan escena de paisaje (ILUS, de ChatGPT): son las tres opciones de «tipo de sitio» y así se
-  // distinguen de un vistazo de las de «qué hacer». `art` se queda para la pregunta «innegociable», que usa iconos.
-  var PRIOS = [{v:'playa', label:'Playa y mar', art:'mar', escena:'costa'}, {v:'naturaleza', label:'Naturaleza y rutas', art:'campo'}, {v:'montana', label:'Montaña', art:'montana', escena:'montana'}, {v:'ciudad', label:'Ciudad con vida', art:'ciudad', escena:'ciudad'},
-    {v:'cultura', label:'Historia y arte', art:'ruinas'}, {v:'gastronomia', label:'Comer bien', art:'trattoria'}, {v:'fiesta', label:'Fiesta', art:'fiesta'}, {v:'aventura', label:'Adrenalina', art:'cumbre'},
-    {v:'relax', label:'Descansar', art:'relax'}, {v:'postal', label:'Sitios de postal', art:'atardecer'}];
+  var destinos=t.destinos||[];
+  var PRIOS = [{v:'playa', label:'Playa y mar', art:'mar', ejemplo:'mar'}, {v:'naturaleza', label:'Naturaleza y rutas', art:'campo', ejemplo:'naturaleza'}, {v:'montana', label:'Montaña', art:'montana', ejemplo:'montana'}, {v:'ciudad', label:'Ciudad con vida', art:'ciudad', ejemplo:'ciudad'},
+    {v:'cultura', label:'Historia y arte', art:'ruinas', ejemplo:'arte'}, {v:'gastronomia', label:'Comer bien', art:'trattoria', ejemplo:'comida'}, {v:'fiesta', label:'Fiesta', art:'fiesta', ejemplo:'noche'}, {v:'aventura', label:'Adrenalina', art:'cumbre', ejemplo:'aventura'},
+    {v:'relax', label:'Descansar', art:'relax', ejemplo:'calma'}, {v:'postal', label:'Sitios de postal', art:'atardecer', ejemplo:'postal'}];
   if(est==='invierno' && !ZF) PRIOS = PRIOS.filter(function(x){ return x.v!=='playa'; });
   if(ZF){ var pz = ZF.perfil||{}; PRIOS = PRIOS.filter(function(x){ return (pz[x.v]||0)>=1 || x.v==='postal' || x.v==='gastronomia' || x.v==='relax'; }); }
-  L.push(paso_({id:'prioridades', tipo:'multi', max:3, bg:bg(), t: ZF ? ['En '+ZF.corto+',','¿qué es lo tuyo?'] : (SL ? ['Entre '+joinY(SL.map(function(z){ return z.corto; }))+',','¿qué te importa más?'] : ['¿Qué te importa','más del viaje?']), s:'Elige hasta tres. Pesan más que todo lo demás.', layout:'three', opts:PRIOS}));
+  L.push(paso_({id:'prioridades', tipo:'multi', max:3, bg:bg(), t: ZF ? ['En '+ZF.corto+',','¿qué es lo tuyo?'] : (SL ? ['Entre '+joinY(SL.map(function(z){ return z.corto; }))+',','¿qué te importa más?'] : ['¿Qué te importa','más del viaje?']), s:'Elige hasta tres. Las imágenes son ejemplos del tipo de plan.', layout:'three', destinos:destinos, opts:PRIOS}));
   if(!ZF && (a.prioridades||[]).length){
     var etq = {}; PRIOS.forEach(function(x){ etq[x.v]=x; });
     L.push(paso_({id:'innegociable', tipo:'single', bg:bg(), t:['¿Alguna','es innegociable?'], s:'Si la marcas, descarto los destinos que casi no la tienen y el grupo verá que para ti es innegociable. Úsalo solo si de verdad no viajarías sin eso.', layout:'rows',
@@ -692,15 +759,15 @@ function pasosPreguntas(t, a){
   var quiereNieve = a.nieve==='si' || (ZF && ZF.nieve && est2==='invierno');
   if(quiereNieve) L.push(paso_({id:'nieveAct', tipo:'single', bg:bg(), t:['En la nieve,','¿tú qué?'], s:'Cada uno lo suyo: así reparto los días.', layout:'three', opts:[
     {v:'esqui', label:'Esquiar', sub:'Pistas y remontes', art:'esqui'}, {v:'raquetas', label:'Raquetas', sub:'Andar por la nieve', art:'raquetas'}, {v:'trineo', label:'Trineo y risas', sub:'Sin saber esquiar', art:'trineo'}, {v:'relax', label:'Termas y chimenea', sub:'Nieve desde dentro', art:'relax'}]}));
-  if(quiereMar && est2!=='invierno') L.push(paso_({id:'playa', tipo:'single', bg:bg(), t:['¿Qué playa','es la tuya?'], layout:'three', opts:[
-    {v:'cala', label:'Cala escondida', sub:'Aunque haya que andar', art:'cala'}, {v:'lido', label:'Hamaca y chiringuito', sub:'Cómodo y sin líos', art:'lido'}, {v:'barco', label:'Desde un barco', sub:'Islas y cuevas', art:'barco'}]}));
-  if(quiereCiudad) L.push(paso_({id:'ciudad', tipo:'single', bg:bg(), t:['En una ciudad,','¿por dónde tiras?'], layout:'three', opts:[
-    {v:'museos', label:'Museos y arte', sub:'Los grandes, con entrada', art:'museo'}, {v:'barrios', label:'Perderme por barrios', sub:'Callejear sin mapa', art:'barrio'}, {v:'mercados', label:'Mercados y tiendas', sub:'Comer y curiosear', art:'mercado'}]}));
-  L.push(paso_({id:'momento', tipo:'single', bg:bg(), t:['¿Qué foto','subirías a stories?'], s:'Tu momento del viaje. Intento que salga.', layout:'three', opts:[
-    {v:'atardecer', label:'Atardecer en un mirador', art:'atardecer'}, {v:'cena', label:'Mesa larga comiendo', art:'trattoria'}, {v:'fiesta', label:'Bailando a las tres', art:'fiesta'},
-    {v:'cumbre', label:'Arriba del todo', art:'cumbre'}, {v:'agua', label:'Saltando al agua', art:'agua'}, {v:'ruinas', label:'Entre ruinas de 2.000 años', art:'ruinas'}]}));
-  L.push(paso_({id:'duelo2', tipo:'single', bg:bg(), t:['Una mañana libre:','¿qué prefieres?'], layout:'duelo', opts:[
-    {v:'museo', label:'Un museo de los buenos', art:'museo'}, {v:'mercado', label:'Un mercado y comer de pie', art:'mercado'}]}));
+  if(quiereMar && est2!=='invierno') L.push(paso_({id:'playa', tipo:'single', bg:bg(), t:['¿Qué playa','es la tuya?'], layout:'three', destinos:destinos, opts:[
+    {v:'cala', label:'Cala escondida', sub:'Aunque haya que andar', art:'cala', ejemplo:'mar'}, {v:'lido', label:'Hamaca y chiringuito', sub:'Cómodo y sin líos', art:'lido'}, {v:'barco', label:'Desde un barco', sub:'Islas y cuevas', art:'barco', ejemplo:'barco'}]}));
+  if(quiereCiudad) L.push(paso_({id:'ciudad', tipo:'single', bg:bg(), t:['En una ciudad,','¿por dónde tiras?'], layout:'three', destinos:destinos, opts:[
+    {v:'museos', label:'Museos y arte', sub:'Los grandes, con entrada', art:'museo', ejemplo:'arte'}, {v:'barrios', label:'Perderme por barrios', sub:'Callejear sin mapa', art:'barrio', ejemplo:'barrios'}, {v:'mercados', label:'Mercados y tiendas', sub:'Comer y curiosear', art:'mercado', ejemplo:'comida'}]}));
+  L.push(paso_({id:'momento', tipo:'single', bg:bg(), t:['¿Qué foto','te llevarías del viaje?'], s:'Tu momento del viaje. Intento que salga.', layout:'three', destinos:destinos, opts:[
+    {v:'atardecer', label:'Atardecer en un mirador', art:'atardecer', ejemplo:'mirador'}, {v:'cena', label:'Mesa larga comiendo', art:'trattoria', ejemplo:'comida'}, {v:'fiesta', label:'Bailando a las tres', art:'fiesta', ejemplo:'noche'},
+    {v:'cumbre', label:'Arriba del todo', art:'cumbre', ejemplo:'montana'}, {v:'agua', label:'Un baño junto al mar', art:'agua', ejemplo:'mar'}, {v:'ruinas', label:'Entre ruinas antiguas', art:'ruinas', ejemplo:'historia'}]}));
+  L.push(paso_({id:'duelo2', tipo:'single', bg:bg(), t:['Una mañana libre:','¿qué prefieres?'], layout:'duelo', destinos:destinos, opts:[
+    {v:'museo', label:'Un museo de los buenos', art:'museo', ejemplo:'escultura'}, {v:'mercado', label:'Un mercado y comer de pie', art:'mercado', ejemplo:'comida'}]}));
   L.push(paso_({id:'andar', tipo:'single', bg:bg(), t:['¿Cuánto','quieres andar?'], layout:'three', opts:[
     {v:'poco', label:'Lo justo', sub:'Paseos y transporte', art:'andar1'}, {v:'medio', label:'Rutas cortas', sub:'Un par de horas', art:'andar2'}, {v:'mucho', label:'Lo que haga falta', sub:'Senderos y subidas', art:'andar3'}]}));
   if(ZF && ZF.bases.length>1){
@@ -802,17 +869,19 @@ function swipeDeck(el, deck, a, F, Z){
   var pending = false;
   var host=$('#deck-host',el);
   function card(x){
-    var zz=Z || x._z, fotoId=x.id==='plaza-maggiore'?'bologna':(x.id==='oltrarno-atardecer'?'florencia':(FOTOS_PLAN[zz.id]===x.id?zz.id:null));
+    var zz=Z || x._z;
+    var fotoId=x.id==='plaza-maggiore'?'bologna':(FOTOS_PLAN[zz.id]===x.id?zz.id:null);
     var f=FOTOS_ZONA[fotoId];
     var ciudad=Object.keys(CIUDADES_IT).find(function(id){ var c=CIUDADES_IT[id]; return c.zona===zz.id && c.base===x.base; }) || Object.keys(CIUDADES_IT).find(function(id){ return CIUDADES_IT[id].zona===zz.id && typeof FOTOS_IT!=='undefined' && FOTOS_IT[id]; });
     var ciudadNombre=ciudad&&CIUDADES_IT[ciudad].nombre, mismoLugar=ciudadNombre&&ENG.norm(x.donde)===ENG.norm(ciudadNombre);
-    var lugar=!f&&ciudad?fotoCiudad(ciudad):null; // como ayer: siempre hay foto; si el plan no es en esa ciudad, el pie lo dice
-    var media=f?{src:fotoSrc(fotoId),alt:f[0],credito:fotoCredito(f,false)}:lugar;
-    var tipo=ILUS.tema(x);
+    var motivo=ILUS.motivo(x), tipo=ILUS.tema(x);
+    var lugar=!f&&!motivo&&mismoLugar?fotoCiudad(ciudad):null;
+    var media=f?{src:fotoSrc(fotoId),alt:f[0],credito:fotoCredito(f)}:lugar;
     return '<article class="sw"><figure class="sw-media"><div class="top-il">'+
-      '<div class="sw-landscape">'+ILUS.grabado(tipo)+'</div>'+ILUS.sello(tipo)+
-      (media?'<img class="sw-photo" src="'+esc(media.src)+'" alt="'+esc(media.alt)+'" decoding="async" draggable="false">':'')+'</div>'+
-      (media?'<figcaption class="sw-credit">'+(lugar?esc((mismoLugar?'Vista de ':'Foto de la zona: ')+ciudadNombre)+' · ':'')+media.credito+'</figcaption>':'')+'</figure>'+
+      '<div class="sw-landscape">'+(motivo?ILUS.lugar(motivo):ILUS.grabado(tipo))+'</div>'+ILUS.sello(tipo)+
+      (media?'<img class="sw-photo" src="'+esc(media.src)+'" alt="'+esc(media.alt)+'" decoding="async" draggable="false">'+infoFoto(media.alt,media.credito):'')+
+      (lugar?'<span class="sw-contexto">Vista de '+esc(ciudadNombre)+'</span>':'')+'</div>'+
+      (motivo?'<figcaption class="sw-caption"'+(media?' hidden':'')+'>Ilustración · '+esc(ILUS.motivoTitulo(motivo))+'</figcaption>':'')+'</figure>'+
       '<span class="stamp st-l">ME GUSTA</span><span class="stamp st-r">PASO</span><span class="stamp st-s">IMPRESCINDIBLE</span>'+
       '<div class="in"><div class="sw-meta">'+esc(zz.corto)+(x.donde&&x.donde!==zz.corto?' · '+esc(x.donde):'')+'</div>'+
       '<h3>'+esc(x.nombre)+'</h3>'+(x.descripcion?'<p>'+esc(x.descripcion)+'</p>':'')+
@@ -829,9 +898,12 @@ function swipeDeck(el, deck, a, F, Z){
       '</p></div>';
     var c = $('.sw', host), foto=$('.sw-photo', c);
     if(foto){
-      function sinFoto(){ foto.remove(); var credito=$('.sw-credit',c); if(credito) credito.remove(); }
-      foto.addEventListener('error', sinFoto);
-      if(foto.complete && !foto.naturalWidth) sinFoto();
+      alFallarImagen(foto,function(){
+        foto.remove();
+        $('.foto-info',c).remove();
+        var contexto=$('.sw-contexto',c); if(contexto) contexto.remove();
+        var pie=$('.sw-caption',c); if(pie) pie.hidden=false;
+      });
     }
     var deshacer=$('#sw-deshacer', host);
     if(deshacer) deshacer.onclick=function(){
@@ -873,7 +945,7 @@ function swipeDeck(el, deck, a, F, Z){
   }
   function volar(c,dir){ if(pending) return; pending=true; c.style.transition='transform .28s ease-out, opacity .28s'; c.style.transform = dir==='l'?'translate(-130%,30px) rotate(-18deg)':(dir==='r'?'translate(130%,30px) rotate(18deg)':'translateY(-130%)'); c.style.opacity='0'; setTimeout(function(){ if(host.isConnected) decidir(dir); },220); }
   function drag(c, done){ var sx=0, sy=0, dx=0, dy=0, act=false, id=null; var sl=c.querySelector('.st-l'), sr=c.querySelector('.st-r'), ss=c.querySelector('.st-s');
-    c.addEventListener('pointerdown', function(e){ if(e.button!==0 || e.target.closest('summary,a') || pending) return; act=true; id=e.pointerId; sx=e.clientX; sy=e.clientY; try{ c.setPointerCapture(id); }catch(er){} });
+    c.addEventListener('pointerdown', function(e){ if(e.button!==0 || e.target.closest('button,summary,a') || pending) return; act=true; id=e.pointerId; sx=e.clientX; sy=e.clientY; try{ c.setPointerCapture(id); }catch(er){} });
     c.addEventListener('pointermove', function(e){ if(!act) return; dx=e.clientX-sx; dy=e.clientY-sy; c.style.transform='translate('+dx+'px,'+dy+'px) rotate('+(dx/16)+'deg)'; sl.style.opacity=dx>0?Math.min(1,dx/90):0; sr.style.opacity=dx<0?Math.min(1,-dx/90):0; ss.style.opacity=(dy<0&&-dy>Math.abs(dx))?Math.min(1,-dy/80):0; });
     function up(){ if(!act) return; act=false; if(dy<-80 && -dy>Math.abs(dx)) volar(c,'u'); else if(dx>90) volar(c,'r'); else if(dx<-90) volar(c,'l'); else { c.style.transition='transform .2s'; c.style.transform=''; sl.style.opacity=sr.style.opacity=ss.style.opacity=0; setTimeout(function(){ c.style.transition=''; },200); } dx=dy=0; }
     c.addEventListener('pointerup', up); c.addEventListener('pointercancel', function(){ act=false; dx=dy=0; c.style.transform=''; sl.style.opacity=sr.style.opacity=ss.style.opacity=0; }); }
@@ -1005,8 +1077,7 @@ function fichaPropuesta(t, p, res, me, soyJefe){
   var c = textoCoste(p.coste), conf = ZCONF.estado(res);
   var h = '<article class="prop card'+(conf.pocas?' prop-pocas':'')+'" data-prop="'+esc(p.zona)+'">';
   var ciudad=destinosVisual(null,Z)[0], foto=fotoCiudad(ciudad);
-  h += '<div class="prop-il" style="background:'+Z.bg+'">'+(foto?'<img src="'+esc(foto.src)+'" alt="'+esc(foto.alt)+'" loading="lazy" decoding="async">':ART.vista(Z,false))+'<span class="prop-tipo">'+ART.q(ICON_TIPO[p.tipo]||'mapa')+esc(p.titulo)+'</span></div>';
-  if(foto) h += '<p class="prop-credit">'+esc(CIUDADES_IT[ciudad].nombre)+' · '+foto.credito+'</p>';
+  h += '<div class="prop-il" style="background:'+Z.bg+'">'+(foto?'<img src="'+esc(foto.src)+'" alt="'+esc(foto.alt)+'" loading="lazy" decoding="async">'+infoFoto(foto.alt,foto.credito):ART.vista(Z,false))+'<span class="prop-tipo">'+ART.q(ICON_TIPO[p.tipo]||'mapa')+esc(p.titulo)+'</span></div>';
   h += '<div class="stack prop-contenido"><div class="prop-resumen"><div><h3 class="d">'+esc(p.nombre)+'</h3><p class="a">'+esc(p.lema||'')+'</p></div><div class="prop-encaje"><div class="pct'+(conf.pocas?' prov':'')+'" aria-label="'+(conf.pocas?'Compatibilidad orientativa del '+p.compat+' por ciento. '+conf.hechos+' de '+conf.total+' han respondido':'Compatibilidad del grupo: '+p.compat+' por ciento')+'">'+conf.prefijo+p.compat+'<small>%</small></div><span aria-hidden="true">Encaje del grupo</span></div></div>';
   if(conf.pocas) h += '<p class="pct-nota">'+esc(conf.nota)+'</p>';
   h += '<div class="meter"><i style="width:'+p.compat+'%"></i></div>';
@@ -1611,18 +1682,18 @@ async function dibujarTarjeta(cv, Z, t, A){
   var spec = ENG.postalSpec(t.plan, Z, modo, t, foto);
   var ctx=cv.getContext('2d'); var W=1080, H=1920;
   var serif='Georgia, serif', mono='"IBM Plex Mono", monospace';
-  var verde='#193d30', papel='#fbf1de', terracota='#8b412e';
+  var tinta=MARCA.C.tinta, papel=MARCA.C.papel, terracota='#8b412e';
   var yFoto=492, altoFoto=modo==='portada'?725:504;
   function texto(s,x,y,tam,familia,color,ancho){ ctx.font='700 '+tam+'px '+familia; ctx.fillStyle=color; ctx.fillText(s,x,y,ancho); }
   function parrafo(s,x,y,tam,ancho,max){
-    ctx.font='400 '+tam+'px '+serif; ctx.fillStyle=verde;
+    ctx.font='400 '+tam+'px '+serif; ctx.fillStyle=tinta;
     var lines=['']; String(s).split(/\s+/).forEach(function(word){
       var i=lines.length-1, siguiente=lines[i]?lines[i]+' '+word:word;
       if(lines[i]&&ctx.measureText(siguiente).width>ancho) lines.push(word); else lines[i]=siguiente;
     });
     lines.slice(0,max).forEach(function(line,i){ ctx.fillText(line+(i===max-1&&lines.length>max?'…':''),x,y+i*tam*1.16,ancho); });
   }
-  ctx.fillStyle=verde;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=tinta;ctx.fillRect(0,0,W,H);
   ctx.fillStyle=papel;rr(ctx,42,122,996,1672,28);ctx.fill();
   ctx.strokeStyle='#ad8865';ctx.lineWidth=2;ctx.strokeRect(66,148,948,1620);
   texto(spec.etiqueta,104,245,30,mono,terracota,870);
@@ -1635,7 +1706,7 @@ async function dibujarTarjeta(cv, Z, t, A){
   if(im){ var escala=Math.max(900/im.width,altoFoto/im.height), w=im.width*escala,h=im.height*escala; ctx.drawImage(im,90+(900-w)/2,yFoto+(altoFoto-h)/2,w,h); }
   ctx.restore();
   var yContenido=yFoto+altoFoto+92;
-  if(acreditada) texto(spec.foto.autor+' · Wikimedia Commons · '+spec.foto.licencia,104,yFoto+altoFoto+36,23,mono,verde,872);
+  if(acreditada) texto(spec.foto.autor+' · Wikimedia Commons · '+spec.foto.licencia,104,yFoto+altoFoto+36,23,mono,tinta,872);
   if(modo==='portada'||!spec.momentos.length){
     parrafo(cap(spec.lema),104,yContenido+30,52,872,4);
   }else{
@@ -1647,7 +1718,7 @@ async function dibujarTarjeta(cv, Z, t, A){
     });
   }
   try{ var marcaImg=await cargarImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(MARCA.simbolo()));ctx.drawImage(marcaImg,104,1604,64,64); }catch(e){}
-  texto(spec.marca,185,1649,34,serif,verde,790);
+  texto(spec.marca,185,1649,34,serif,tinta,790);
 }
 function rr(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 function guardarImagen(cv, Z){
