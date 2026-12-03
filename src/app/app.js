@@ -1483,7 +1483,7 @@ function subDias(t, Z, A){
       var contexto=(a&&a.descripcion)||s.descripcion;
       h += '<div class="slot'+cls+(s===destacado?' agenda-destacado':'')+(s.editado?' edited':'')+'" data-parada="'+esc(s.k)+'"><details class="agenda-slot" id="'+detalleId+'"'+(a&&a.detalle&&s.k==='act'?' open':'')+'>'+
         '<summary><span class="agenda-slot-hora">'+esc(hora||mom)+'</span><strong>'+esc(s.nombre)+'</strong>'+
-        (a&&a.reserva?'<span class="pill warn">Requiere reserva</span>':'')+(contexto?'<span class="agenda-contexto">'+esc(contexto)+'</span>':'')+'</summary><div class="agenda-slot-body">'+(a&&a.detalle?'<p class="agenda-detalle">'+esc(a.detalle)+'</p>':'')+
+        (a&&a.reserva?'<span class="pill warn">Requiere reserva</span>':'')+(contexto?'<span class="agenda-contexto">'+esc(contexto)+'</span>':'')+'</summary><div class="agenda-slot-body">'+(a&&a.detalle?'<p class="agenda-detalle">'+esc(a.detalle)+'</p>':'')+(a?'<div class="row wrap agenda-enlaces" style="gap:6px;margin:4px 0 8px">'+(ITINERARIO.web((ITINERARIO.detalle(a)||{}).enlace)&&!/google\./.test(ITINERARIO.detalle(a).enlace)?'<a class="pill" target="_blank" rel="noopener" href="'+esc(ITINERARIO.detalle(a).enlace)+'">Web oficial</a>':'')+ITINERARIO.masEnlaces(a, Z.id).map(function(e){ return '<a class="pill" target="_blank" rel="noopener" href="'+esc(e.u)+'">'+esc(/Tripadvisor/.test(e.t)?'Tripadvisor':'Civitatis')+'</a>'; }).join('')+(ENG.enlaceSeguro(a.maps)?'<a class="pill" target="_blank" rel="noopener" href="'+esc(a.maps)+'">Google Maps</a>':'')+'</div>':'')+
         (EDITABLE[s.k]?'<details class="slot-edit"><summary>Editar parada</summary><span class="ed">'+
           (si>0&&EDITABLE[d.slots[si-1].k]?'<button class="btn xs ghost" data-mover="'+di+'.'+si+'.-1" aria-label="Subir">↑</button>':'')+
           (si<d.slots.length-1&&EDITABLE[d.slots[si+1].k]?'<button class="btn xs ghost" data-mover="'+di+'.'+si+'.1" aria-label="Bajar">↓</button>':'')+
@@ -1514,6 +1514,7 @@ function subDias(t, Z, A){
               x.fuentes.map(function(url){ return '<a class="ext" href="'+esc(url)+'" target="_blank" rel="noopener">Fuente</a>'; }).join('');
           }).join('')+'</details>';
         }
+        if(s.k==='comida'){ var lugarC=s.lugar || (bd?bd.nombre:'') || d.lugar || ''; h += '<div class="row wrap agenda-enlaces" style="gap:6px;margin:4px 0 8px"><a class="pill" target="_blank" rel="noopener" href="https://www.tripadvisor.es/Search?q='+encodeURIComponent(String(s.nombre).split(' / ')[0]+' '+lugarC)+'">Dónde comerlo en Tripadvisor</a></div>'; }
         if(s.maps && !s.tren) h += '<div class="lk"><a class="ext map" target="_blank" rel="noopener" href="'+esc(s.maps)+'">'+(s.k==='comida'?'Dónde comer cerca':(s.k==='llegada'||s.k==='vuelta'||s.k==='traslado'?'Ruta':'Mapa'))+'</a></div>';
       }
       if(s.por_que) h += '<span class="why'+(s.de?' de':'')+'">'+(s.de?'<span class="av xs">'+esc(inicial(s.de))+'</span>':'')+esc(s.por_que)+'</span>';
