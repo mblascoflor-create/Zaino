@@ -220,11 +220,11 @@ def main():
         ok(len(ints)==3 and 'Mar' not in ints, 'La organizadora quita a alguien y desaparece del grupo', ints)
         # 7. Leo responde → ya no es provisional; Leo se va y vuelve a serlo… (probamos solo el primer paso)
         cL, L = entrar(b, token, 'Leo'); logL = []; RG.answer(L, P['Leo'], logL)
-        ok('afinar' in logL and 'momento' not in logL and 'nota' not in logL and logL.index('afinar') <= 11,
-           'Cuestionario corto: Leo ve la puerta «Afinar» tras ~10 pantallas y puede terminar sin las opcionales', logL)
+        ok('afinar' not in logL and all(s in logL for s in ('momento','andar','noche','ritmo','comida','nota')),
+           'Leo recorre todas las preguntas aplicables antes de guardar', logL)
         dumpL = (lambda d: d.get('docs', d))(L.evaluate("window.__mock.dump()"))
         ok(any(k.startswith('viajes2/%s/resp/' % code) and '"done": true' in json.dumps(v) and 'Leo' in json.dumps(v) for k, v in dumpL.items()),
-           'Terminar en la puerta «Afinar» guarda las respuestas como hechas')
+           'Terminar el cuestionario guarda las respuestas como hechas')
         abrir(A, code); A.wait_for_timeout(2000)
         ok('Con todo el grupo' in A.text_content('body'), 'Cuando responde todo el grupo, las propuestas dejan de ser provisionales')
         props = A.locator('.prop h3').all_inner_texts(); ok(len(props) >= 2 and len(set(props)) == len(props), 'Salen varias propuestas distintas', props)

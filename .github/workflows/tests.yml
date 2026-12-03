@@ -1,5 +1,5 @@
 name: tests
-on: [pull_request, push]
+on: [pull_request, push, workflow_dispatch]
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -10,3 +10,33 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: ZAINO_PROD=1 npm run build
+
+  supabase:
+    name: Guardado de viaje en Supabase aislado
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: supabase/setup-cli@v3
+        with: { version: '2.122.1' }
+      - name: Compilar Zaino y preparar Chromium
+        run: |
+          npm run build
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+      - name: Iniciar Supabase local con las migraciones y el motor de este PR
+        run: |
+          supabase start
+          supabase functions serve motor > "$RUNNER_TEMP/zaino-motor.log" 2>&1 &
+      - name: Reabrir, exportar y recuperar el viaje en otro navegador
+        run: python tests/e2e/supabase_local.py
+      - name: Mostrar el registro del motor en caso de fallo
+        if: failure()
+        run: cat "$RUNNER_TEMP/zaino-motor.log" 2>/dev/null || true

@@ -79,6 +79,17 @@ DB.viajes[0].data.plan.editado = true; DB.viajes[0].data.plan.resto_viejo = 1;
 await llamar('motor', 'tok-ana', { code: 'ABC234', accion: 'planear', zona: res.propuestas[1].zona });
 ok(DB.viajes[0].data.plan.editado === false && !('resto_viejo' in DB.viajes[0].data.plan), 'al rehacer el plan se sustituye entero (no quedan restos del anterior)');
 
+const viajeAnterior = structuredClone(DB.viajes[0].data);
+const viajeMulti = DB.viajes[0].data;
+viajeMulti.fechas = { modo: 'fijas', inicio: '2027-05-07', fin: '2027-05-09' };
+const rutaMulti = (diasBolonia: number) => ({ code: 'ABC234', accion: 'planear', tramos: [{ ciudad: 'bologna', dias: diasBolonia }, { ciudad: 'florencia', dias: 1 }] });
+x = await llamar('motor', 'tok-ana', rutaMulti(2));
+const planGuardado = JSON.stringify(DB.viajes[0].data.plan);
+ok(x.status === 200 && DB.viajes[0].data.plan.dias.length === 3 && DB.viajes[0].data.plan.tramos.length === 2, 'Bolonia → Florencia se guarda con tres días y dos tramos');
+x = await llamar('motor', 'tok-ana', rutaMulti(3));
+ok(x.status === 400 && (await x.json()).error === 'dias_no_cuadran_con_fechas' && JSON.stringify(DB.viajes[0].data.plan) === planGuardado, 'se rechaza un cuarto día sin sustituir el plan guardado');
+DB.viajes[0].data = viajeAnterior;
+
 /* ---------- zaino-ia ---------- */
 x = await llamar('ia', 'tok-pol', { code: 'ABC234', pregunta: 'hola' }); ok((await x.json()).disponible === false, 'sin clave de IA: responde que no está disponible (sin gastar)');
 Deno.env.set('LLM_PROVIDER', 'anthropic'); Deno.env.set('LLM_MODEL', 'modelo-de-prueba'); Deno.env.set('LLM_API_KEY', 'clave-falsa');

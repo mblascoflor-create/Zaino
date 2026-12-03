@@ -6,7 +6,8 @@
 import { PGlite } from 'npm:@electric-sql/pglite@0.5.16';
 import { pgcrypto } from 'npm:@electric-sql/pglite@0.5.16/contrib/pgcrypto';
 const PUERTO = Number(Deno.args[0] ?? 54330);
-const RAIZ = new URL('..', import.meta.url).pathname;
+import { fileURLToPath } from 'node:url';
+const RAIZ = fileURLToPath(new URL('..', import.meta.url));
 const SERVICE = 'sb_secret_simulada', ANON = 'sb_publishable_simulada';
 
 /* ---------- base de datos ---------- */

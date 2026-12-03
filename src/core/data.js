@@ -91,3 +91,46 @@ var GEO = {
   BRI:[41.14,16.76], BDS:[40.66,17.95], GOA:[44.41,8.84], MXP:[45.63,8.72], PEG:[43.10,12.51], BLQ:[44.53,11.29], RMI:[44.02,12.61], TRN:[45.20,7.65], BGY:[45.67,9.70],
   SUF:[38.91,16.24], REG:[38.07,15.65], CRV:[39.00,17.08], LIN:[45.45,9.28], TRS:[45.83,13.47], AOI:[43.62,13.36], PSR:[42.43,14.18]
 };
+
+/* ===== Ciudades y corredores de Italia (propuesta editorial, revisión 2026-12-02) =====
+   Cada ciudad apunta a una zona y a una base real de la biblioteca. Los corredores son rutas SUGERIDAS por el
+   equipo (orden geográfico razonable); no son horarios ni disponibilidad de nadie. */
+var CIUDADES_IT = {
+  bologna:{nombre:'Bolonia', zona:'emilia-romana-gastronomica', base:'bologna'}, modena:{nombre:'Módena', zona:'emilia-romana-gastronomica', base:'modena'},
+  rimini:{nombre:'Rímini', zona:'emilia-romana-gastronomica', base:'rimini'}, florencia:{nombre:'Florencia', zona:'toscana', base:'florencia'},
+  siena:{nombre:'Siena', zona:'toscana', base:'siena'}, pisa:{nombre:'Pisa', zona:'toscana', base:'pisa'},
+  roma:{nombre:'Roma', zona:'roma', base:'centro'}, napoles:{nombre:'Nápoles', zona:'napoles', base:'napoles'},
+  sorrento:{nombre:'Sorrento', zona:'costa-amalfitana', base:'sorrento'}, amalfi:{nombre:'Amalfi', zona:'costa-amalfitana', base:'amalfi'},
+  salerno:{nombre:'Salerno', zona:'costa-amalfitana', base:'salerno'}, venecia:{nombre:'Venecia', zona:'veneto-venecia', base:'venecia'},
+  padua:{nombre:'Padua', zona:'veneto-venecia', base:'padua'}, verona:{nombre:'Verona', zona:'veneto-venecia', base:'verona'},
+  milan:{nombre:'Milán', zona:'lombardia-milan', base:'milan-centro'}, bergamo:{nombre:'Bérgamo', zona:'lombardia-milan', base:'bergamo'},
+  torino:{nombre:'Turín', zona:'piamonte', base:'torino'}, genova:{nombre:'Génova', zona:'liguria-cinque-terre', base:'genova'},
+  'la-spezia':{nombre:'La Spezia', zona:'liguria-cinque-terre', base:'la-spezia'}, trento:{nombre:'Trento', zona:'trento', base:'trento'},
+  bolzano:{nombre:'Bolzano', zona:'dolomitas', base:'bolzano'}, trieste:{nombre:'Trieste', zona:'friuli-venezia-giulia', base:'trieste'},
+  perugia:{nombre:'Perugia', zona:'umbria', base:'perugia'}, orvieto:{nombre:'Orvieto', zona:'umbria', base:'orvieto'},
+  ancona:{nombre:'Ancona', zona:'marcas', base:'ancona'}, bari:{nombre:'Bari', zona:'puglia-salento', base:'bari'},
+  lecce:{nombre:'Lecce', zona:'puglia-salento', base:'lecce'}, matera:{nombre:'Matera', zona:'basilicata-matera', base:'matera'},
+  palermo:{nombre:'Palermo', zona:'sicilia', base:'palermo'}, catania:{nombre:'Catania', zona:'sicilia', base:'catania'}
+};
+var CORREDORES = [
+  {id:'emilia-toscana', nombre:'Bolonia y Toscana', ciudades:['modena','bologna','florencia','siena','pisa']},
+  {id:'veneto-lombardia', nombre:'Venecia a Milán', ciudades:['venecia','padua','verona','bergamo','milan']},
+  {id:'noroeste', nombre:'Turín, Milán y la costa de Liguria', ciudades:['torino','milan','genova','la-spezia','pisa']},
+  {id:'nordeste', nombre:'Alpes del este y Adriático norte', ciudades:['trieste','venecia','verona','trento','bolzano']},
+  {id:'centro', nombre:'Roma y el corazón de Italia', ciudades:['florencia','siena','orvieto','perugia','roma']},
+  {id:'adriatico', nombre:'Costa Adriática', ciudades:['bologna','rimini','ancona','bari','lecce']},
+  {id:'tirreno-sur', nombre:'Roma y la costa de Nápoles', ciudades:['roma','napoles','sorrento','amalfi','salerno']},
+  {id:'sur-interior', nombre:'Nápoles, Matera y Puglia', ciudades:['napoles','matera','bari','lecce']},
+  {id:'sicilia', nombre:'Sicilia', ciudades:['palermo','catania']}
+];
+/* Trayectos en tren con datos comprobados. Solo entra un par si hay fuente consultada; el resto sale como «sin horario verificado».
+   precio.tipo 'variable': el operador publica solo «desde X €» según fecha y plaza, así que la app NO enseña importe (ver ENG.estadoPrecio). */
+var TRAMOS_TREN = {
+  'bologna|florencia':{desde:'Bologna Centrale', hasta:'Firenze Santa Maria Novella', km:91, min:37, max:38,
+    nota:'Tren de alta velocidad directo (Frecciarossa e Italo).', consultado:'2026-12-02',
+    consulta:'https://biglietti.italotreno.com/en/booking/ricerca-treni?dsc=SMN&osc=BC_',
+    operadores:[{nombre:'Trenitalia', url:'https://www.trenitalia.com/'}, {nombre:'Italo', url:'https://www.italotreno.com/it/destinazioni-orari/treni-bologna-firenze'}],
+    fuentes:[{titulo:'Italo · trenes Bolonia–Florencia (91 km, 37 min)', url:'https://www.italotreno.com/it/destinazioni-orari/treni-bologna-firenze'},
+             {titulo:'e656 · enlaces directos Bolonia C.le–Florencia S.M.N. (37–38 min)', url:'https://www.e656.net/orario/collegamenti/bologna_c_le_av/firenze_santa_maria_novella.html'}],
+    precio:{tipo:'variable', referencia:'Italo anuncia «desde 9,90 €» (según fecha y plaza)', fuente:'https://www.italotreno.com/it/destinazioni-orari/treni-bologna-firenze', fecha_consulta:'2026-12-02'}}
+};

@@ -2,7 +2,10 @@
 //   node tools/build.mjs            → dist/ (para Cloudflare Pages / Netlify) + supabase/functions/_shared/*
 // No necesita dependencias: solo Node 18+.
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
-const H = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+import { fileURLToPath } from 'node:url';
+import { renderExplorador } from './explorar-italia.mjs';
+import { visitas, descubrimientos } from '../biblioteca/visitas-it.mjs';
+const H = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rd = f => fs.readFileSync(path.join(H, f), 'utf8');
 const OUT = path.join(H, 'dist');
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
@@ -16,7 +19,9 @@ fs.writeFileSync(path.join(H, 'supabase/functions/_shared/zaino-core.mjs'),
 fs.copyFileSync(path.join(H, 'public/biblioteca.json'), path.join(H, 'supabase/functions/_shared/biblioteca.json'));
 
 // 2. Bundle del navegador
-const js = [nucleo, rd('src/core/art.js'), rd('src/app/ilustraciones.js'), rd('src/app/marca.js'), rd('src/app/store.js'), rd('src/app/cola.js'), rd('src/app/confianza.js'), rd('src/app/almacen.js'), rd('src/app/app.js')].join('\n;\n');
+const fichas = Object.values(visitas).concat(Object.values(descubrimientos).flat());
+const editorial = 'var FOTOS_IT='+rd('biblioteca/fotos-it.json')+';var VISITAS_IT='+JSON.stringify(Object.fromEntries(fichas.map(v=>[v.id,v])));
+const js = [nucleo, editorial, rd('src/core/art.js'), rd('src/app/ilustraciones.js'), rd('src/app/marca.js'), rd('src/app/store.js'), rd('src/app/cola.js'), rd('src/app/confianza.js'), rd('src/app/almacen.js'), rd('src/app/itinerario.js'), rd('src/app/app.js')].join('\n;\n');
 fs.writeFileSync(path.join(OUT, 'app.js'), '/* Zaino ' + VERSION + ' */\nvar ZAINO_VERSION = ' + JSON.stringify(VERSION) + ';\n' + js);
 execFileSync(process.execPath, ['--check', path.join(OUT, 'app.js')]);
 
@@ -48,11 +53,15 @@ cp('public/fotos', 'fotos');
 cp('public/fonts', 'fonts'); // fuentes propias (OFL), sin pedir nada a Google
 cp('src/app/local-db.js', 'local-db.js');
 // config.js: si existe public/config.js (el tuyo, con tus claves públicas) se usa; si no, la plantilla vacía (modo prueba)
-cp(fs.existsSync(path.join(H, 'public/config.js')) ? 'public/config.js' : (process.env.ZAINO_PROD || process.env.WORKERS_CI || process.env.CF_PAGES) ? 'config.produccion.js' : 'config.ejemplo.js', 'config.js');
+cp(fs.existsSync(path.join(H, 'public/config.js')) ? 'public/config.js' : process.env.WORKERS_CI_BRANCH === 'oficina/claude-italia' ? 'config.beta.js' : (process.env.ZAINO_PROD || process.env.WORKERS_CI || process.env.CF_PAGES) ? 'config.produccion.js' : 'config.ejemplo.js', 'config.js');
 // Páginas guía (SEO): src/paginas/<nombre>.html → dist/<nombre>.html, con su FAQ (<nombre>.faq.json) en HTML y en JSON-LD
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const PAGINAS = fs.readdirSync(path.join(H, 'src/paginas')).filter(f => f.endsWith('.html'));
 for (const f of PAGINAS) {
+  if (f === 'explorar-italia.html') {
+    fs.writeFileSync(path.join(OUT, f), renderExplorador(rd('src/paginas/' + f), JSON.parse(rd('public/biblioteca.json'))));
+    continue;
+  }
   const faqF = path.join(H, 'src/paginas', f.replace(/\.html$/, '.faq.json'));
   const faq = fs.existsSync(faqF) ? JSON.parse(fs.readFileSync(faqF, 'utf8')) : [];
   const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage',
