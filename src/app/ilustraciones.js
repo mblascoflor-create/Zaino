@@ -131,6 +131,19 @@ var ILUS = (function(){
   };
   function motivo(plan){ return POR_PLAN[plan.id] || null; }
   function motivoTitulo(id){ return LUGARES[id] ? LUGARES[id].titulo : ''; }
+  var CUADROS = {
+    porticos:['porticos','Pórticos de Bolonia'],
+    archiginnasio:['porticos','Pórticos de Bolonia'],
+    botticelli:['florencia','Una logia florentina'],
+    escultura:['florencia','Una logia florentina'],
+    firenze:['florencia','Una logia florentina'],
+    dolomitas:['dolomitas','Tre Cime · Dolomitas'],
+    polignano:['polignano','Lama Monachile · Polignano a Mare']
+  };
+  function cuadro(id){
+    var c=CUADROS[id];
+    return c ? {src:'fotos/arte-it/'+c[0]+'.webp', titulo:c[1]} : null;
+  }
   function lugar(id){
     var m=LUGARES[id]; if(!m) return '';
     return '<svg class="grabado-lugar" data-motivo="'+id+'" viewBox="0 0 320 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" style="--m-color:'+m.color+'">'+
@@ -148,5 +161,5 @@ var ILUS = (function(){
   }
   function titulo(nombre){ return E[nombre] ? E[nombre].t : ''; }
   return {svg: svg, titulo: titulo, nombres: Object.keys(E), tema:tema, sello:sello, grabado:grabado,
-    motivo:motivo, motivoTitulo:motivoTitulo, lugar:lugar};
+    motivo:motivo, motivoTitulo:motivoTitulo, lugar:lugar, cuadro:cuadro};
 })();

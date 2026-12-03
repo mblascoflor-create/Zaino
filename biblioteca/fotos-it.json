@@ -406,5 +406,59 @@
     "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
     "license": "CC BY-SA 2.0",
     "edicion": "Tamaño y encuadre adaptados"
+  },
+  "plan-zona-cerdena": {
+    "path": "planes-it/zona-cerdena.webp",
+    "alt": "Cagliari desde el bastión de Saint Remy, Cerdeña",
+    "source": "https://commons.wikimedia.org/wiki/File:Cagliari,_vista_da_piazza_d.h._lawrence_sopra_il_bastione_di_saint_remy.jpg",
+    "author": "Sailko",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "license": "CC BY-SA 4.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "plan-zona-lagos-del-norte": {
+    "path": "planes-it/zona-lagos-del-norte.webp",
+    "alt": "Varenna vista desde el lago de Como",
+    "source": "https://commons.wikimedia.org/wiki/File:Varenna_-_View_from_Lake_Como.jpg",
+    "author": "Xavier Caré / Wikimedia Commons",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "license": "CC BY-SA 4.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "plan-zona-calabria": {
+    "path": "planes-it/zona-calabria.webp",
+    "alt": "El santuario de Santa Maria dell’Isola visto desde el mar, Tropea",
+    "source": "https://commons.wikimedia.org/wiki/File:Santa_Maria_dell%27isola_di_Tropea_vista_dal_mare_by_Stephen_Kleckner.jpg",
+    "author": "Stephen kleckner",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "license": "CC BY-SA 4.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "plan-zona-abruzos": {
+    "path": "planes-it/zona-abruzos.webp",
+    "alt": "Una plataforma de pesca tradicional en San Vito Chietino, Abruzos",
+    "source": "https://commons.wikimedia.org/wiki/File:Trabocco_Magic_Nighscape_In_Abruzzo_(119886229).jpeg",
+    "author": "Luca Di Santo",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "license": "CC BY 3.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "plan-zona-valle-de-aosta": {
+    "path": "planes-it/zona-valle-de-aosta.webp",
+    "alt": "Las montañas sobre Aosta vistas desde el Teatro Romano",
+    "source": "https://commons.wikimedia.org/wiki/File:Teatro_Romano_di_Aosta.jpg",
+    "author": "Lucadf",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "license": "CC BY-SA 3.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "plan-zona-molise": {
+    "path": "planes-it/zona-molise.webp",
+    "alt": "El casco histórico de Termoli con su castillo",
+    "source": "https://commons.wikimedia.org/wiki/File:Termoli_-_centro_storico_e_castello.jpg",
+    "author": "Luca Aless",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "license": "CC BY-SA 4.0",
+    "edicion": "Tamaño y encuadre adaptados"
   }
 }

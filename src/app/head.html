@@ -619,8 +619,8 @@ em,i,cite,dfn,var,address{font-style:normal}
 .flow .opciones-lugar .opt{display:block;min-width:0;border:1px solid #9ba9b2;padding:4px;text-align:left;overflow:hidden}
 .opciones-lugar .opt .il{position:relative;width:100%;max-width:none;aspect-ratio:1.55;border-radius:8px;overflow:hidden;background:#e4eef2;transform:none}
 .opciones-lugar .opt .il svg{width:76%;height:76%}
-.opciones-lugar .opt .il .grabado-lugar,.opt-foto{display:block;width:100%;height:100%}
-.opt-foto{position:absolute;inset:0;object-fit:cover}
+.opciones-lugar .opt .il .grabado-lugar,.opt-foto,.opt-cuadro{display:block;width:100%;height:100%}
+.opt-foto,.opt-cuadro{position:absolute;inset:0;object-fit:cover}
 .opciones-lugar .opt-copy{display:block;padding:7px 4px 5px}
 .opciones-lugar .opt .tx{display:block;overflow-wrap:anywhere;font-size:clamp(12px,3.55vw,16px)}
 .opciones-lugar .opt .cap{background:none;color:inherit;padding:0;letter-spacing:0;text-transform:none;font-family:var(--f-d)}
@@ -704,5 +704,34 @@ em,i,cite,dfn,var,address{font-style:normal}
 .destino-texto>span{font-size:12px;line-height:1.28;color:#43596c;overflow-wrap:anywhere}
 .prop-ciudades{margin:0;color:var(--ink2);font-size:13px;font-weight:650}
 .destino-opt.on::after{top:7px;right:7px;background:var(--marca-tinta);border-color:var(--marca-papel);width:25px;height:25px;font-size:15px}
+
+.portada{position:relative;isolation:isolate;overflow:hidden;background:#1a303c;min-height:clamp(390px,49vw,550px)}
+.portada .hero-intro{z-index:2}
+.portada .hero-intro p{color:#fff2db}
+.portada .hero-intro h1 .r{color:#ffc19a}
+.portada .btn:not(.ghost){background:#ffc19a;color:#1a303c;border-color:#ffc19a}
+.portada-cuadro{position:absolute;inset:0 0 0 32%;z-index:1;width:auto;max-width:none;padding:0;border-radius:0;background:#1a303c}
+.portada-cuadro img{position:absolute;inset:0;width:100%;height:100%;object-position:55% 52%;border-radius:0}
+.portada-cuadro::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#1a303c 0%,#1a303cbd 12%,#1a303c20 42%,transparent 67%),linear-gradient(0deg,#172c3cc9,transparent 28%);pointer-events:none}
+.portada-cuadro figcaption{position:absolute;bottom:9px;right:11px;z-index:1;color:#fff4df}
+@media(max-width:719px){
+  .portada{min-height:0;padding:24px 20px 0;gap:0}
+  .portada .hero-intro{padding-bottom:10px}
+  .portada-cuadro{position:relative;inset:auto;width:auto;height:clamp(215px,55vw,350px);margin:0 -20px;justify-self:stretch}
+  .portada-cuadro img{object-position:center 58%}
+  .portada-cuadro::after{background:linear-gradient(180deg,#1a303c,transparent 36%),linear-gradient(0deg,#152736c9,transparent 23%)}
+}
+.sw .top-il .sw-pintura{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sw-estudio{float:inline-end;width:95px;margin:6px 0 8px 11px;text-align:right}
+.sw-estudio img{width:100%;height:59px;display:block;object-fit:cover;border-radius:3px;mask-image:linear-gradient(90deg,transparent 0%,#000 26%)}
+.sw-estudio figcaption{font-size:9.5px;line-height:1.2;color:#43596c;margin-top:3px}
+.sw .in .sw-logistica{clear:both}
+.perfil-panel{overflow:hidden;padding:0 14px 14px}
+.perfil-cabecera{min-height:112px;margin:0 -14px;padding:22px 14px;display:flex;align-items:end;background:linear-gradient(90deg,#1a303c 12%,#1a303cc0 48%,#1a303c33),url(fotos/arte-it/porticos.webp) right 54%/cover;color:#fff2db}
+.perfil-cabecera h1{font:700 clamp(38px,9vw,54px)/1 var(--f-a);text-transform:none;letter-spacing:-.05em}
+.perfil-identidad{gap:14px}
+.perfil-identidad .av{width:72px;height:72px;font-size:29px;background-color:var(--chip);color:var(--ink);border-color:var(--line)}
+.perfil-panel p{margin:0}
+.cuenta-card:has(#cuenta-estado){background:var(--chip)}
 @media(prefers-reduced-motion:reduce){.flow.enter .body{animation:none}}
 </style>
