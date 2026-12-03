@@ -508,7 +508,7 @@ var EJEMPLOS_IT = {
   mar:[['foto','polignano','puglia-salento','Lama Monachile'],['foto','amalfi'],['foto','sorrento'],['foto','plan-rimini-playa','emilia-romana-gastronomica','Playa de Rímini']],
   naturaleza:[['foto','catania','sicilia','Catania y el Etna'],['foto','bolzano'],['foto','trento'],['foto','plan-sentiero-degli-dei','costa-amalfitana','Costa amalfitana']],
   montana:[['foto','plan-tre-cime','dolomitas','Tre Cime · Dolomitas'],['foto','trento'],['foto','catania','sicilia','Catania y el Etna']],
-  ciudad:[['foto','plan-san-luca','emilia-romana-gastronomica','Pórticos · Bolonia'],['foto','florencia'],['foto','milan'],['foto','torino'],['foto','lecce'],['foto','roma']],
+  ciudad:[['foto','napoles','napoles','Nápoles y el golfo'],['foto','florencia'],['foto','milan'],['foto','torino'],['foto','lecce'],['foto','roma']],
   arte:[['foto','plan-uffizi','toscana','Galería Uffizi · Florencia'],['foto','plan-archiginnasio','emilia-romana-gastronomica','Archiginnasio · Bolonia'],['foto','lecce']],
   historia:[['foto','plan-pompeya','napoles','Pompeya'],['foto','roma','roma','Coliseo · Roma'],['foto','matera'],['foto','plan-alberobello-trulli','puglia-salento','Trulli · Alberobello']],
   comida:[['foto','plan-quadrilatero','emilia-romana-gastronomica','Quadrilatero · Bolonia'],['foto','plan-mercato-centrale','toscana','Mercato Centrale · Florencia']],
