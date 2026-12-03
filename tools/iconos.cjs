@@ -6,10 +6,10 @@ const M = ctx.MARCA, OUT = path.join(H, 'public/icons');
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, 'favicon.svg'), M.simbolo({ redondeo: 22 }));
 const sinRedondeo = M.simbolo({ redondeo: 0 });
-// maskable: el símbolo dentro de la zona segura (80 %) sobre fondo turquesa a sangre
-const maskable = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="' + M.C.teal + '"/><g transform="translate(12 12) scale(.76)">' + M.simbolo({ fondo: false }).replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</g></svg>';
+// El símbolo maskable queda dentro de la zona segura, sobre el fondo de la marca.
+const maskable = M.simbolo({ redondeo: 0 });
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage();
+  const b = await chromium.launch({ executablePath: process.env.ZAINO_CHROMIUM }); const p = await b.newPage();
   const png = async (svg, size, file, transparente) => { await p.setViewportSize({ width: size, height: size });
     await p.setContent('<html><body style="margin:0;background:transparent">' + svg.replace('<svg ', '<svg width="' + size + '" height="' + size + '" ') + '</body></html>');
     await p.screenshot({ path: path.join(OUT, file), omitBackground: !!transparente, clip: { x: 0, y: 0, width: size, height: size } }); };

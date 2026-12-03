@@ -31,12 +31,12 @@ let head = rd('src/app/head.html').replace('<meta name="claude:viewport-fit-side
   .replace('<title>Zaino</title>', '<title>Organizar viaje a Italia en grupo gratis | Zaino</title>');
 const html = '<!doctype html><html lang="es"><head><meta charset="utf-8">' +
   '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' +
-  '<meta name="theme-color" content="#f1f2e9"><meta name="description" content="¿Viaje a Italia con amigos? Responded unas preguntas desde el móvil y descubrid qué destino, fechas y planes encajan a todo el grupo. Gratis, sin registro.">' +
+  '<meta name="theme-color" content="#fcf4e3" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#142838" media="(prefers-color-scheme: dark)"><meta name="description" content="¿Viaje a Italia con amigos? Responded unas preguntas desde el móvil y descubrid qué destino, fechas y planes encajan a todo el grupo. Gratis, sin registro.">' +
   '<meta property="og:title" content="Organizar viaje a Italia en grupo | Zaino"><meta property="og:description" content="Responde unas preguntas desde tu móvil y sale el plan del grupo.">' +
   '<meta property="og:image" content="icons/icon-512.png"><meta name="referrer" content="no-referrer">' +
   '<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/favicon.svg" type="image/svg+xml"><link rel="icon" href="icons/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">' +
   '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Zaino">' +
-  '<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;background:#f1f2e9;color:#30231F}[hidden]{display:none!important}</style>' +
+  '<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;background:#fcf4e3;color:#193957}[hidden]{display:none!important}</style>' +
   head + '</head><body>\n<div id="app" aria-live="polite"></div>\n' +
   '<script src="config.js"></script>\n<script src="vendor/supabase-2.119.0.js"></script>\n<script src="local-db.js"></script>\n' +
   '<script src="app.js?v=' + VERSION + '"></script>\n' +
@@ -76,7 +76,7 @@ fs.writeFileSync(path.join(OUT, 'sitemap.xml'), '<?xml version="1.0" encoding="U
 fs.writeFileSync(path.join(OUT, 'sw.js'),rd('src/app/sw.js').replace('__VERSION__', VERSION));
 fs.writeFileSync(path.join(OUT, 'manifest.webmanifest'), JSON.stringify({
   name: 'Zaino · viajes en grupo', short_name: 'Zaino', start_url: './', scope: './', display: 'standalone',
-  background_color: '#f1f2e9', theme_color: '#164836', lang: 'es', description: 'Planes de viaje en grupo: cada uno responde desde su móvil y sale el plan.',
+  background_color: '#fcf4e3', theme_color: '#193957', lang: 'es', description: 'Planes de viaje en grupo: cada uno responde desde su móvil y sale el plan.',
   icons: [{ src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
     { src: 'icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }]
 }, null, 1));

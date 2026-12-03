@@ -93,7 +93,7 @@ var ENG = (function(){
         tipo:tipoOk(a.tipo), tipos:(a.tipos_extra||[]).map(tipoOk), duracion:a.duracion||'medio_dia', momento:a.momento||'cualquiera',
         coste:a.coste||'bajo', coche:!!a.requiere_coche, reserva:!!a.requiere_reserva, esfuerzo:a.esfuerzo||'medio', ambiente:a.ambiente||'mixto',
         meses:a.meses||null, descripcion:a.descripcion||'', consejo:a.consejo||'', enlace:a.enlace||'', enlace_tipo:a.enlace_tipo||'mapa', maps:a.maps||maps(a.nombre+', '+(a.donde||bases[0].nombre)), fuente:a.fuente||'', consejoGuia:a.consejo_guia||'', fuentesGuia:a.fuentes_guia||[], tours:a.tours||[], geo:geoOk(a.geo), extra:!!a.extra, icono:!!a.icono,
-        precio:a.precio||null, enlace_abierto:a.verificado_via==='fetch', verificado_en:a.verificado_en||'',
+        precio:a.precio||null, enlace_abierto:a.verificado_via==='fetch', verificado_en:a.verificado_en||'', detalle:a.detalle||'',
         paradas:(a.paradas||[]).filter(function(p){ return p && p.nombre && geoOk(p.geo); }).map(function(p){ return {nombre:p.nombre, geo:geoOk(p.geo), nota:p.nota||'', maps:p.maps||maps(p.nombre+', '+(a.donde||bases[0].nombre))}; })}; });
     } else {
       (z.excursiones||[]).forEach(function(e){
@@ -832,6 +832,11 @@ var ENG = (function(){
         if(s.antes){ if(!a) volverBase(o); t = Math.max(t, 19*60); if(s.sol) o.etiqueta='Atardecer'; else if(reloj) o.hora = hhmm(t); t += 75; } else { t = Math.max(t, 22.5*60); if(reloj) o.hora = hhmm(t); }
       } else if(s.k==='libre' && reloj){ if(s.momento==='tarde') t=Math.max(t, 16*60); o.hora = hhmm(t); t += 120; }
       else if(s.k==='vuelta'){ reloj=false; }
+      else if(s.k==='llegada' && !reloj){
+        // sin hora de vuelo o tren: agenda orientativa a partir de una llegada a media mañana
+        var dur = s.tren && s.tren.max ? s.tren.max : (s.k==='llegada' ? 120 : 90);
+        t = Math.max(t, 10*60) + dur + 45; reloj = true; o.etiqueta = 'Según billete';
+      }
       out.push(o);
     });
     var regreso = (ultimo && gb && km(ultimo, gb)>=3 && !d.slots.some(function(s){ return s.k==='vuelta'; })) ? {km:km(ultimo, gb), modo: coche?'driving':'transit', maps:dirPts(ultimo, gb, coche?'driving':'transit')} : null;

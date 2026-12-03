@@ -24,6 +24,7 @@ var ITINERARIO = (function(){
         lineas.push('• '+(hora?hora+' · ':'')+s.nombre);
         var descripcion=(a&&a.descripcion)||s.descripcion;
         if(descripcion) lineas.push('  '+descripcion);
+        if(a&&a.detalle) lineas.push('  '+a.detalle);
         if(a&&a.donde) lineas.push('  Lugar: '+a.donde);
         if(s.de||s.por_que) lineas.push('  Por qué está: '+[s.de?'plan de '+s.de:'', s.por_que].filter(Boolean).join(' · '));
         if(a){

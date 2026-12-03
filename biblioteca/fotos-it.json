@@ -277,5 +277,188 @@
     "license_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
     "license": "CC0",
     "edicion": "Tamaño y encuadre adaptados"
+  },
+  "plan-uffizi": {
+    "path": "planes-it/uffizi.webp",
+    "alt": "Galería de los Uffizi, Florencia",
+    "source": "https://commons.wikimedia.org/wiki/File:Firenze_-_Galleria_delle_pitture_e_delle_statue_degli_Uffizi_-_2026-09-26_21-17-02_001.jpg",
+    "author": "TeKappa",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "license": "CC BY-SA 4.0",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 61%"
+  },
+  "plan-san-luca": {
+    "path": "planes-it/san-luca.webp",
+    "alt": "Bóvedas y arcos del pórtico de San Luca, Bolonia",
+    "source": "https://commons.wikimedia.org/wiki/File:Bologna_Portico_di_San_Luca.jpg",
+    "author": "MarkPagl",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "license": "CC BY-SA 4.0",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 55%"
+  },
+  "plan-quadrilatero": {
+    "path": "planes-it/quadrilatero.webp",
+    "alt": "Via Pescherie Vecchie, en el mercado del Quadrilatero de Bolonia",
+    "source": "https://commons.wikimedia.org/wiki/File:Bologna_Via_Pescherie_Vecchie_01.jpg",
+    "author": "giuseppe.cardone",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "license": "CC BY-SA 2.0",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 61%"
+  },
+  "plan-mercato-centrale": {
+    "path": "planes-it/mercato-centrale.webp",
+    "alt": "Cubierta de hierro del Mercato Centrale de Florencia",
+    "source": "https://commons.wikimedia.org/wiki/File:Inside_Florence_Central_Market_(3702726746).jpg",
+    "author": "DearEdward from New York, NY, USA",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "license": "CC BY 2.0",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 56%"
+  },
+  "plan-archiginnasio": {
+    "path": "planes-it/archiginnasio.webp",
+    "alt": "Interior del Archiginnasio de Bolonia",
+    "source": "https://commons.wikimedia.org/wiki/File:Archiginnasio.jpg",
+    "author": "Elisabetta Bignami",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "license": "CC BY-SA 4.0",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 47%"
+  },
+  "plan-bargello": {
+    "path": "planes-it/bargello.webp",
+    "alt": "Sala de Donatello en el Museo del Bargello, Florencia",
+    "source": "https://commons.wikimedia.org/wiki/File:Florence,_Bargello,_Sala_di_Donatello.jpg",
+    "author": "MenkinAlRire",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "license": "CC BY-SA 4.0",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 56%"
+  },
+  "plan-tre-cime": {
+    "path": "planes-it/tre-cime.webp",
+    "alt": "Tre Cime di Lavaredo tras el refugio Locatelli, Dolomitas",
+    "source": "https://commons.wikimedia.org/wiki/File:Tre_cime_di_Lavaredo_dietro_al_Rifugio_Locatelli.jpg",
+    "author": "Mirko Barsanti",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "license": "CC BY-SA 4.0",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 43%"
+  },
+  "plan-sentiero-degli-dei": {
+    "path": "planes-it/sentiero-degli-dei.webp",
+    "alt": "La costa amalfitana desde el Sendero de los Dioses, Agerola",
+    "source": "https://commons.wikimedia.org/wiki/File:Sunset_at_the_Path_of_the_Gods_Trail,_Agerola,_Italy_(PPL1-Corrected)_julesvernex2.jpg",
+    "author": "Jules Verne Times Two",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "license": "CC BY-SA 4.0",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "52% 55%"
+  },
+  "plan-alberobello-trulli": {
+    "path": "planes-it/alberobello-trulli.webp",
+    "alt": "Cubiertas de piedra seca de los trulli de Alberobello",
+    "source": "https://commons.wikimedia.org/wiki/File:Trulli_in_Alberobello.jpg",
+    "author": "Martial75",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "license": "CC BY-SA 3.0",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "56% 49%"
+  },
+  "plan-santo-stefano": {
+    "path": "planes-it/santo-stefano.webp",
+    "alt": "Piazza Santo Stefano al anochecer, Bolonia",
+    "source": "https://commons.wikimedia.org/wiki/File:Bologna_-_piazza_Santo_Stefano_-_vista_notturna.jpg",
+    "author": "Bristin",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "license": "CC BY-SA 3.0",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 64%"
+  },
+  "plan-pompeya": {
+    "path": "planes-it/pompeya.webp",
+    "alt": "El Vesubio al fondo de la Via dell’Abbondanza, Pompeya",
+    "source": "https://commons.wikimedia.org/wiki/File:View_of_Vesuvius_from_Via_Dell%27Abbondanza,_Pompeii_(52786200781).jpg",
+    "author": "Tracey Hind from Aups, France",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "license": "CC BY-SA 2.0",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 51%"
+  },
+  "polignano": {
+    "path": "puglia-salento.jpg",
+    "alt": "Lama Monachile, Polignano a Mare",
+    "source": "https://commons.wikimedia.org/wiki/File:Il_Monachile.jpg",
+    "author": "Gianluca972",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "license": "CC0",
+    "edicion": null,
+    "encuadre": "50% 63%"
+  },
+  "plan-rimini-playa": {
+    "path": "planes-it/rimini-playa.webp",
+    "alt": "Sombrillas y tumbonas en la playa de Rímini al anochecer",
+    "source": "https://commons.wikimedia.org/wiki/File:Rimini_beach_umbrellas_at_night.jpg",
+    "author": "Sarahhoa",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "license": "CC BY-SA 2.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "plan-zona-cerdena": {
+    "path": "planes-it/zona-cerdena.webp",
+    "alt": "Cagliari desde el bastión de Saint Remy, Cerdeña",
+    "source": "https://commons.wikimedia.org/wiki/File:Cagliari,_vista_da_piazza_d.h._lawrence_sopra_il_bastione_di_saint_remy.jpg",
+    "author": "Sailko",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "license": "CC BY-SA 4.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "plan-zona-lagos-del-norte": {
+    "path": "planes-it/zona-lagos-del-norte.webp",
+    "alt": "Varenna vista desde el lago de Como",
+    "source": "https://commons.wikimedia.org/wiki/File:Varenna_-_View_from_Lake_Como.jpg",
+    "author": "Xavier Caré / Wikimedia Commons",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "license": "CC BY-SA 4.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "plan-zona-calabria": {
+    "path": "planes-it/zona-calabria.webp",
+    "alt": "El santuario de Santa Maria dell’Isola visto desde el mar, Tropea",
+    "source": "https://commons.wikimedia.org/wiki/File:Santa_Maria_dell%27isola_di_Tropea_vista_dal_mare_by_Stephen_Kleckner.jpg",
+    "author": "Stephen kleckner",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "license": "CC BY-SA 4.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "plan-zona-abruzos": {
+    "path": "planes-it/zona-abruzos.webp",
+    "alt": "Una plataforma de pesca tradicional en San Vito Chietino, Abruzos",
+    "source": "https://commons.wikimedia.org/wiki/File:Trabocco_Magic_Nighscape_In_Abruzzo_(119886229).jpeg",
+    "author": "Luca Di Santo",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "license": "CC BY 3.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "plan-zona-valle-de-aosta": {
+    "path": "planes-it/zona-valle-de-aosta.webp",
+    "alt": "Las montañas sobre Aosta vistas desde el Teatro Romano",
+    "source": "https://commons.wikimedia.org/wiki/File:Teatro_Romano_di_Aosta.jpg",
+    "author": "Lucadf",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "license": "CC BY-SA 3.0",
+    "edicion": "Tamaño y encuadre adaptados"
+  },
+  "plan-zona-molise": {
+    "path": "planes-it/zona-molise.webp",
+    "alt": "El casco histórico de Termoli con su castillo",
+    "source": "https://commons.wikimedia.org/wiki/File:Termoli_-_centro_storico_e_castello.jpg",
+    "author": "Luca Aless",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "license": "CC BY-SA 4.0",
+    "edicion": "Tamaño y encuadre adaptados"
   }
 }
