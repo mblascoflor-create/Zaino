@@ -19,7 +19,7 @@ await db.exec(`
   do $$ begin create role authenticated nologin; exception when duplicate_object then null; end $$;
   do $$ begin create role anon nologin; exception when duplicate_object then null; end $$;
   grant usage on schema public to authenticated, anon; grant usage on schema auth to authenticated, anon; grant execute on function auth.uid() to authenticated, anon;`);
-for (const f of ['20261111000001_esquema.sql', '20261111000002_biblioteca.sql', '20261111000003_biblioteca_datos.sql', '20261129000001_metricas_avisos.sql']) await db.exec(await Deno.readTextFile(RAIZ + 'supabase/migrations/' + f));
+for (const f of ['20261111000001_esquema.sql', '20261111000002_biblioteca.sql', '20261111000003_biblioteca_datos.sql', '20261129000001_metricas_avisos.sql', '20261129000002_metricas_refuerzo.sql']) await db.exec(await Deno.readTextFile(RAIZ + 'supabase/migrations/' + f));
 let cola: Promise<unknown> = Promise.resolve();
 function como<T>(uid: string | 'admin' | null, fn: () => Promise<T>): Promise<T> { // una petición cada vez (PGlite tiene una sola conexión)
   const p = cola.then(async () => {
