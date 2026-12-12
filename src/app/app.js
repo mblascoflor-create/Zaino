@@ -1476,7 +1476,8 @@ function miniaturaAgenda(arte){
   var foto=arte.foto, obra=arte.cuadro;
   return '<span class="agenda-arte" aria-hidden="true">'+arte.grabado+
     (foto?'<img class="agenda-foto" src="'+esc(foto.src)+'" alt="" loading="lazy" decoding="async"'+encuadreFoto(foto)+'>':'')+
-    (obra?'<img class="agenda-obra" src="'+esc(obra.src)+'" alt="" loading="lazy" decoding="async">':'')+'</span>';
+    (obra?'<img class="agenda-obra" src="'+esc(obra.src)+'" alt="" loading="lazy" decoding="async">':'')+
+    (foto&&foto.contexto?'<span class="agenda-foto-contexto">'+esc(foto.contexto)+'</span>':'')+'</span>';
 }
 function fichaArteAgenda(arte){
   if(!arte.foto&&!arte.cuadro) return '';

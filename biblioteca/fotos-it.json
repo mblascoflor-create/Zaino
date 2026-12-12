@@ -6,7 +6,9 @@
     "author": "Alexandros Papadopoulos",
     "license": "CC BY 2.0",
     "license_url": "https://creativecommons.org/licenses/by/2.0/",
-    "edicion": "Encuadre adaptado"
+    "edicion": "Encuadre adaptado",
+    "lugar": "Bolonia",
+    "zona": "emilia-romana-gastronomica"
   },
   "bologna": {
     "path": "bologna.jpg",
@@ -326,7 +328,9 @@
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
     "license": "CC BY-SA 4.0",
     "edicion": "Tamaño y encuadre adaptados",
-    "encuadre": "50% 47%"
+    "encuadre": "50% 47%",
+    "lugar": "Bolonia",
+    "zona": "emilia-romana-gastronomica"
   },
   "plan-bargello": {
     "path": "planes-it/bargello.webp",
@@ -376,7 +380,9 @@
     "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
     "license": "CC BY-SA 3.0",
     "edicion": "Tamaño y encuadre adaptados",
-    "encuadre": "50% 64%"
+    "encuadre": "50% 64%",
+    "lugar": "Bolonia",
+    "zona": "emilia-romana-gastronomica"
   },
   "plan-pompeya": {
     "path": "planes-it/pompeya.webp",
@@ -874,5 +880,41 @@
     "license_url": "https://www.pexels.com/license/",
     "edicion": "Tamaño y encuadre adaptados",
     "encuadre": "50% 57%"
+  },
+  "plan-cefalu": {
+    "path": "planes-it/plan-cefalu.jpg",
+    "alt": "Casco histórico y costa de Cefalù",
+    "source": "https://www.pexels.com/photo/view-of-the-cefalu-coast-sicily-italy-26737200/",
+    "author": "İrem Çilingir",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 55%",
+    "lugar": "Cefalù",
+    "zona": "sicilia"
+  },
+  "plan-quattro-canti-pretoria": {
+    "path": "planes-it/plan-quattro-canti-pretoria.jpg",
+    "alt": "Las fachadas barrocas del cruce de Quattro Canti en Palermo",
+    "source": "https://www.pexels.com/photo/quattro-canti-14213562/",
+    "author": "Inmaculada Peña",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 51%",
+    "lugar": "Palermo",
+    "zona": "sicilia"
+  },
+  "plan-santa-maria-novella": {
+    "path": "planes-it/plan-santa-maria-novella.jpg",
+    "alt": "Fachada de Santa Maria Novella en Florencia",
+    "source": "https://www.pexels.com/photo/basilica-of-santa-maria-novella-in-florence-39964940/",
+    "author": "Marek Jóźwik",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 49%",
+    "lugar": "Florencia",
+    "zona": "toscana"
   }
 }

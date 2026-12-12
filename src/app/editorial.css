@@ -125,10 +125,10 @@
   background:var(--cuaderno-azul); color:var(--cuaderno-claro);
 }
 .agenda .agenda-dia-portada .dh { margin:0; }
-.agenda .agenda-dia-portada :is(.d,.lab) { color:#efba8e; }
+.agenda .day .agenda-dia-portada .dh :is(.d,.lab) { color:#efba8e; }
 .agenda .agenda-dia-portada .pdia { color:inherit; background:none; border-color:#90a5b3; }
 .agenda .agenda-dia-portada .agenda-day-title { color:inherit; letter-spacing:-.037em; }
-.agenda .agenda-dia-portada .agenda-arte { width:100%; height:auto; min-width:0; aspect-ratio:1.48; border-color:#ccb796; }
+.agenda .agenda-dia-portada .agenda-arte { width:100%; height:auto; min-width:0; max-width:none; aspect-ratio:1.48; border-color:#ccb796; }
 .agenda .agenda-dia-portada .agenda-arte-autor { color:#fff1d8; margin-top:.15rem; }
 .agenda .agenda-dia-portada .agenda-arte-autor ul { margin-block:.1rem; }
 .agenda .agenda-periodo { margin:.85rem 0 .45rem; color:var(--signal); }
@@ -142,7 +142,7 @@
 .agenda .agenda-slot-hora { grid-area:hora; color:var(--signal); }
 .agenda .agenda-slot>summary strong { grid-area:titulo; font:400 clamp(1.1rem,4.5vw,1.56rem)/1.13 Georgia,serif; letter-spacing:-.018em; }
 .agenda .agenda-slot>summary::after { grid-area:icono; }
-.agenda .agenda-slot>summary .agenda-arte { grid-area:visual; width:100%; height:auto; min-width:0; aspect-ratio:1.35; }
+.agenda .agenda-slot>summary .agenda-arte { grid-area:visual; width:100%; height:auto; min-width:0; max-width:none; aspect-ratio:1.35; }
 .agenda .agenda-slot>summary .agenda-contexto { grid-area:contexto; }
 .agenda .agenda-slot>summary .pill { grid-area:tarifa; }
 .agenda-arte {
@@ -152,6 +152,8 @@
 .agenda-arte .editorial-lamina { display:block; width:100%; height:100%; }
 .agenda-arte img { display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#eaddbf; }
 .agenda-arte .agenda-obra { object-fit:contain; }
+.agenda-foto-contexto { position:absolute; inset:auto 0 0; padding:.2rem .3rem; background:#1b3444; color:#fff5e3; font:600 .63rem/1.2 var(--f-b); }
+.agenda-arte:not(:has(.agenda-foto)) .agenda-foto-contexto { display:none; }
 .agenda-arte:has(.agenda-foto) .agenda-obra { inset:auto .18rem .18rem auto; width:45%; height:60%; border:2px solid #fff4e0; }
 .agenda-arte-autor { cursor:auto; font-size:.75rem; color:var(--ink2); overflow-wrap:anywhere; }
 .agenda-arte-autor summary { cursor:pointer; }
@@ -159,7 +161,7 @@
 .agenda-comodines article,.agenda-proximo { border-radius:0; }
 .resumen-cuaderno .sumday .n { font:400 1.65rem/1.2 Georgia,serif; color:var(--signal); }
 .resumen-cuaderno .sumday { border-radius:0; border-bottom:1px solid var(--line); }
-.resumen-cuaderno .sumday .agenda-arte { width:clamp(4rem,21vw,8rem); height:auto; }
+.resumen-cuaderno .sumday .agenda-arte { width:clamp(4rem,21vw,8rem); max-width:none; height:auto; }
 .taller-postal .cardwrap { border-radius:0; box-shadow:none; padding:.45rem; }
 @media (max-width:570px) {
   #app .viaje-editorial:not(.compacta) { grid-template-columns:1fr; }

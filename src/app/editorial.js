@@ -34,9 +34,10 @@ function crearEditorial({fotoCiudad,fotosEditorialesZona,fotoExactaPlan,destinos
   function fotoLocal(lugar, ciudad, Z, usadas, reservadas){
     var id=ciudad || ciudadDe(lugar);
     var nombre=ENG.norm(lugar || (CIUDADES_IT[id]||{}).nombre||'');
+    var zona=(CIUDADES_IT[id]||{}).zona || Z.id;
     var principal=fotoCiudad(id);
-    var lista=(Z?fotosEditorialesZona(Z):[]).filter(function(f){ return f.lugar && nombre && ENG.norm(f.lugar)===nombre; });
-    var foto=fotoLibre(lista.concat(principal),usadas,reservadas);
+    var lista=fotosEditorialesZona({id:zona}).filter(function(f){ return f.lugar && nombre && ENG.norm(f.lugar)===nombre; });
+    var foto=fotoLibre([principal].concat(lista),usadas,reservadas);
     return foto ? Object.assign({},foto,{contexto:'Vista de '+(foto.lugar||lugar||(CIUDADES_IT[id]||{}).nombre)}) : null;
   }
   function tema(s,a){
@@ -72,8 +73,7 @@ function crearEditorial({fotoCiudad,fotosEditorialesZona,fotoExactaPlan,destinos
         var ciudad=ciudadDe(lugar);
         var tipo=tema(s,a), motivo=a&&ILUS.motivo(a);
         var cuadro=a ? archivo(a.id,ciudad,Z.id,tipo,obras) : null;
-        var foto=tomaExacta(exactas.get(s),fotos);
-        slots.set(s,{foto:foto,cuadro:cuadro,tipo:tipo,motivo:motivo,lugar:lugar,
+        slots.set(s,{foto:tomaExacta(exactas.get(s),fotos),cuadro:cuadro,tipo:tipo,motivo:motivo,lugar:lugar,
           grabado:lamina(tipo,motivo,lugar,info.d.n+'-'+s.nombre)});
       });
     });
@@ -82,6 +82,11 @@ function crearEditorial({fotoCiudad,fotosEditorialesZona,fotoExactaPlan,destinos
       var cuadro=archivo(null,info.ciudad,Z.id,'camino',obras);
       dias.set(info.d,{foto:foto,cuadro:cuadro,lugar:info.lugar,
         grabado:lamina('camino',null,info.lugar,info.d.n+'-'+info.lugar)});
+    });
+    slots.forEach(function(arte){
+      if(!arte.foto && !arte.cuadro && ['cultura','historia','camino'].includes(arte.tipo)){
+        arte.foto=fotoLocal(arte.lugar,ciudadDe(arte.lugar),Z,fotos,reservadas);
+      }
     });
     return {dias:dias,slots:slots,
       extra:function(a){
