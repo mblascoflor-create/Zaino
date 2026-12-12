@@ -650,6 +650,22 @@
    "descripcion": "Terrazas sobre el mar con aperitivo y heladerías abiertas hasta tarde.",
    "maps": "https://www.google.com/maps/search/?api=1&query=Piazza+della+Repubblica%2C+Pizzo%2C+Italia",
    "fuente": "https://www.italia.it/it/calabria/costa-degli-dei/pizzo-calabro"
+  },
+  {
+   "zona": "Costa degli Dei: Tropea y Capo Vaticano (verano)",
+   "base": "tropea",
+   "plan": "fiesta",
+   "descripcion": "La fiesta de verdad dura unas semanas, alrededor de Ferragosto: clubes al aire libre y fiestas en la playa para público joven italiano. Fuera de esas fechas esto está casi vacío.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Tropea%2C+Italia",
+   "fuente": "https://www.tripbase.com/destinations/calabria-italy/nightlife/"
+  },
+  {
+   "zona": "Centro de Cosenza",
+   "base": "cosenza",
+   "plan": "copas",
+   "descripcion": "Cosenza es ciudad universitaria y de las pocas de Calabria con vida de bares todo el año.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Centro+storico%2C+Cosenza%2C+Italia",
+   "fuente": "https://www.holidayhypermarket.co.uk/?p=143275"
   }
  ],
  "alojamiento": [

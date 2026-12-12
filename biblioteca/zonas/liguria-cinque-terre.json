@@ -735,6 +735,22 @@
    "descripcion": "Copa con vistas al atardecer; después los pueblos se quedan tranquilos y casi sin fiesta.",
    "maps": "https://www.google.com/maps/search/?api=1&query=https%3A%2F%2Fwww.google.com%2Fmaps%2Fsearch%2F%3Fapi%3D1%26query%3DMonterosso%2Bal%2BMare%252C%2BItalia%2C+Italia",
    "fuente": "https://www.parconazionale5terre.it/"
+  },
+  {
+   "zona": "Sarzano, Via Ravecca y San Donato (Génova)",
+   "base": "genova",
+   "plan": "copas",
+   "descripcion": "Callejones del casco antiguo con bares a pocos pasos de Piazza delle Erbe, para seguir la noche andando.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Via+Ravecca%2C+G%C3%A9nova%2C+Italia",
+   "fuente": "https://www.guidadigenova.it/en/?p=1343"
+  },
+  {
+   "zona": "Corso Italia y Porto Antico en verano",
+   "base": "genova",
+   "plan": "fiesta",
+   "descripcion": "En verano se montan clubes al aire libre y fiestas con DJ en el paseo marítimo y alrededor del puerto antiguo.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Corso+Italia%2C+G%C3%A9nova%2C+Italia",
+   "fuente": "https://hu.hotels.com/see/go/italy/best-nightlife-genoa"
   }
  ],
  "alojamiento": [

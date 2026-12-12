@@ -667,6 +667,22 @@
    "descripcion": "Aperitivo de vino piamontés y picoteo tranquilo en el casco antiguo.",
    "maps": "https://www.google.com/maps/search/?api=1&query=https%3A%2F%2Fwww.google.com%2Fmaps%2Fsearch%2F%3Fapi%3D1%26query%3DAlba%252C%2BCuneo%252C%2BItalia%2C+Italia",
    "fuente": "https://www.visitpiemonte-dmo.org/"
+  },
+  {
+   "zona": "Vanchiglia",
+   "base": "torino",
+   "plan": "copas",
+   "descripcion": "Barrio joven y de estudiantes, con bares y locales de música cerca de la universidad.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Vanchiglia%2C+Tur%C3%ADn%2C+Italia",
+   "fuente": "https://europenightlife.com/italy/turin/turin-nightlife"
+  },
+  {
+   "zona": "Docks Dora y Barriera di Milano",
+   "base": "torino",
+   "plan": "fiesta",
+   "descripcion": "Zona de naves industriales con clubes de electrónica y fiestas underground; los clubes llenan tarde, a partir de la 1:30.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Docks+Dora%2C+Tur%C3%ADn%2C+Italia",
+   "fuente": "https://europenightlife.com/italy/turin/best-clubs-in-turin"
   }
  ],
  "alojamiento": [

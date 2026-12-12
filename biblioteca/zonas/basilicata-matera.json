@@ -565,6 +565,14 @@
    "descripcion": "Bares y terrazas excavadas en las cuevas con ambiente tranquilo.",
    "maps": "https://www.google.com/maps/search/?api=1&query=Sasso+Barisano%2C+Matera%2C+Italia",
    "fuente": "https://www.google.com/maps/search/?api=1&query=Sasso+Barisano%2C+Matera%2C+Italia"
+  },
+  {
+   "zona": "Bares en cueva del Sasso Barisano",
+   "base": "matera",
+   "plan": "copas",
+   "descripcion": "Matera es de vino y aperitivo en bares excavados en la roca, no de discotecas; para un club grande hay que ir hasta Bari, a unos 90 minutos.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Sasso+Barisano%2C+Matera%2C+Italia",
+   "fuente": "https://www.tripbase.com/destinations/matera-italy/nightlife/"
   }
  ],
  "alojamiento": [

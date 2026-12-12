@@ -904,6 +904,30 @@
    "descripcion": "Atardecer en la playa y paseo con aperitivo; más tranquilo que en las ciudades.",
    "maps": "https://www.google.com/maps/search/?api=1&query=Lungomare%2C+San+Vito+Lo+Capo%2C+Italia",
    "fuente": "https://www.google.com/maps/search/?api=1&query=Lungomare%2C+San+Vito+Lo+Capo%2C+Italia"
+  },
+  {
+   "zona": "Piazza Magione (Palermo)",
+   "base": "palermo",
+   "plan": "copas",
+   "descripcion": "Plaza que de noche se llena de gente joven para beber en la calle, a pocos pasos de la Kalsa.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Piazza+Magione%2C+Palermo%2C+Italia",
+   "fuente": "https://hu.hotels.com/go/italy/best-palermo-nightlife"
+  },
+  {
+   "zona": "Candelai (Palermo)",
+   "base": "palermo",
+   "plan": "fiesta",
+   "descripcion": "Asociación cultural con club de música variada, que aparece entre los sitios de salir de Palermo; mirad su programación.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Candelai%2C+Palermo%2C+Italia",
+   "fuente": "https://at.hotels.com/see/go/italy/best-palermo-nightlife"
+  },
+  {
+   "zona": "Quadrato d'Oro y Piazza Università (Catania)",
+   "base": "catania",
+   "plan": "copas",
+   "descripcion": "Bares muy juntos en el centro histórico, con ambiente universitario y buenos para ir saltando de uno a otro.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Piazza+Universit%C3%A0%2C+Catania%2C+Italia",
+   "fuente": "https://www.tripbase.com/destinations/sicily-italy/nightlife/"
   }
  ],
  "alojamiento": [

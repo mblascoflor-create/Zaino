@@ -652,6 +652,22 @@
    "descripcion": "Ambiente de plaza y tajut hasta la medianoche.",
    "maps": "https://www.google.com/maps/search/?api=1&query=Piazza+Matteotti%2C+Udine%2C+Italia",
    "fuente": "https://www.google.com/maps/search/?api=1&query=Piazza+Matteotti%2C+Udine%2C+Italia"
+  },
+  {
+   "zona": "Viale XX Settembre (Trieste)",
+   "base": "trieste",
+   "plan": "copas",
+   "descripcion": "Calle de bares donde sale el ambiente universitario; los miércoles se llena de estudiantes desde las 23 h.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Viale+XX+Settembre%2C+Trieste%2C+Italia",
+   "fuente": "https://erasmusu.com/en/erasmus-trieste/erasmus-experiences/albas-erasmus-experience-in-trieste-italy-606264"
+  },
+  {
+   "zona": "Mandracchio, Colonial y Ausonia (Trieste)",
+   "base": "trieste",
+   "plan": "fiesta",
+   "descripcion": "Discotecas que citan estudiantes Erasmus para bailar en Trieste; algunas dependen de la temporada, comprobad cuáles abren.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Mandracchio%2C+Trieste%2C+Italia",
+   "fuente": "https://erasmusu.com/en/erasmus-trieste/erasmus-experiences/erasmus-experience-in-trieste-italy-by-anna-251681"
   }
  ],
  "alojamiento": [

@@ -711,6 +711,22 @@
    "descripcion": "Bares después del esquí en la calle principal del pueblo.",
    "maps": "https://www.google.com/maps/search/?api=1&query=Via+Roma%2C+Courmayeur%2C+Italia",
    "fuente": "https://www.courmayeurmontblanc.it/en"
+  },
+  {
+   "zona": "Après-ski de Courmayeur (Super G, Prive)",
+   "base": "courmayeur",
+   "plan": "fiesta",
+   "descripcion": "En temporada de esquí hay après con champán y música en Courmayeur; fuera de invierno el valle se queda tranquilo.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Via+Roma%2C+Courmayeur%2C+Italia",
+   "fuente": "https://www.skisolutions.com/blog/best-courmayeur-apres-ski-and-nightlife"
+  },
+  {
+   "zona": "Yeti Bar y bares de la pista (Cervinia)",
+   "base": "cervinia",
+   "plan": "fiesta",
+   "descripcion": "Cervinia anima el après con DJs en los bares de las pistas, sobre todo los fines de semana de temporada.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Yeti+Bar%2C+Cervinia%2C+Italia",
+   "fuente": "https://www.igluski.com/blog/post/cervinia-apres-bars-nightlife"
   }
  ],
  "alojamiento": [
