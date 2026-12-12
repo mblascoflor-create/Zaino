@@ -1,6 +1,6 @@
 import { sello, texto } from './identidad-comun.js';
 
-function grabado() {
+export function grabadoPostalBoloniaFlorencia() {
   return `<svg class="zdi-grabado" viewBox="0 0 442 330" role="img" aria-labelledby="zdi-grabado-titulo">
     <title id="zdi-grabado-titulo">Un títere boloñés, una escultura del Bargello y los cipreses de Boboli unidos por el recorrido</title>
     <defs>
@@ -59,6 +59,6 @@ export function renderPostal({ titulo, ciudades, detalle, bajada, marcaSrc }) {
     '<h1 id="zdi-postal-titulo">' + texto(titulo) + '</h1>',
     bajada ? '<p class="zdi-postal-bajada">' + texto(bajada) + '</p>' : '',
     detalle ? '<p class="zdi-postal-detalle">' + texto(detalle) + '</p>' : '',
-    '</div><div class="zdi-postal-arte">' + grabado() + '</div></article>',
+    '</div><div class="zdi-postal-arte">' + grabadoPostalBoloniaFlorencia() + '</div></article>',
   ].join('');
 }

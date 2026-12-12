@@ -7,6 +7,8 @@ var db=null, cola=null, downloads=null, canWrite=true, sinDB=false, errorInicio=
 var ZRAW=[], ZONAS=[], ZMAP={};
 var S = {view:'viajes', code:null, sub:'resumen', flow:false, sheet:false, gastosCode:null, rsvCode:null, rsvSeg:'pend'};
 var live = {code:null, trip:null, resps:{}, gastos:[], unsubs:[], loaded:false};
+var EDITORIAL = crearEditorial({fotoCiudad:fotoCiudad,fotosEditorialesZona:fotosEditorialesZona,fotoExactaPlan:fotoExactaPlan,
+  destinosVisual:destinosVisual,creditoCuadro:creditoCuadro,esc:esc});
 
 /* ---------- utilidades ---------- */
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -351,13 +353,16 @@ function destinosVisual(plan, Z){
   return ciudadesDeZona(Z).slice(0,1);
 }
 function opcionesDestino(seleccion){
-  var creditos=[];
+  var creditos=[], obras=new Set();
   var botones=ZONAS.map(function(Z){
       var marcado=seleccion.includes(Z.id);
-      var foto=fotoEditorialZona(Z), ciudades=nombresDeZona(Z);
+      var candidatos=ciudadesDeZona(Z), foto=fotoEditorialZona(Z), ciudades=nombresDeZona(Z);
+      var cuadro=EDITORIAL.archivo(null,candidatos[0],Z.id,'camino',obras);
       if(foto) creditos.push('<li>'+esc(foto.alt)+' · '+foto.credito+'</li>');
+      if(cuadro) creditos.push(creditoCuadro(cuadro));
       return '<button type="button" class="opt destino-opt'+(marcado?' on':'')+'" data-z="'+esc(Z.id)+'" aria-pressed="'+marcado+'">'+
-        '<span class="destino-arte" aria-hidden="true">'+ART.emblema(Z)+(foto?'<img src="'+esc(foto.src)+'" alt="" loading="lazy" decoding="async">':'')+'</span>'+
+        '<span class="destino-arte" aria-hidden="true">'+ART.emblema(Z)+(foto?'<img src="'+esc(foto.src)+'" alt="" loading="lazy" decoding="async">':'')+
+        (cuadro?'<img class="destino-obra" src="'+esc(cuadro.src)+'" alt="" loading="lazy" decoding="async">':'')+'</span>'+
         '<span class="destino-texto"><strong>'+esc(Z.corto)+'</strong><span>'+esc(ciudades.join(' · '))+'</span></span></button>';
   }).join('');
   return (creditos.length?'<div class="opt-creditos">'+botonCreditos(creditos.join(''))+'</div>':'')+
@@ -367,11 +372,9 @@ function opcionesDestino(seleccion){
 function planCabecera(t, Z){
   var ruta=destinosVisual(t.plan,Z), nombre=(t.plan.tramos||[]).map(function(x){ return x.nombre; }).join(' → ')||Z.corto;
   if(S.sub!=='resumen') return '<header class="viaje-editorial compacta"><div class="viaje-titulo"><p>'+esc(fechasTexto(t,agregado()))+'</p><h1 class="d">'+esc(nombre)+'</h1></div></header>';
-  var fotos=ruta.slice(0,2).map(function(id){ var f=fotoCiudad(id); if(!f) return '';
-    return '<figure><img src="'+esc(f.src)+'" alt="'+esc(f.alt)+'" decoding="async">'+infoFoto(f.alt,f.credito)+'</figure>';
-  }).filter(Boolean);
+  var arte=EDITORIAL.esBoloniaFlorencia(ruta) ? ARTE_BOLONIA_FLORENCIA : ART.vista(Z,false);
   return '<section class="viaje-editorial"><div class="viaje-titulo"><p>'+esc(fechasTexto(t,agregado()))+'</p><h1 class="d">'+esc(nombre)+'</h1></div>'+
-    (fotos.length?'<div class="viaje-fotos'+(fotos.length===1?' una':'')+'">'+fotos.join('')+'</div>':'<div class="viaje-grabado" aria-hidden="true">'+ART.vista(Z,false)+'</div>')+'</section>';
+    '<div class="viaje-grabado">'+arte+'</div></section>';
 }
 function portadaRuta(){
   return '<figure class="portada-cuadro"><img src="fotos/portada-tren.webp" width="1536" height="1024" '+
@@ -497,11 +500,11 @@ function Flow(o){
     if(idx>=list.length){ el.remove(); document.body.style.overflow=''; S.flow=false; o.onDone(ans); return; }
     var st=list[idx], total=list.length;
     el.style.setProperty('--qbg', st.bg || o.bg || '#EFC65B');
-    el.className='flow'+(st.id==='swipe'?' flow-planes':'');
+    el.className='flow flow-identidad'+(st.id==='swipe'?' flow-planes':'');
+    prepararEjemplos(list);
     void el.offsetWidth; el.classList.add('enter');
-    var bars=''; for(var i=0;i<total;i++) bars+='<i class="'+(i<idx?'done':(i===idx?'cur':''))+'"></i>';
     el.innerHTML='<div class="hd"><button class="icb" id="fl-back" aria-label="Atrás" '+(hist.length?'':'disabled')+'>←</button><span class="who" title="'+esc(o.who||'')+'">'+esc(o.who||'')+'</span><button class="icb" id="fl-x" aria-label="Cerrar">×</button></div>'+
-      '<div class="flow-progreso" role="status" aria-atomic="true"><span>Paso '+(idx+1)+' de '+total+'</span><div class="bars" aria-hidden="true">'+bars+'</div></div>'+
+      '<div class="flow-progreso" role="status" aria-atomic="true"><span>Paso '+(idx+1)+' de '+total+'</span><progress aria-label="Progreso del cuestionario" value="'+(idx+1)+'" max="'+total+'"></progress></div>'+
       '<div class="body" data-step="'+esc(st.id)+'">'+titulo(st)+(st.html?st.html(ans):'')+'</div>'+(st.ft===false?'':'<div class="ft">'+(st.skip?'<button class="btn ghost" id="fl-skip">'+esc(st.skip)+'</button>':'')+(st.cta!==null?'<button class="btn ink" id="fl-ok">'+esc(st.cta||'Seguir')+'</button>':'')+'</div>');
     $('#fl-x',el).addEventListener('click', function(){ if(o.confirmClose){ if(!el.querySelector('.cfx')){ var b=document.createElement('div'); b.className='note cfx'; b.style.cssText='background:#FBF4E6;color:#30231F;margin-top:8px'; b.innerHTML='Tus respuestas se guardan en este móvil. <button class="lnk" id="fl-x2">Salir</button>'; $('.body',el).prepend(b); $('#fl-x2',el).addEventListener('click',cerrar); } } else cerrar(); });
     $('#fl-back',el).addEventListener('click', back);
@@ -510,7 +513,7 @@ function Flow(o){
     function refresh(){ if(ok) ok.disabled = !valido(); }
     if(ok) ok.addEventListener('click', function(){ if(st.before && st.before(ans, el)===false) return; if(!valido()) return; next(); });
     if(sk) sk.addEventListener('click', function(){ if(st.onSkip) st.onSkip(ans); next(); });
-    if(st.wire) st.wire(el, ans, {next:next, refresh:refresh, rerender:show, save:function(){ if(o.onStep) o.onStep(ans, idx); }});
+    if(st.wire) st.wire(el, ans, {next:next, refresh:refresh, rerender:show, paso:st, save:function(){ if(o.onStep) o.onStep(ans, idx); }});
     refresh();
     var body=$('.body',el); body.scrollTop=0;
   }
@@ -540,45 +543,50 @@ var EJEMPLOS_IT = {
   lido:[['plan-rimini-playa','emilia-romana-gastronomica','Playa de Rímini']],
   escultura:[['plan-bargello','toscana','Museo del Bargello · Florencia'],['zona-roma-navona',null,'Fuente de Neptuno · Roma']]
 };
-function ejemploPregunta(tipo, st, usadas){
+function ejemploPregunta(tipo, st, usadas, obras){
   var lista=(EJEMPLOS_IT[tipo]||[]).map(function(e){
     var id=e[0], foto=fotoCiudad(id), ciudad=CIUDADES_IT[id];
     if(!foto) return null;
     var motivo={polignano:'polignano',venecia:'canal',roma:'coliseo','plan-uffizi':'escultura'}[id]||ILUS.motivo({id:id.replace(/^plan-/,'')});
-    return {foto:foto, cuadro:ILUS.cuadro(motivo), motivo:motivo, zona:e[1]||foto.zona||(ciudad&&ciudad.zona),
+    return {foto:foto, id:id, ciudad:ciudad?id:EDITORIAL.ciudadDe(foto.lugar), motivo:motivo, zona:e[1]||foto.zona||(ciudad&&ciudad.zona),
       texto:e[2]||foto.lugar||(ciudad&&ciudad.nombre)||foto.alt};
   }).filter(Boolean);
   if(!lista.length) return null;
   var destinos=st.destinos||[], paso=(st.rotacionVisual||0)+({ciudad:1,momento:2,duelo2:1,playa:1}[st.id]||0);
   var grupos=[lista.filter(function(e){ return destinos.includes(e.zona); }),lista.filter(function(e){ return !destinos.includes(e.zona); })];
   var orden=grupos.flatMap(function(g){ return rotarImagenes(g,paso); });
-  var elegido=orden.find(function(e){ return !usadas.has((e.cuadro||e.foto).src); });
-  if(!elegido){
-    var alternativa=orden.find(function(e){ return !usadas.has(e.foto.src); });
-    elegido=alternativa?Object.assign({},alternativa,{cuadro:null}):orden[0];
-  }
-  usadas.add((elegido.cuadro||elegido.foto).src);
+  var elegido=orden.find(function(e){ return !usadas.has(e.foto.src); });
+  if(!elegido) return null;
+  usadas.add(elegido.foto.src);
   var tema={mar:'costa',barco:'costa',lido:'costa',naturaleza:'naturaleza',montana:'naturaleza',aventura:'naturaleza',arte:'arte',escultura:'arte',historia:'historia',comida:'mesa',noche:'noche'}[tipo]||'camino';
-  elegido.respaldo=elegido.motivo?ILUS.lugar(elegido.motivo):ILUS.grabado(tema);
+  elegido.cuadro=EDITORIAL.archivo(elegido.id.replace(/^plan-/,''),elegido.ciudad,elegido.zona,tema,obras);
+  elegido.respaldo=EDITORIAL.lamina(tema,elegido.motivo,'',st.id+'-'+tipo);
   return elegido;
+}
+function prepararEjemplos(pasos){
+  var fotos=new Set(), obras=new Set();
+  pasos.forEach(function(p){
+    if(p.id==='swipe'){ p.fotosVistas=new Set(fotos); p.obrasVistas=new Set(obras); }
+    if(p.opts) p.ejemplos=p.opts.map(function(op){
+      return op.ejemplo && !EDITORIAL.arteOpcion(p.id,op.v) ? ejemploPregunta(op.ejemplo,p,fotos,obras) : null;
+    });
+  });
 }
 function optsHtml(st, ans){
   var multi = st.tipo==='multi', sel = ans[st.id], cls = st.layout==='rows'?'one':(st.layout==='three'?'three':(st.layout==='duelo'?'duelo':''));
-  var creditos=new Map(), usadas=new Set(), visual=st.opts.some(function(op){ return op.ejemplo; });
-  var html=st.opts.map(function(op){
+  var creditos=new Map(), visual=st.opts.some(function(op){ return op.ejemplo; });
+  var html=st.opts.map(function(op,i){
     var isOn = multi ? (sel||[]).indexOf(op.v)>-1 : sel===op.v;
-    var ej=op.ejemplo&&ejemploPregunta(op.ejemplo,st,usadas);
-    var arte=op.escena?ILUS.svg(op.escena,{deco:true, recorte:true}):(op.svg||ART.q(op.art||'mapa'));
+    var ej=st.ejemplos&&st.ejemplos[i];
+    var arte=EDITORIAL.arteOpcion(st.id,op.v) || (op.escena?ILUS.svg(op.escena,{deco:true, recorte:true}):(op.svg||ART.q(op.art||'mapa')));
     var imagen='', pie='';
     if(ej){
+      creditos.set(ej.foto.src, '<li>'+esc(ej.foto.alt)+' · '+ej.foto.credito+'</li>');
+      imagen='<img class="opt-foto" src="'+esc(ej.foto.src)+'" alt="" decoding="async"'+encuadreFoto(ej.foto)+'>';
+      pie='<span class="opt-lugar">'+esc(ej.texto)+'</span>';
       if(ej.cuadro){
-        imagen='<img class="opt-cuadro" src="'+esc(ej.cuadro.src)+'" alt="" decoding="async">';
-        pie='<span class="opt-lugar">'+esc(ej.cuadro.titulo)+' · '+esc(ej.cuadro.autor||'Ilustración')+'</span>';
-        if(ej.cuadro.fuente) creditos.set(ej.cuadro.src,creditoCuadro(ej.cuadro));
-      }else{
-        creditos.set(ej.foto.src, '<li>'+esc(ej.foto.alt)+' · '+ej.foto.credito+'</li>');
-        imagen='<img class="opt-foto" src="'+esc(ej.foto.src)+'" alt="" decoding="async"'+encuadreFoto(ej.foto)+'>';
-        pie='<span class="opt-lugar">'+esc(ej.texto)+'</span>';
+        imagen+='<img class="opt-cuadro" src="'+esc(ej.cuadro.src)+'" alt="'+esc(ej.cuadro.titulo)+'" decoding="async">';
+        creditos.set(ej.cuadro.src,creditoCuadro(ej.cuadro));
       }
       arte=ej.respaldo;
     }
@@ -591,7 +599,7 @@ function wireOpts(st){
   return function(el, ans, F){
     $$('.opt-foto,.opt-cuadro',el).forEach(function(img){ alFallarImagen(img,function(){
       var pie=img.closest('button').querySelector('.opt-lugar');
-      if(pie) pie.remove();
+      if(pie && img.classList.contains('opt-foto')) pie.remove();
       img.remove();
     }); });
     on('.opt','click',function(e,b){
@@ -927,26 +935,22 @@ function mazo(Z, a, mes){
 var ETQ_COSTE = {gratis:'Gratis', bajo:'Barato', medio:'Precio medio', alto:'Caro'};
 var ETQ_DUR = {'1h':'Una hora', '2h':'Un par de horas', medio_dia:'Medio día', dia_completo:'Día entero'};
 // Se calcula con el mazo completo para conservar la foto al retroceder o reabrir el cuestionario.
-function fotosMazo(deck, Z, rotacion){
+function fotosMazo(deck, Z, vistas, obrasVistas){
   var exactas=deck.map(function(x){ return fotoExactaPlan(x,(Z||x._z).id); });
   var reservadas=new Set(exactas.filter(Boolean).map(function(f){ return f.src; }));
-  var usadas=new Map(), porZona=new Map();
-  function uso(f){ return usadas.get(f.src)||0; }
+  var usadas=new Set(vistas), obras=new Set(obrasVistas);
   return deck.map(function(x,i){
-    var zz=Z||x._z, exacta=exactas[i];
-    if(exacta){ usadas.set(exacta.src,uso(exacta)+1); return exacta; }
-    if(!porZona.has(zz.id)) porZona.set(zz.id,rotarImagenes(fotosEditorialesZona(zz),rotacion));
-    var fotos=porZona.get(zz.id), lugar=ENG.norm(x.donde);
-    function esLocal(f){ return f.lugar&&lugar===ENG.norm(f.lugar); }
-    function libre(f){ return !uso(f)&&!reservadas.has(f.src); }
-    var foto=fotos.find(function(f){ return libre(f)&&esLocal(f); })||fotos.find(libre)||
-      fotos.slice().sort(function(a,b){ return uso(a)-uso(b); })[0];
-    if(!foto) return null;
-    usadas.set(foto.src,uso(foto)+1);
-    return Object.assign({},foto,{contexto:esLocal(foto)?'Vista de '+foto.lugar:'Foto de la zona · '+(foto.lugar||zz.corto)});
+    var zz=Z||x._z, ciudad=EDITORIAL.ciudadDe(x.donde);
+    var foto=EDITORIAL.tomaExacta(exactas[i],usadas) || EDITORIAL.fotoLocal(x.donde,ciudad,zz,usadas,reservadas);
+    var motivo=ILUS.motivo(x), tipo=ILUS.tema(x);
+    return {foto:foto,tipo:tipo,cuadro:EDITORIAL.archivo(x.id,ciudad,zz.id,tipo,obras),
+      grabado:EDITORIAL.lamina(tipo,motivo,x.donde,x.id)};
   });
 }
-function swipeDeck(el, deck, a, F, Z, rotacion){
+function iconoVoto(trazo){
+  return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+trazo+'"/></svg>';
+}
+function swipeDeck(el, deck, a, F, Z){
   var ids = deck.map(function(x){ return (Z || x._z).id+'/'+x.id; });
   var key = Z ? Z.id : 'abierto';
   if(a._ordenMazo && a._claveMazo===key){
@@ -959,51 +963,41 @@ function swipeDeck(el, deck, a, F, Z, rotacion){
   }
   a._ordenMazo=ids; a._claveMazo=key;
   F.save();
-  var fotos=fotosMazo(deck,Z,rotacion);
+  var fotos=fotosMazo(deck,Z,F.paso.fotosVistas,F.paso.obrasVistas);
   var votes = a._mazo || {};
   var i = ids.findIndex(function(id){ return !votes[id]; });
   if(i<0) i=deck.length;
   var pending = false;
   var host=$('#deck-host',el);
-  function card(x, media){
-    var zz=Z || x._z;
-    var motivo=ILUS.motivo(x), tipo=ILUS.tema(x), cuadro=ILUS.cuadro(motivo);
-    return '<article class="sw"><figure class="sw-media"><div class="top-il">'+
-      '<div class="sw-landscape">'+(motivo?ILUS.lugar(motivo):ILUS.grabado(tipo))+
-      (cuadro?'<img class="sw-pintura" src="'+esc(cuadro.src)+'" alt="" decoding="async">':'')+'</div>'+
-      (media?'<img class="sw-photo" src="'+esc(media.src)+'" alt="'+esc(media.alt)+'" decoding="async" draggable="false"'+encuadreFoto(media)+'>'+infoFoto(media.alt,media.credito,cuadro)
-        :(cuadro&&cuadro.fuente?botonCreditos(creditoCuadro(cuadro)):''))+
-      (media&&media.contexto?'<span class="sw-contexto">'+esc(media.contexto)+'</span>':'')+'</div>'+
-      (motivo?'<figcaption class="sw-caption"'+(media?' hidden':'')+'>'+esc(cuadro&&cuadro.autor?cuadro.autor:'Ilustración')+' · '+esc(cuadro?cuadro.titulo:ILUS.motivoTitulo(motivo))+'</figcaption>':'')+'</figure>'+
+  function card(x, visual){
+    var zz=Z||x._z, media=visual.foto, cuadro=visual.cuadro;
+    var creditos=(media?'<li>'+esc(media.alt)+' · '+media.credito+'</li>':'')+creditoCuadro(cuadro);
+    return '<article class="sw"><figure class="sw-media"><div class="top-il"><div class="sw-landscape">'+visual.grabado+'</div>'+
+      (media?'<img class="sw-photo" src="'+esc(media.src)+'" alt="'+esc(media.alt)+'" decoding="async" draggable="false"'+encuadreFoto(media)+'>':'')+'</div>'+
+      (media?'<figcaption class="sw-caption">'+esc(media.contexto||media.alt)+'</figcaption>':'')+'</figure>'+
       '<span class="stamp st-l">ME GUSTA</span><span class="stamp st-r">PASO</span><span class="stamp st-s">IMPRESCINDIBLE</span>'+
-      '<div class="in"><div class="sw-meta">'+ILUS.sello(tipo)+'<span>'+esc(zz.corto)+(x.donde&&x.donde!==zz.corto?' · '+esc(x.donde):'')+'</span></div>'+
-      '<h3>'+esc(x.nombre)+'</h3>'+(cuadro&&media?'<figure class="sw-estudio"><img src="'+esc(cuadro.src)+'" alt="" decoding="async"><figcaption>'+esc(cuadro.autor||'Ilustración')+'</figcaption></figure>':'')+
+      '<div class="in"><div class="sw-meta">'+ILUS.sello(visual.tipo)+'<span>'+esc(x.donde||zz.corto)+'</span>'+
+      (creditos?botonCreditos(creditos):'')+'</div><h3>'+esc(x.nombre)+'</h3>'+
       (x.descripcion?'<p class="sw-descripcion">'+esc(x.descripcion)+'</p>':'')+
-      '<p class="sw-logistica">'+esc([ETQ_DUR[x.duracion],x.coche?'Con coche':''].filter(Boolean).join(' · '))+'</p></div></article>';
+      '<p class="sw-logistica">'+esc([ETQ_DUR[x.duracion],x.coche?'Con coche':''].filter(Boolean).join(' · '))+'</p>'+
+      (cuadro?'<figure class="sw-estudio"><img src="'+esc(cuadro.src)+'" alt="'+esc(cuadro.titulo)+'" decoding="async"><figcaption><strong>'+esc(cuadro.titulo)+'</strong><span>'+esc(cuadro.autor)+'</span></figcaption></figure>':'')+'</div></article>';
   }
   function show(){
     if(i>=deck.length){ F.next(); return; }
     host.innerHTML = '<div class="deck">'+card(deck[i],fotos[i])+'</div><div class="sw-controles"><div class="swb" role="group" aria-label="Tu valoración">'+
-      '<button type="button" id="sw-no"><span aria-hidden="true">✕</span> Paso</button>'+
-      '<button type="button" id="sw-si"><span aria-hidden="true">♥</span> Me gusta</button>'+
-      '<button type="button" id="sw-si2"><span aria-hidden="true">★</span> Imprescindible</button></div>'+
+      '<button type="button" id="sw-no">'+iconoVoto('M5 12h14')+' Paso</button>'+
+      '<button type="button" id="sw-si">'+iconoVoto('m5 12 4 4 10-10')+' Me gusta</button>'+
+      '<button type="button" id="sw-si2">'+iconoVoto('m12 4 2.5 5.5L20 12l-5.5 2.5L12 20l-2.5-5.5L4 12l5.5-2.5L12 4Z')+' Imprescindible</button></div>'+
       '<p class="sw-tools"><span class="cap" role="status">Plan '+(i+1)+' de '+deck.length+'</span>'+
       (i>0&&votes[ids[i-1]]?'<button type="button" class="lnk" id="sw-deshacer">Deshacer</button>':'')+
       '</p></div>';
     var c = $('.sw', host), foto=$('.sw-photo', c);
     var estudio=$('.sw-estudio img',c);
     if(estudio) alFallarImagen(estudio,function(){ estudio.closest('figure').remove(); });
-    var pintura=$('.sw-pintura',c);
-    if(pintura) alFallarImagen(pintura,function(){ pintura.remove(); });
-    if(foto){
-      alFallarImagen(foto,function(){
-        foto.remove();
-        if(!pintura||!pintura.isConnected) $('.foto-info',c).remove();
-        var nota=$('.sw-estudio',c); if(nota) nota.remove();
-        var contexto=$('.sw-contexto',c); if(contexto) contexto.remove();
-        var pie=$('.sw-caption',c); if(pie) pie.hidden=false;
-      });
-    }
+    if(foto) alFallarImagen(foto,function(){
+      foto.remove();
+      var pie=$('.sw-caption',c); if(pie) pie.remove();
+    });
     var deshacer=$('#sw-deshacer', host);
     if(deshacer) deshacer.onclick=function(){
       if(pending) return;
@@ -1175,8 +1169,11 @@ function fichaPropuesta(t, p, res, me, soyJefe){
   var quien = Object.keys(votos).filter(function(k){ return votos[k]===p.zona; }).map(function(k){ return nombreDe(t,k); });
   var c = textoCoste(p.coste), conf = ZCONF.estado(res);
   var h = '<article class="prop card'+(conf.pocas?' prop-pocas':'')+'" data-prop="'+esc(p.zona)+'">';
-  var ciudad=destinosVisual(null,Z)[0], foto=fotoCiudad(ciudad);
-  h += '<div class="prop-il" style="background:'+Z.bg+'">'+(foto?'<img src="'+esc(foto.src)+'" alt="'+esc(foto.alt)+'" loading="lazy" decoding="async">'+infoFoto(foto.alt,foto.credito):ART.vista(Z,false))+'<span class="prop-tipo">'+ART.q(ICON_TIPO[p.tipo]||'mapa')+esc(p.titulo)+'</span></div>';
+  var ciudad=destinosVisual(null,Z)[0], foto=fotoEditorialZona(Z), cuadro=EDITORIAL.archivo(null,ciudad,Z.id,'camino',new Set());
+  var creditos=(foto?'<li>'+esc(foto.alt)+' · '+foto.credito+'</li>':'')+creditoCuadro(cuadro);
+  h += '<div class="prop-il" style="background:'+Z.bg+'">'+(foto?'<img src="'+esc(foto.src)+'" alt="'+esc(foto.alt)+'" loading="lazy" decoding="async">':ART.vista(Z,false))+
+    (cuadro?'<img class="prop-obra" src="'+esc(cuadro.src)+'" alt="'+esc(cuadro.titulo)+'" loading="lazy" decoding="async">':'')+(creditos?botonCreditos(creditos):'')+
+    '<span class="prop-tipo">'+ART.q(ICON_TIPO[p.tipo]||'mapa')+esc(p.titulo)+'</span></div>';
   h += '<div class="stack prop-contenido"><div class="prop-resumen"><div><h3 class="d">'+esc(p.nombre)+'</h3><p class="a">'+esc(p.lema||'')+'</p></div><div class="prop-encaje"><div class="pct'+(conf.pocas?' prov':'')+'" aria-label="'+(conf.pocas?'Compatibilidad orientativa del '+p.compat+' por ciento. '+conf.hechos+' de '+conf.total+' han respondido':'Compatibilidad del grupo: '+p.compat+' por ciento')+'">'+conf.prefijo+p.compat+'<small>%</small></div><span aria-hidden="true">Encaje del grupo</span></div></div>';
   var ciudades=nombresDeZona(Z);
   if(ciudades.length) h += '<p class="prop-ciudades">'+esc(ciudades.join(' · '))+'</p>';
@@ -1389,12 +1386,11 @@ function subResumen(t, Z, A){
         (p.mios.length?'<p class="muted" style="font-size:13px;margin-top:4px">También pensado para '+esc(p.nombre)+': '+p.mios.map(function(x){ return esc(x.nombre.split(/[:(]/)[0].trim())+' (día '+x.dia+')'; }).join(' · ')+'</p>':'')+
         (!p.total?'<p class="muted">Aún no hay una parada que encaje claramente con sus respuestas. Revisad juntos las alternativas del día.</p>':'')+
         p.falta.map(function(f){ return '<p class="muted" style="font-size:13px;margin-top:4px">'+esc(f)+'</p>'; }).join('')+'</div></div>'; }).join('')+'</div>';
-  var porId={}; Z.actividades.forEach(function(x){ porId[x.id]=x; });
-  h += '<div class="card"><div class="lab" style="margin-bottom:4px">El viaje en '+t.plan.dias.length+' días</div>'+t.plan.dias.map(function(d){
+  var cuaderno=EDITORIAL.planVisual(Z,t.plan);
+  h += '<div class="card resumen-cuaderno"><div class="lab" style="margin-bottom:4px">El viaje en '+t.plan.dias.length+' días</div>'+t.plan.dias.map(function(d){
     var paradas=d.slots.filter(function(s){ return s.k==='act'||s.k==='noche'||s.k==='comida'; });
     var items=paradas.filter(function(s){ return s.nombre!==d.titulo; }).slice(0,4).map(function(s){ return s.nombre; });
-    var artes=paradas.map(function(s){ return arteParada(s,porId[s.ref]); });
-    var arte=artes.find(function(a){ return a.cuadro; })||artes[0]||arteParada(d.slots[0]||{},null);
+    var arte=cuaderno.dias.get(d);
     return '<div class="sumday sumday-arte"><span class="n">'+d.n+'</span><div><b>'+esc(d.titulo)+'</b>'+
       (d.fecha?' <span class="muted m" style="font-size:12px">'+esc(d.fecha)+'</span>':'')+
       (items.length?'<p class="muted" style="font-size:14px">'+esc(items.join(' · '))+'</p>':'')+fichaArteAgenda(arte)+'</div>'+miniaturaAgenda(arte)+'</div>';
@@ -1460,22 +1456,20 @@ function fechaAgenda(iso){
   var d=new Date(iso+'T12:00:00Z');
   return Number.isNaN(d.getTime()) ? iso : new Intl.DateTimeFormat('es-ES',{weekday:'short',day:'numeric',month:'short',timeZone:'Europe/Rome'}).format(d);
 }
-function arteParada(s, a){
-  var motivo=a&&ILUS.motivo(a);
-  var tipo=a?ILUS.tema(a):(s.tren?'tren':({comida:'mesa',noche:'noche',libre:'pausa',llegada:'equipaje',vuelta:'equipaje'}[s.k]||'camino'));
-  return {tipo:tipo, motivo:motivo, cuadro:ILUS.cuadro(motivo),
-    grabado:motivo?ILUS.lugar(motivo):ILUS.grabado(tipo)};
-}
 function miniaturaAgenda(arte){
+  var foto=arte.foto, obra=arte.cuadro;
   return '<span class="agenda-arte" aria-hidden="true">'+arte.grabado+
-    (arte.cuadro?'<img src="'+esc(arte.cuadro.src)+'" alt="" loading="lazy" decoding="async">':'')+'</span>';
+    (foto?'<img class="agenda-foto" src="'+esc(foto.src)+'" alt="" loading="lazy" decoding="async"'+encuadreFoto(foto)+'>':'')+
+    (obra?'<img class="agenda-obra" src="'+esc(obra.src)+'" alt="" loading="lazy" decoding="async">':'')+'</span>';
 }
 function fichaArteAgenda(arte){
-  if(!arte.cuadro||!arte.cuadro.fuente) return '';
-  return '<span class="agenda-arte-autor"><a href="'+esc(arte.cuadro.fuente)+'" target="_blank" rel="noopener">'+esc(arte.cuadro.autor)+' · The Met</a></span>';
+  if(!arte.foto&&!arte.cuadro) return '';
+  var foto=arte.foto, obra=arte.cuadro;
+  return '<details class="agenda-arte-autor"><summary>Créditos de la imagen</summary><ul>'+
+    (foto?'<li>'+esc(foto.contexto||foto.alt)+' · '+foto.credito+'</li>':'')+creditoCuadro(obra)+'</ul></details>';
 }
-function conectarMiniaturasAgenda(){
-  $$('.agenda-arte img').forEach(function(img){ alFallarImagen(img,function(){ img.remove(); }); });
+function conectarMiniaturasAgenda(raiz){
+  $$('.agenda-arte img',raiz).forEach(function(img){ alFallarImagen(img,function(){ img.remove(); }); });
 }
 function hojaCompartirPlan(Z, plan){
   var texto=ITINERARIO.exportar(Z,plan,fechaAgenda);
@@ -1489,9 +1483,11 @@ function hojaCompartirPlan(Z, plan){
     }
     on('#plan-descargar','click',function(){ descargar(texto,'text/plain','txt'); },el);
     on('#plan-documento','click',function(){
-      var actividades=new Map(Z.actividades.map(function(a){ return [a.id,a]; }));
-      var arte=plan.dias.flatMap(function(d){ return d.slots.map(function(s){ return arteParada(s,actividades.get(s.ref)); }); });
-      descargar(ITINERARIO.documento(texto,arte),'text/html','html');
+      var boton=$('#plan-documento',el);
+      boton.disabled=true;
+      EDITORIAL.documento(ITINERARIO.documento(texto),Z,plan).then(function(documento){ descargar(documento,'text/html','html'); })
+        .catch(function(){ descargar(ITINERARIO.documento(texto),'text/html','html'); })
+        .finally(function(){ if(boton.isConnected) boton.disabled=false; });
     },el);
     on('#plan-cerrar','click',cerrarHoja,el);
     on('#plan-enviar','click',function(){ navigator.share({title:'Itinerario Zaino',text:texto}).catch(function(e){ if(e.name!=='AbortError') toast('Puedes copiar el itinerario o descargarlo'); }); },el);
@@ -1502,6 +1498,7 @@ function subDias(t, Z, A){
   var porId={}; Z.actividades.forEach(function(x){ porId[x.id]=x; });
   var basePorId={}; Z.bases.forEach(function(b){ basePorId[b.id]=b; });
   var plan=t.plan, EDITABLE = {act:1, libre:1, noche:1, comida:1};
+  var cuaderno=EDITORIAL.planVisual(Z,plan);
   var claveDia=t.code+'|'+plan.zona;
   var horaItalia=Object.fromEntries(new Intl.DateTimeFormat('es-ES', {
     timeZone:'Europe/Rome', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'
@@ -1523,8 +1520,8 @@ function subDias(t, Z, A){
     if(d.n!==elegido) return;
     var cr = ENG.cronograma ? ENG.cronograma(Z, plan, d) : {slots:[], regreso:null};
     var nAct = d.slots.filter(function(s){ return s.k==='act'; }).length, nRes = d.slots.filter(function(s){ var a=s.ref&&porId[s.ref]; return a&&a.reserva; }).length;
-    var bd = basePorId[d.base||plan.base];
-    h += '<article class="day" id="dia-'+d.n+'" style="--z3:'+Z.inks[2]+'"><span class="dot"></span><div class="dh"><span class="d">Día '+d.n+'</span>'+(d.fecha?'<span class="lab">'+esc(fechaAgenda(d.fecha))+'</span>':'')+'<span class="agenda-day-title">'+esc(d.titulo)+'</span>'+(function(){ var q=ENG.paraDia(Z, A, d).slice(0,3); return q.length && (t.integrantes||[]).length>1 ? '<span class="pdia">Planes que encajan con '+esc(joinY(q))+'</span>' : ''; })()+'</div>';
+    var bd = basePorId[d.base||plan.base], cabeceraDia=cuaderno.dias.get(d);
+    h += '<article class="day" id="dia-'+d.n+'" style="--z3:'+Z.inks[2]+'"><span class="dot"></span><header class="agenda-dia-portada"><div class="dh"><span class="d">Día '+d.n+'</span>'+(d.fecha?'<span class="lab">'+esc(fechaAgenda(d.fecha))+'</span>':'')+'<span class="agenda-day-title">'+esc(d.titulo)+'</span>'+(function(){ var q=ENG.paraDia(Z, A, d).slice(0,3); return q.length && (t.integrantes||[]).length>1 ? '<span class="pdia">Planes que encajan con '+esc(joinY(q))+'</span>' : ''; })()+'</div><div class="agenda-dia-imagen">'+miniaturaAgenda(cabeceraDia)+fichaArteAgenda(cabeceraDia)+'</div></header>';
     h += '<div class="row wrap" style="gap:6px;margin:-2px 0 10px">'+(bd?'<span class="pill">'+(di===plan.dias.length-1?'Salida desde ':'Dormís en ')+esc(bd.nombre)+'</span>':'')+(d.km?'<a class="pill" target="_blank" rel="noopener" href="'+esc(d.ruta)+'">Excursión ≈ '+d.km+' km · ver ruta</a>':'')+(nAct?'<span class="pill">'+nAct+' plan'+(nAct>1?'es':'')+'</span>':'')+(nRes?'<span class="pill warn">'+nRes+' requieren reserva</span>':'')+'</div>';
     var puntos=d.slots.map(function(s){ var a=porId[s.ref]; return a&&a.geo; }).filter(Boolean);
     h += '<div class="agenda-actions"><p class="muted agenda-intro">Horas orientativas</p>'+
@@ -1538,7 +1535,7 @@ function subDias(t, Z, A){
     if(siguiente>=0){
       var proximo=d.slots[siguiente], cron=cr.slots[siguiente], act=porId[proximo.ref];
       var comoLlegar=act&&act.maps || proximo.maps || cron.tramo&&cron.tramo.maps;
-      h += '<div class="agenda-proximo"><div class="agenda-vistazo">'+miniaturaAgenda(arteParada(proximo,act))+'<div><div class="lab">Siguiente en la agenda · '+esc(cron.hora)+'</div><strong>'+esc(proximo.nombre)+'</strong></div></div>'+
+      h += '<div class="agenda-proximo"><div class="agenda-vistazo"><div><div class="lab">Siguiente en la agenda · '+esc(cron.hora)+'</div><strong>'+esc(proximo.nombre)+'</strong></div></div>'+
         (comoLlegar?'<a class="ext map" target="_blank" rel="noopener" href="'+esc(comoLlegar)+'">Cómo llegar</a>':'')+'</div>';
     }
     var bloqueAnterior;
@@ -1554,7 +1551,7 @@ function subDias(t, Z, A){
       var hora = o.salida ? 'Salida '+o.salida+(o.hora?' · '+o.hora:'') : (o.hora || o.etiqueta || '');
       var mom = s.k==='llegada'?'Llegada':(s.k==='vuelta'?'Vuelta':(s.k==='traslado'?(s.tren?'Tren':'Cambio de alojamiento'):(s.antes&&!s.sol?'Aperitivo':(MOM[s.momento]||''))));
       var detalleId='agenda-'+esc(t.code)+'-'+d.n+'-'+si;
-      var contexto=(a&&a.descripcion)||s.descripcion, arte=arteParada(s,a);
+      var contexto=(a&&a.descripcion)||s.descripcion, arte=cuaderno.slots.get(s);
       h += '<div class="slot'+cls+(s===destacado?' agenda-destacado':'')+(s.editado?' edited':'')+'" data-parada="'+esc(s.k)+'"><details class="agenda-slot" id="'+detalleId+'"'+(a&&a.detalle&&s.k==='act'?' open':'')+'>'+
         '<summary><span class="agenda-slot-hora">'+esc(hora||mom)+'</span><strong>'+esc(s.nombre)+'</strong>'+miniaturaAgenda(arte)+
         (a&&a.reserva?'<span class="pill warn">Requiere reserva</span>':'')+(contexto?'<span class="agenda-contexto">'+esc(contexto)+'</span>':'')+'</summary><div class="agenda-slot-body">'+
@@ -1612,7 +1609,7 @@ function subDias(t, Z, A){
     }).map(function(a,i){ var de=ITINERARIO.detalle(a)||{}; return {a:a, i:i, w:(ITINERARIO.web(de.enlace) && ['reserva','oficial'].includes(de.enlace_tipo))?0:1}; })
       .sort(function(x,y){ return x.w-y.w || x.i-y.i; }).map(function(x){ return x.a; }).slice(0,4);
     if(comodines.length) h += '<section class="agenda-comodines"><h3>Si os queda tiempo</h3>'+comodines.map(function(a){
-      var arte=arteParada({},a);
+      var arte=cuaderno.extra(a);
       return '<article><div class="agenda-vistazo">'+miniaturaAgenda(arte)+'<div><strong>'+esc(a.nombre)+'</strong><p>'+esc(a.descripcion||'')+'</p></div></div>'+fichaArteAgenda(arte)+bloqueTarifaActividad(a)+
         '<button class="btn xs ghost" data-comodin="'+di+':'+esc(a.id)+'">Añadir al día '+d.n+'</button></article>';
     }).join('')+'</section>';
@@ -1652,7 +1649,7 @@ function subDias(t, Z, A){
       },'Añadido al día '+(di+1));
     });
   });
-  return h+fotoZona(Z, false);
+  return h;
 }
 function editarPlan(t, fn, msg){
   var plan = JSON.parse(JSON.stringify(t.plan)); fn(plan); plan.editado = true;
@@ -1662,10 +1659,12 @@ function hojaAnadir(t, Z, A, di){
   var momento = 'tarde';
   function pinta(){
     var alts = ENG.alternativas(Z, A, t.plan, {k:'act', momento:momento}, t.plan.dias[di].base).slice(0,8);
+    var cuaderno=EDITORIAL.planVisual(Z,t.plan);
     return '<div class="stack"><div class="lab">Día '+(di+1)+'</div><h2 class="d">Añadir un plan</h2><div class="seg">'+[['manana','Mañana'],['tarde','Tarde'],['noche','Noche']].map(function(m){ return '<button type="button" data-mom="'+m[0]+'" class="'+(momento===m[0]?'on':'')+'">'+m[1]+'</button>'; }).join('')+'</div>'+
-      (alts.length?alts.map(function(a,i){ return '<button class="card flat" data-add-i="'+i+'" style="text-align:left;cursor:pointer;width:100%"><b>'+esc(a.nombre)+'</b><p class="muted" style="font-size:13px">'+esc(a.descripcion||((ETQ_COSTE[a.coste]||'')+' · '+(ETQ_DUR[a.duracion]||'')))+'</p></button>'; }).join(''):'<p class="muted">No quedan planes de la biblioteca para ese momento que se puedan hacer desde vuestra base.</p>')+'</div>';
+      (alts.length?alts.map(function(a,i){ var arte=cuaderno.extra(a); return '<div class="agenda-alternativa"><button class="card flat" data-add-i="'+i+'"><span class="agenda-alternativa-copy"><strong>'+esc(a.nombre)+'</strong><span class="muted">'+esc(a.descripcion||((ETQ_COSTE[a.coste]||'')+' · '+(ETQ_DUR[a.duracion]||'')))+'</span></span>'+miniaturaAgenda(arte)+'</button>'+fichaArteAgenda(arte)+'</div>'; }).join(''):'<p class="muted">No quedan planes de la biblioteca para ese momento que se puedan hacer desde vuestra base.</p>')+'</div>';
   }
   hoja(pinta(), function wireA(el){
+    conectarMiniaturasAgenda(el);
     on('[data-mom]','click',function(e,b){ momento=b.dataset.mom; el.querySelector('.sheet').innerHTML = '<div class="grab"></div>'+pinta(); wireA(el); }, el);
     on('[data-add-i]','click',function(e,b){ var a=ENG.alternativas(Z, A, t.plan, {k:'act', momento:momento}, t.plan.dias[di].base).slice(0,8)[+b.dataset.addI]; cerrarHoja();
       editarPlan(t, function(plan){ var sl=plan.dias[di].slots; var orden={manana:0, dia:0, comida:1, tarde:2, merienda:2, cena:3, noche:4}; var pos=sl.length; for(var k=0;k<sl.length;k++){ if((orden[sl[k].momento]||0) > (orden[momento]||0) && sl[k].k!=='llegada'){ pos=k; break; } } if(sl[pos-1] && sl[pos-1].k==='vuelta') pos--; sl.splice(pos, 0, {k:'act', momento:momento, ref:a.id, nombre:a.nombre, por_que:'Añadido a mano', editado:true}); }, 'Añadido «'+a.nombre+'»'); }, el);
@@ -1691,11 +1690,14 @@ function hojaCambiar(t, Z, A, di, si){
         if(modo==='espontaneo') return !a.reserva;
         return true;
       });
+      var cuaderno=EDITORIAL.planVisual(Z,t.plan);
       el.querySelector('#alt-lista').innerHTML=alts.map(function(a,i){
         var km=distancia(a);
         var trayecto=original!=null && km!=null ? original.toFixed(1)+' → '+km.toFixed(1)+' km en línea recta desde '+previa.nombre : 'Distancia desde la parada anterior sin comparar';
-        return '<details class="card flat"><summary>'+esc(a.nombre)+'</summary><p>'+esc(a.descripcion||'')+'</p><p>'+esc(trayecto)+'</p>'+bloqueTarifaActividad(a)+'<button class="btn sm" data-alt-i="'+i+'">Usar esta parada</button></details>';
+        var arte=cuaderno.extra(a);
+        return '<details class="card flat agenda-alternativa"><summary><strong>'+esc(a.nombre)+'</strong>'+miniaturaAgenda(arte)+'</summary>'+fichaArteAgenda(arte)+'<p>'+esc(a.descripcion||'')+'</p><p>'+esc(trayecto)+'</p>'+bloqueTarifaActividad(a)+'<button class="btn sm" data-alt-i="'+i+'">Usar esta parada</button></details>';
       }).join('') || '<p>Sin alternativas comparables para este filtro. Podéis elegir otro o mantener vuestra parada.</p>';
+      conectarMiniaturasAgenda(el);
     }
     listar(); el.querySelector('#alt-filtro').onchange=listar;
     el.querySelector('#alt-lista').onclick=function(e){var b=e.target.closest('[data-alt-i]');if(!b)return;var a=alts[+b.dataset.altI];guardar({k:'act',momento:s.momento,ref:a.id,nombre:a.nombre,por_que:'Elegido por el grupo al revisar las alternativas',editado:true});};
@@ -1826,6 +1828,9 @@ async function imagenDePostal(cuadro, grabado){
   }
   return {img:grabado?await cargarGrabado(grabado):null, cuadro:null};
 }
+function svgParaPostal(arte){
+  return arte.motivo ? ILUS.lugar(arte.motivo) : ILUS.grabado(arte.tipo);
+}
 async function dibujarTarjeta(cv, Z, t, A){
   await cargarFuentes();
   var modo = S.postalModo==='momentos' ? 'momentos' : 'portada';
@@ -1837,15 +1842,14 @@ async function dibujarTarjeta(cv, Z, t, A){
   var serif='Georgia, serif', mono='"IBM Plex Mono", monospace';
   var tinta=MARCA.C.tinta, papel=MARCA.C.papel, terracota='#8b412e';
   var yFoto=492, altoFoto=modo==='portada'?725:504;
-  var arteZona={toscana:'firenze','emilia-romana-gastronomica':'porticos',roma:'coliseo','veneto-venecia':'canal',dolomitas:'dolomitas','puglia-salento':'polignano'};
-  var ciudadPostal=ciudades.length ? ENG.ciudad(ciudades[modo==='portada'?0:ciudades.length-1]) : null;
-  var cuadro=ILUS.cuadro(arteZona[(ciudadPostal&&ciudadPostal.zona)||t.plan.zona]);
-  var porId=new Map(Z.actividades.map(function(a){ return [a.id,a]; }));
+  var ciudadPostal=ciudades.length ? ciudades[modo==='portada'?0:ciudades.length-1] : EDITORIAL.ciudadDe(((Z.bases||[]).find(function(b){ return b.id===t.plan.base; })||{}).nombre);
+  var cuadro=EDITORIAL.archivo(null,ciudadPostal,Z.id,'camino',new Set());
+  var cuaderno=EDITORIAL.planVisual(Z,t.plan);
   var momentos=Promise.all(spec.momentos.map(function(m){
     var dia=t.plan.dias.find(function(d){ return d.n===m.dia; });
     var s=dia&&dia.slots.find(function(o){ return o.k==='act'&&ENG._corto(o.nombre)===m.nombre; });
-    var arte=arteParada(s||{},s&&porId.get(s.ref));
-    return imagenDePostal(arte.cuadro,arte.grabado);
+    var arte=s&&cuaderno.slots.get(s);
+    return imagenDePostal(arte&&arte.cuadro,arte&&svgParaPostal(arte));
   }));
   function enmarcar(im,x,y,w,h,r){
     ctx.save();rr(ctx,x,y,w,h,r);ctx.clip();ctx.fillStyle=Z.bg;ctx.fillRect(x,y,w,h);
@@ -1870,7 +1874,8 @@ async function dibujarTarjeta(cv, Z, t, A){
   texto(spec.etiqueta,104,245,30,mono,terracota,870);
   parrafo(spec.destino,104,320,84,872,2);
   texto(spec.fechas,104,458,28,mono,terracota,872);
-  var portada=await imagenDePostal(cuadro), acreditada=false;
+  var esRutaPiloto=EDITORIAL.esBoloniaFlorencia(ciudades);
+  var portada=await imagenDePostal(esRutaPiloto?null:cuadro,esRutaPiloto?ARTE_BOLONIA_FLORENCIA:null), acreditada=false;
   if(!portada.img && spec.foto){ try{ portada.img=await cargarImg(fotoSrc(fotoId)); acreditada=true; }catch(e){} }
   if(!portada.img) portada.img=await cargarGrabado(ART.vista(Z,false));
   enmarcar(portada.img,90,yFoto,900,altoFoto,12);

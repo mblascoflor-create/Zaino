@@ -4,7 +4,7 @@
 
 ## Integración
 
-Los módulos devuelven HTML y usan `src/app/identidad-zaino.css`. Son ESM. El compilador actual concatena scripts clásicos, así que para integrarlos hay que servir estos módulos como ESM o añadirlos mediante un empaquetador de módulos, además de incorporar la hoja de estilos. El piloto queda aislado de la app hasta esa integración.
+Los módulos devuelven HTML y usan `src/app/identidad-zaino.css`. Son ESM. El compilador actual concatena scripts clásicos, así que para integrarlos hay que servir estos módulos como ESM o añadirlos mediante un empaquetador de módulos, además de incorporar la hoja de estilos. El piloto se puede abrir de forma independiente. La app usa el mismo lenguaje visual desde `src/app/editorial.css`, y el compilador incorpora el SVG de la postal piloto, las fotos con licencia y la colección de `biblioteca/arte-it.json`.
 
 - `renderPregunta({ id, actual, total, ciudad, categoria, titulo, descripcion, foto, motivo, opciones, respuesta, arte, marcaSrc })` en `identidad-pregunta.js`. Cada opción es `{ valor, etiqueta, simbolo }`. El contenedor puede escuchar `change` en el grupo de radios cuyo `name` coincide con `id`. El valor recibido es el que pasó el llamador. `respuesta` permite rehidratar la selección. Los símbolos de respuesta disponibles son `mano`, `paso` y `estrella`.
 - `renderDia({ id, numero, titulo, fecha, descripcion, foto, paradas, nota }, { alternativasAbiertas = false } = {})` en `identidad-dia.js`. Cada parada tiene `{ hora, ciudad, titulo, tipo, motivo, duracion, direccion, descripcion, foto, enlaces, alternativas }`. Se puede omitir cualquier campo secundario. `enlaces` contiene objetos `{ url, etiqueta }` y el módulo conserva sus URL HTTP(S). `alternativas` contiene textos. Los motivos de parada son `portico`, `arte`, `jardin` y `tren`.
@@ -12,6 +12,12 @@ Los módulos devuelven HTML y usan `src/app/identidad-zaino.css`. Son ESM. El co
 - `renderDescarga({ postal, dias })` devuelve el documento visible con postal, índice y días. `crearDescarga({ postal, dias }, { css, nombre })` en `identidad-descarga.js` envuelve la misma vista y devuelve `{ nombre, html }` para descargar como `Blob` de tipo `text/html;charset=utf-8`. `css` es el contenido de la hoja de estilos y `nombre` es opcional. Para que las fotos se abran sin conexión, pasarlas como `data:image/…`.
 
 Usar identificadores únicos formados por letras, números y guiones para preguntas y días. Los datos de imagen usan `{ src, alt, titulo, autor, licencia, licenciaUrl, fuente, edicion }`. `arte` recibe una segunda imagen para la pregunta y `foto` puede aparecer tanto en la cabecera de un día como en cada parada. `marcaSrc` admite `/icons/favicon.svg` en la app y el mismo archivo codificado como URI de datos en la descarga. Las imágenes son opcionales. En el piloto cada vista usa una selección propia, combinando imágenes atribuidas del catálogo de Zaino y nuevas piezas de archivo.
+
+## Integración con las preguntas y la agenda de la app
+
+`EDITORIAL.arteOpcion(paso, valor)` devuelve la ilustración para `duelo1/ambas`, `duelo2/ambas` y `noche/mezcla`. El render de las opciones la utiliza cuando la rama de contenido incluye esos valores. Admite tres opciones en rejilla y cuatro en filas. `EDITORIAL.planVisual(zona, plan)` asigna imágenes y obras sin repetir recursos entre los días y las paradas del viaje. Solo usa fotos del lugar o de la localidad indicada en los créditos. Si se agotan, muestra un grabado.
+
+La descarga aplica el diseño al resultado de `ITINERARIO.documento(texto)` e incrusta las imágenes para consultarlo fuera de línea. El contenido original, incluidos horarios, tarifas y destinos de sus enlaces, lo sigue construyendo `ITINERARIO.exportar`.
 
 ## Referencias de la postal
 
