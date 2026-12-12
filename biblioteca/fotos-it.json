@@ -956,5 +956,15 @@
     "license_url": "https://www.pexels.com/license/",
     "edicion": "Tamaño y encuadre adaptados",
     "encuadre": "50% 49%"
+  },
+  "plan-pizza-sfogliatella": {
+    "path": "planes-it/plan-pizza-sfogliatella.jpg",
+    "alt": "Puesto de comida callejera con pizza en Nápoles",
+    "source": "https://www.pexels.com/photo/street-food-stall-selling-pizza-and-cuoppo-in-naples-36548399/",
+    "author": "Francesco Querente",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 55%"
   }
 }
