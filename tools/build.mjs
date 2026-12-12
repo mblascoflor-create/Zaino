@@ -4,6 +4,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { renderExplorador } from './explorar-italia.mjs';
+import { grabadoPostalBoloniaFlorencia } from '../src/app/identidad-postal.js';
 import { visitas, descubrimientos } from '../biblioteca/visitas-it.mjs';
 const H = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rd = f => fs.readFileSync(path.join(H, f), 'utf8');
@@ -20,8 +21,11 @@ fs.copyFileSync(path.join(H, 'public/biblioteca.json'), path.join(H, 'supabase/f
 
 // 2. Bundle del navegador
 const fichas = Object.values(visitas).concat(Object.values(descubrimientos).flat());
-const editorial = 'var FOTOS_IT='+rd('biblioteca/fotos-it.json')+';var VISITAS_IT='+JSON.stringify(Object.fromEntries(fichas.map(v=>[v.id,v])));
-const js = [nucleo, editorial, rd('src/core/art.js'), rd('src/app/ilustraciones.js'), rd('src/app/marca.js'), rd('src/app/store.js'), rd('src/app/cola.js'), rd('src/app/confianza.js'), rd('src/app/almacen.js'), rd('src/app/itinerario.js'), rd('src/app/app.js')].join('\n;\n');
+const editorial = 'var FOTOS_IT='+rd('biblioteca/fotos-it.json')+';var ARTE_IT='+rd('biblioteca/arte-it.json')+
+  ';var ARTE_BOLONIA_FLORENCIA='+JSON.stringify(grabadoPostalBoloniaFlorencia())+
+  ';var VISITAS_IT='+JSON.stringify(Object.fromEntries(fichas.map(v=>[v.id,v])));
+const identidad = '<style>\n'+rd('src/app/editorial.css')+'\n</style>';
+const js = [nucleo, editorial, rd('src/core/art.js'), rd('src/app/ilustraciones.js'), rd('src/app/marca.js'), rd('src/app/store.js'), rd('src/app/cola.js'), rd('src/app/confianza.js'), rd('src/app/almacen.js'), rd('src/app/itinerario.js'), rd('src/app/editorial.js'), rd('src/app/app.js')].join('\n;\n');
 fs.writeFileSync(path.join(OUT, 'app.js'), '/* Zaino ' + VERSION + ' */\nvar ZAINO_VERSION = ' + JSON.stringify(VERSION) + ';\n' + js);
 execFileSync(process.execPath, ['--check', path.join(OUT, 'app.js')]);
 
@@ -37,7 +41,7 @@ const html = '<!doctype html><html lang="es"><head><meta charset="utf-8">' +
   '<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/favicon.svg" type="image/svg+xml"><link rel="icon" href="icons/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">' +
   '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Zaino">' +
   '<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;background:#fcf4e3;color:#193957}[hidden]{display:none!important}</style>' +
-  head + '</head><body>\n<div id="app" aria-live="polite"></div>\n' +
+  head + identidad + '</head><body>\n<div id="app" aria-live="polite"></div>\n' +
   '<script src="config.js"></script>\n<script src="vendor/supabase-2.119.0.js"></script>\n<script src="local-db.js"></script>\n' +
   '<script src="app.js?v=' + VERSION + '"></script>\n' +
   '<script>if("serviceWorker" in navigator && location.protocol==="https:") addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });</script>\n' +
@@ -94,7 +98,7 @@ fs.writeFileSync(path.join(OUT, '_headers'), `/*
 `);
 // 5. Versión de prueba para publicar como artefacto de Claude (sin servidor propio): una sola página + biblioteca.json
 const OUTA = path.join(H, 'dist-artefacto'); fs.rmSync(OUTA, { recursive: true, force: true }); fs.mkdirSync(OUTA);
-fs.writeFileSync(path.join(OUTA, 'index.html'), rd('src/app/head.html').replace('<title>Zaino</title>', '<title>Zaino beta</title>') + '\n<div id="app" aria-live="polite"></div>\n' +
+fs.writeFileSync(path.join(OUTA, 'index.html'), rd('src/app/head.html').replace('<title>Zaino</title>', '<title>Zaino beta</title>') + identidad + '\n<div id="app" aria-live="polite"></div>\n' +
   '<script>window.ZAINO_CONFIG = {urlPublica: ' + JSON.stringify(process.env.ZAINO_URL_ARTEFACTO || '') + '};</script>\n<script>\n' + js + '\n</script>\n');
 fs.copyFileSync(path.join(H, 'public/biblioteca.json'), path.join(OUTA, 'biblioteca.json'));
 fs.cpSync(path.join(H, 'public/fotos'), path.join(OUTA, 'fotos'), {recursive:true});

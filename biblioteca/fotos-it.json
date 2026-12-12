@@ -628,5 +628,41 @@
     "encuadre": "54% 54%",
     "zona": "liguria-cinque-terre",
     "lugar": "Manarola"
+  },
+  "plan-pitti-boboli": {
+    "path": "planes-it/boboli-viottolone.jpg",
+    "alt": "El paseo de los cipreses de Boboli, Florencia",
+    "source": "https://commons.wikimedia.org/wiki/File:Boboli,_viottolone.jpg",
+    "author": "Francesco Gasparetti (gaspa)",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "license": "CC BY 2.0",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 64%",
+    "zona": "toscana",
+    "lugar": "Florencia"
+  },
+  "plan-coliseo-foro": {
+    "path": "planes-it/coliseo-interior.jpg",
+    "alt": "El graderío y la arena del Coliseo de Roma vistos desde dentro",
+    "source": "https://commons.wikimedia.org/wiki/File:Colosseum_interior.jpg",
+    "author": "Dfmalan",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "license": "CC BY-SA 3.0",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "57% 51%",
+    "zona": "roma",
+    "lugar": "Roma"
+  },
+  "plan-san-gregorio-armeno": {
+    "path": "planes-it/san-gregorio-armeno.jpg",
+    "alt": "La calle San Gregorio Armeno, en el centro histórico de Nápoles",
+    "source": "https://commons.wikimedia.org/wiki/File:San_Gregorio_Armeno_-_Naples,_Campania,_Italy.jpg",
+    "author": "Mstyslav Chernov",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "license": "CC BY-SA 3.0",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 63%",
+    "zona": "napoles",
+    "lugar": "Nápoles"
   }
 }

@@ -1,0 +1,174 @@
+[
+  {
+    "path": "mitelli-mercado.jpg",
+    "titulo": "Vendedor de verduras, 1660",
+    "autor": "Giuseppe Maria Mitelli, según Annibale Carracci",
+    "id": 629763,
+    "ciudad": "bologna",
+    "refs": [
+      "quadrilatero",
+      "osterie-bolonia"
+    ],
+    "temas": [
+      "mesa"
+    ],
+    "fuente": "https://www.metmuseum.org/art/collection/search/629763"
+  },
+  {
+    "path": "cecchi-bargello.webp",
+    "titulo": "El patio del Bargello, siglo XIX",
+    "autor": "S. Cecchi",
+    "id": 338443,
+    "ciudad": "florencia",
+    "refs": [
+      "bargello"
+    ],
+    "temas": [
+      "arte"
+    ],
+    "fuente": "https://www.metmuseum.org/art/collection/search/338443"
+  },
+  {
+    "path": "della-bella-boboli.jpg",
+    "titulo": "Una fiesta en Boboli, 1661",
+    "autor": "Stefano della Bella",
+    "id": 411212,
+    "ciudad": "florencia",
+    "refs": [
+      "pitti-boboli"
+    ],
+    "temas": [
+      "naturaleza",
+      "arte"
+    ],
+    "fuente": "https://www.metmuseum.org/art/collection/search/411212"
+  },
+  {
+    "path": "canaletto-rialto.webp",
+    "titulo": "El Gran Canal hacia Rialto",
+    "autor": "Canaletto",
+    "id": 438100,
+    "ciudad": "venecia",
+    "refs": [
+      "gran-canal-vaporetto",
+      "traghetto-gran-canal"
+    ],
+    "temas": [
+      "costa",
+      "historia",
+      "camino"
+    ],
+    "fuente": "https://www.metmuseum.org/art/collection/search/438100"
+  },
+  {
+    "path": "piranesi-coliseo.webp",
+    "titulo": "Vista del Coliseo",
+    "autor": "Giovanni Battista Piranesi",
+    "id": 360270,
+    "ciudad": "roma",
+    "refs": [
+      "coliseo-foro"
+    ],
+    "temas": [
+      "historia",
+      "arte"
+    ],
+    "fuente": "https://www.metmuseum.org/art/collection/search/360270"
+  },
+  {
+    "path": "sargent-dolomitas.webp",
+    "titulo": "Valle de los Dolomitas",
+    "autor": "John Singer Sargent",
+    "id": 12150,
+    "ciudad": "bolzano",
+    "zona": "dolomitas",
+    "refs": [
+      "tre-cime",
+      "seceda"
+    ],
+    "temas": [
+      "naturaleza",
+      "camino"
+    ],
+    "fuente": "https://www.metmuseum.org/art/collection/search/12150"
+  },
+  {
+    "path": "gouache-napoles.jpg",
+    "titulo": "Nápoles desde San Martino, siglo XIX",
+    "autor": "Escuela italiana, autor sin confirmar",
+    "id": 461529,
+    "ciudad": "napoles",
+    "refs": [
+      "certosa-san-martino"
+    ],
+    "temas": [
+      "costa",
+      "historia",
+      "camino"
+    ],
+    "fuente": "https://www.metmuseum.org/art/collection/search/461529"
+  },
+  {
+    "path": "silvestri-siena.jpg",
+    "titulo": "Entrada a la plaza del Duomo de Siena",
+    "autor": "Giovanni Battista Silvestri",
+    "id": 348923,
+    "ciudad": "siena",
+    "refs": [
+      "duomo-siena",
+      "siena-duomo"
+    ],
+    "temas": [
+      "arte",
+      "historia"
+    ],
+    "fuente": "https://www.metmuseum.org/art/collection/search/348923"
+  },
+  {
+    "path": "bacher-milan.jpg",
+    "titulo": "Catedral de Milán, 1886",
+    "autor": "Otto Henry Bacher",
+    "id": 365870,
+    "ciudad": "milan",
+    "refs": [
+      "duomo-milan"
+    ],
+    "temas": [
+      "arte",
+      "historia"
+    ],
+    "fuente": "https://www.metmuseum.org/art/collection/search/365870"
+  },
+  {
+    "path": "towne-como.jpg",
+    "titulo": "Vista del lago de Como, 1781",
+    "autor": "Francis Towne",
+    "id": 727696,
+    "ciudad": "como",
+    "refs": [
+      "lago-como"
+    ],
+    "temas": [
+      "naturaleza",
+      "costa",
+      "camino"
+    ],
+    "fuente": "https://www.metmuseum.org/art/collection/search/727696"
+  },
+  {
+    "path": "desprez-palermo.jpg",
+    "titulo": "La catedral de Palermo durante la fiesta de Santa Rosalía",
+    "autor": "Louis Jean Desprez",
+    "id": 336850,
+    "ciudad": "palermo",
+    "refs": [
+      "catedral-palermo"
+    ],
+    "temas": [
+      "noche",
+      "arte",
+      "historia"
+    ],
+    "fuente": "https://www.metmuseum.org/art/collection/search/336850"
+  }
+]
