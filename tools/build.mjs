@@ -42,6 +42,7 @@ const html = '<!doctype html><html lang="es"><head><meta charset="utf-8">' +
   '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Zaino">' +
   '<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;background:#fcf4e3;color:#193957}[hidden]{display:none!important}</style>' +
   head + identidad + '</head><body>\n<div id="app" aria-live="polite"></div>\n' +
+  '<p style="text-align:center;font:13px system-ui;padding:18px 12px 90px;margin:0"><a href="privacidad" style="color:inherit">Privacidad</a> · <a href="aviso-legal" style="color:inherit">Aviso legal</a> · <a href="cookies" style="color:inherit">Cookies</a></p>\n' +
   '<script src="config.js"></script>\n<script src="vendor/supabase-2.119.0.js"></script>\n<script src="local-db.js"></script>\n' +
   '<script src="app.js?v=' + VERSION + '"></script>\n' +
   '<script>if("serviceWorker" in navigator && location.protocol==="https:") addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });</script>\n' +
