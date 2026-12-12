@@ -19,6 +19,8 @@ Usar identificadores únicos formados por letras, números y guiones para pregun
 
 La descarga aplica el diseño al resultado de `ITINERARIO.documento(texto)` e incrusta las imágenes para consultarlo fuera de línea. El contenido original, incluidos horarios, tarifas y destinos de sus enlaces, lo sigue construyendo `ITINERARIO.exportar`.
 
+En las preguntas de gustos, `EJEMPLOS_IT` selecciona imágenes por tipo de plan. La selección de destino no interviene en la elección visual. El nombre del lugar, el título de la pieza y la atribución se consultan en los créditos. El selector de destino y las fichas de actividades reales conservan su contexto geográfico.
+
 ## Referencias de la postal
 
 - [Fagiolino, títere de guante boloñés](https://www.castellodeiburattini.it/cgi-bin/allegati/pages/cGWj0NL887_21.pdf#page=2)

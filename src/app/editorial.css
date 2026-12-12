@@ -67,12 +67,21 @@
 .flow-identidad .opciones-lugar .opt { padding:0; }
 .flow-identidad .opciones-lugar .opt-copy { padding:.55rem .55rem .68rem; }
 .flow-identidad .opciones-lugar .opt .tx,.flow-identidad .opciones-lugar .opt .cap { font:400 clamp(.95rem,4vw,1.34rem)/1.14 Georgia,serif; }
-.flow-identidad .opt-lugar { color:#6f3829; }
-.flow-identidad .opt .il:has(.opt-cuadro) .opt-foto { width:100%; }
-.flow-identidad .opt .il .opt-cuadro {
-  inset:auto .27rem .27rem auto; width:43%; height:53%;
-  object-fit:contain; background:#eaddbf; border:3px solid var(--cuaderno-claro);
+.flow-identidad .opt-nota { margin:0; color:#415769; font-size:.86rem; }
+.flow-identidad .opciones-preferencia .opt .il { aspect-ratio:1.26; background:#eaddbf; }
+.flow-identidad .opciones-preferencia .opt .opt-cuadro {
+  inset:0; width:100%; height:100%; padding:0;
+  object-fit:cover; background:#eaddbf; border:0;
 }
+.flow-identidad .opciones-preferencia .opt[data-v=cultura] .opt-cuadro,
+.flow-identidad .opciones-preferencia .opt[data-v=museo] .opt-cuadro { object-fit:contain; background:#e9dfc9; }
+.flow-identidad .opciones-preferencia .opt .opt-foto { object-fit:cover; }
+.flow-identidad .opciones-preferencia .opt-con-obra .opt-copy { border-top:2px solid #ad8769; }
+.flow-identidad .opciones-preferencia.one .opt {
+  display:grid; grid-template-columns:clamp(5.3rem,27vw,8.5rem) minmax(0,1fr);
+  align-items:center;
+}
+.flow-identidad .opciones-preferencia.one .opt-con-obra .opt-copy { border-top:0; }
 .flow-identidad .opt .il:has(.editorial-opcion-dibujo) { background:#eaddbf; color:var(--cuaderno-arcilla); }
 .flow-identidad .opt .il .editorial-opcion-dibujo { width:100%; height:100%; }
 .flow-identidad .ft .btn,.flow-identidad :is(input,textarea,select,.seg,.chip) { border-radius:2px; }
@@ -87,7 +96,6 @@
 
 .flow-identidad .sw { padding:0; border:1px solid var(--cuaderno-linea); border-radius:0; background:var(--cuaderno-claro); }
 .flow-identidad .sw .top-il { aspect-ratio:1.75; border-radius:0; background:#eaddbf; }
-.flow-identidad .sw .sw-caption { padding:.32rem .75rem; background:var(--cuaderno-azul); color:var(--cuaderno-claro); }
 .flow-identidad .sw .in { padding:clamp(.65rem,3vw,1.25rem); }
 .flow-identidad .sw .in h3 { font:400 clamp(1.6rem,6.6vw,2.7rem)/1.06 Georgia,serif; letter-spacing:-.034em; }
 .flow-identidad .sw .sw-meta { position:relative; padding:.25rem 2rem .42rem 0; margin-bottom:.48rem; border-bottom:1px solid var(--cuaderno-linea); color:var(--cuaderno-arcilla); }

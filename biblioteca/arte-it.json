@@ -170,5 +170,85 @@
       "historia"
     ],
     "fuente": "https://www.metmuseum.org/art/collection/search/336850"
+  },
+  {
+    "path": "tiepolo-baile.jpg",
+    "titulo": "Baile en el campo, hacia 1755",
+    "autor": "Giovanni Domenico Tiepolo",
+    "id": 437812,
+    "refs": [],
+    "temas": [
+      "noche"
+    ],
+    "fuente": "https://www.metmuseum.org/art/collection/search/437812"
+  },
+  {
+    "path": "bartolomeo-sendero.jpg",
+    "titulo": "Paisaje con camino arbolado",
+    "autor": "Fra Bartolomeo",
+    "id": 338149,
+    "refs": [],
+    "temas": [
+      "naturaleza",
+      "camino"
+    ],
+    "fuente": "https://www.metmuseum.org/art/collection/search/338149"
+  },
+  {
+    "path": "ruoppolo-bodegon.jpg",
+    "titulo": "Bodegón de frutas y frutos secos",
+    "autor": "Giuseppe Ruoppolo",
+    "id": 816520,
+    "refs": [],
+    "temas": [
+      "mesa"
+    ],
+    "fuente": "https://www.metmuseum.org/art/collection/search/816520"
+  },
+  {
+    "path": "pistrucci-minerva.jpg",
+    "titulo": "Busto de Minerva",
+    "autor": "Elena Pistrucci",
+    "id": 198631,
+    "refs": [],
+    "temas": [
+      "arte",
+      "historia"
+    ],
+    "fuente": "https://www.metmuseum.org/art/collection/search/198631"
+  },
+  {
+    "path": "corot-paisaje.jpg",
+    "titulo": "Paisaje italiano",
+    "autor": "Camille Corot",
+    "id": 435973,
+    "refs": [],
+    "temas": [
+      "naturaleza",
+      "camino"
+    ],
+    "fuente": "https://www.metmuseum.org/art/collection/search/435973"
+  },
+  {
+    "path": "raimondi-danza.jpg",
+    "titulo": "Putti bailando en círculo",
+    "autor": "Marcantonio Raimondi",
+    "id": 342668,
+    "refs": [],
+    "temas": [
+      "noche"
+    ],
+    "fuente": "https://www.metmuseum.org/art/collection/search/342668"
+  },
+  {
+    "path": "nuvolone-fruta.jpg",
+    "titulo": "Bodegón de uvas y melocotones",
+    "autor": "Panfilo Nuvolone",
+    "id": 816519,
+    "refs": [],
+    "temas": [
+      "mesa"
+    ],
+    "fuente": "https://www.metmuseum.org/art/collection/search/816519"
   }
 ]
