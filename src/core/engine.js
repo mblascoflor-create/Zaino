@@ -881,6 +881,10 @@ var ENG = (function(){
     var out=[]; var base = Z.bases.filter(function(b){ return b.id===plan.base; })[0]||Z.bases[0];
     var aer = Z.aeropuertos.filter(function(a){ return a.iata===plan.aerIda; })[0] || Z.aeropuertos[0]; var aerV = Z.aeropuertos.filter(function(a){ return a.iata===plan.aerVuelta; })[0] || aer; var fi = trip.fechas&&trip.fechas.modo==='fijas'?trip.fechas.inicio:'', ff = trip.fechas&&trip.fechas.modo==='fijas'?trip.fechas.fin:'';
     var N = Math.max(1, (trip.integrantes||[]).length);
+    // Sin fechas fijas, pero con mes elegido: Skyscanner admite mes de ida (oym) y de vuelta (iym) en formato AAMM.
+    var ym = '', mesTxt = '';
+    if(!(fi && ff) && A.mes){ var hoy=new Date(), anio=hoy.getFullYear(); if(A.mes < hoy.getMonth()+1) anio++; ym = String(anio).slice(2)+('0'+A.mes).slice(-2); mesTxt = MESES_LARGO[A.mes-1]+' de '+anio; }
+    function skyMes(a,b){ return 'https://www.skyscanner.es/transporte/vuelos/'+a+'/'+b+'/'+(ym?'?oym='+ym+'&iym='+ym+'&rtn=1':''); }
     // transporte por ciudad de origen
     var grupos = {};
     A.origenes.forEach(function(o){ var k=(o.pais||'x')+':'+(o.iata||o.ciudad); (grupos[k]=grupos[k]||{o:o, quien:[]}).quien.push(o.nombre); });
@@ -891,10 +895,10 @@ var ENG = (function(){
           enlaces:[{t:'Trenitalia', u:'https://www.trenitalia.com/'},{t:'Italo', u:'https://www.italotreno.com/es'},{t:'Ruta y tiempos', u:'https://www.rome2rio.com/s/'+q(o.ciudad)+'/'+q(base.nombre.split('(')[0].trim())}]});
       } else if(o.iata && aer){
         var directa = (Z.rutas||[]).filter(function(r){ return r.origen_iata===o.iata; })[0];
-        var sky = aerV.iata===aer.iata ? 'https://www.skyscanner.es/transporte/vuelos/'+o.iata.toLowerCase()+'/'+aer.iata.toLowerCase()+'/'+(fi&&ff?yymmdd(fi)+'/'+yymmdd(ff)+'/':'') : 'https://www.skyscanner.es/transporte/vuelos/'+o.iata.toLowerCase()+'/'+aer.iata.toLowerCase()+'/'+(fi?yymmdd(fi)+'/':'');
+        var sky = aerV.iata===aer.iata ? (fi&&ff ? 'https://www.skyscanner.es/transporte/vuelos/'+o.iata.toLowerCase()+'/'+aer.iata.toLowerCase()+'/'+yymmdd(fi)+'/'+yymmdd(ff)+'/' : skyMes(o.iata.toLowerCase(), aer.iata.toLowerCase())) : 'https://www.skyscanner.es/transporte/vuelos/'+o.iata.toLowerCase()+'/'+aer.iata.toLowerCase()+'/'+(fi?yymmdd(fi)+'/':'');
         out.push({key:'vuelo-'+o.iata, cat:'vuelo', titulo:'Vuelo '+o.ciudad+' → '+aer.ciudad+(aerV.iata!==aer.iata?' (vuelta desde '+aerV.ciudad+')':''), detalle:'Para '+g.quien.join(', ')+'. '+(directa?('Hay ruta directa con '+directa.aerolinea+(directa.nota?' ('+directa.nota+')':'')+'.'):'Comparad también los otros aeropuertos de la zona'+(Z.aeropuertos.length>1?' ('+Z.aeropuertos.slice(1).map(function(a){return a.iata;}).join(', ')+')':'')+'.'),
           enlaces:aerV.iata===aer.iata ?
-            [{t:'Skyscanner', u:sky},{t:'Google Flights', u:'https://www.google.com/travel/flights?q='+q('Vuelos de '+o.iata+' a '+aer.iata+(fi?' el '+fi:'')+(ff?' vuelta '+ff:''))}] :
+            [{t:'Skyscanner', u:sky},{t:'Google Flights', u:'https://www.google.com/travel/flights?q='+q('Vuelos de '+o.iata+' a '+aer.iata+(fi?' el '+fi:(mesTxt?' en '+mesTxt:''))+(ff?' vuelta '+ff:''))}] :
             [{t:'Buscar ida', u:sky},{t:'Buscar vuelta', u:'https://www.skyscanner.es/transporte/vuelos/'+aerV.iata.toLowerCase()+'/'+o.iata.toLowerCase()+'/'+(ff?yymmdd(ff)+'/':'')}]});
       } else {
         var llegada = base.nombre.split('(')[0].trim();
