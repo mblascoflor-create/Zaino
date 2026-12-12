@@ -916,5 +916,45 @@
     "encuadre": "50% 49%",
     "lugar": "Florencia",
     "zona": "toscana"
+  },
+  "reserva-tren": {
+    "path": "planes-it/reserva-tren.jpg",
+    "alt": "Viajeros en el andén entre dos trenes en Italia",
+    "source": "https://www.pexels.com/photo/view-of-passenger-trains-at-the-station-on-both-sides-of-a-platform-17191791/",
+    "author": "giovanni",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 52%"
+  },
+  "reserva-vuelo": {
+    "path": "planes-it/reserva-vuelo.jpg",
+    "alt": "Avión de pasajeros en el aeropuerto de Orio al Serio",
+    "source": "https://www.pexels.com/photo/plane-on-an-airport-18856658/",
+    "author": "Alex Kalinin",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 55%"
+  },
+  "reserva-bus": {
+    "path": "planes-it/reserva-bus.jpg",
+    "alt": "Un autobús circula entre edificios históricos en Italia",
+    "source": "https://www.pexels.com/photo/bus-on-a-street-in-italy-18983631/",
+    "author": "Cosmin Gavris",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 63%"
+  },
+  "reserva-vuelo-ventana": {
+    "path": "planes-it/reserva-vuelo-ventana.jpg",
+    "alt": "El ala de un avión sobre las nubes, desde la ventanilla",
+    "source": "https://www.pexels.com/photo/view-of-the-clouds-from-an-airplane-window-7902922/",
+    "author": "Vlada Karpovich",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 49%"
   }
 }

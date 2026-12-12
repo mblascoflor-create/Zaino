@@ -159,6 +159,11 @@
 .agenda-arte-autor summary { cursor:pointer; }
 .agenda-arte-autor ul { padding-inline-start:1rem; }
 .agenda-comodines article,.agenda-proximo { border-radius:0; }
+.rsv-visual { flex:none; width:clamp(5.5rem,24vw,8rem); }
+.rsv-visual .agenda-arte { max-width:none; }
+.rsv-visual .agenda-arte-autor { margin-top:.15rem; }
+.rsv-grabado { display:grid; height:100%; place-items:center; background:#eaddbf; color:#1b3444; }
+.rsv-grabado svg { width:52%; height:86%; }
 .resumen-cuaderno .sumday .n { font:400 1.65rem/1.2 Georgia,serif; color:var(--signal); }
 .resumen-cuaderno .sumday { border-radius:0; border-bottom:1px solid var(--line); }
 .resumen-cuaderno .sumday .agenda-arte { width:clamp(4rem,21vw,8rem); max-width:none; height:auto; }

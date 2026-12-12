@@ -193,5 +193,5 @@ function crearEditorial({fotoCiudad,fotosEditorialesZona,fotoExactaPlan,destinos
   function esBoloniaFlorencia(ciudades){
     return ciudades.length===2 && ciudades[0]==='bologna' && ciudades[1]==='florencia';
   }
-  return {ciudadDe:ciudadDe,archivo:archivo,tomaExacta:tomaExacta,lamina:lamina,planVisual:planVisual,esBoloniaFlorencia:esBoloniaFlorencia,arteOpcion:arteOpcion,obraPreferencia:obraPreferencia,documento:documento};
+  return {ciudadDe:ciudadDe,archivo:archivo,tomaExacta:tomaExacta,fotoLocal:fotoLocal,lamina:lamina,planVisual:planVisual,esBoloniaFlorencia:esBoloniaFlorencia,arteOpcion:arteOpcion,obraPreferencia:obraPreferencia,documento:documento};
 }
