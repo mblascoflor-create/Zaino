@@ -701,6 +701,30 @@
    "descripcion": "Plazas con ambiente estudiantil: aperitivo y copas baratas casi cada noche.",
    "maps": "https://www.google.com/maps/search/?api=1&query=Piazza+delle+Erbe%2C+Padua%2C+Italia",
    "fuente": "https://www.google.com/maps/search/?api=1&query=Piazza+delle+Erbe%2C+Padua%2C+Italia"
+  },
+  {
+   "zona": "Molo5, Argo16 y Area City (Marghera y Mestre)",
+   "base": "mestre",
+   "plan": "fiesta",
+   "descripcion": "Las pistas de baile grandes están en tierra firme y no en Venecia; los fines de semana hay noches hasta tarde y alguna es solo para socios.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Mestre%2C+Venecia%2C+Italia",
+   "fuente": "https://venicexplorer.com/the-city/navigate-venice/venice-nightlife/where-to-dance-in-venice"
+  },
+  {
+   "zona": "Piazza dei Signori y Via Altinate (Padua)",
+   "base": "padua",
+   "plan": "copas",
+   "descripcion": "Zona de noche estudiantil de Padua: las dos plazas del mercado para el aperitivo y las calles junto a la universidad para seguir después.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Via+Altinate%2C+Padua%2C+Italia",
+   "fuente": "https://www.tripbase.com/destinations/padua-italy/nightlife/"
+  },
+  {
+   "zona": "FishMarket (Padua)",
+   "base": "padua",
+   "plan": "fiesta",
+   "descripcion": "Según estudiantes Erasmus, es la noche de los miércoles en Padua, con descuento en copas con la tarjeta ESN; comprobad que sigue abierto.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=FishMarket%2C+Padua%2C+Italia",
+   "fuente": "https://erasmusu.com/en/erasmus-padua/erasmus-experiences/my-erasmus-experience-in-padua-italy-430310"
   }
  ],
  "alojamiento": [

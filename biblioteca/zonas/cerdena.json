@@ -813,6 +813,14 @@
    "descripcion": "Chiringuitos de la playa con música en verano; el bus nocturno suele ser escaso, mirad vuelta antes.",
    "maps": "https://www.google.com/maps/search/?api=1&query=Spiaggia+del+Poetto%2C+Cagliari%2C+Italia",
    "fuente": "https://www.google.com/maps/search/?api=1&query=Spiaggia+del+Poetto%2C+Cagliari%2C+Italia"
+  },
+  {
+   "zona": "Poetto a Villasimius (discotecas de verano)",
+   "base": "cagliari",
+   "plan": "fiesta",
+   "descripcion": "A lo largo de la carretera de la costa hay discotecas y bares de verano, y Villasimius es el gran sitio de discotecas para gente joven.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Poetto%2C+Cagliari%2C+Italia",
+   "fuente": "https://www.sardegnaturismo.it/en/summer-hits"
   }
  ],
  "alojamiento": [

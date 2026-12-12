@@ -775,6 +775,30 @@
    "descripcion": "Música y baile popular en verano; mejor con coche o transporte compartido.",
    "maps": "https://www.google.com/maps/search/?api=1&query=Melpignano%2C+Italia",
    "fuente": "https://www.lanottedellataranta.it/"
+  },
+  {
+   "zona": "Riva Club (Murat, Bari)",
+   "base": "bari",
+   "plan": "fiesta",
+   "descripcion": "Discoteca abierta todo el año cerca del centro, con entrada según el evento de la noche.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Riva+Club%2C+Via+Fiume%2C+Bari%2C+Italia",
+   "fuente": "https://www.travel365.it/bari-vita-notturna.htm"
+  },
+  {
+   "zona": "Jueves ESN en Bari",
+   "base": "bari",
+   "plan": "copas",
+   "descripcion": "La sección ESN organiza noches de Erasmus los jueves, con aperitivo buffet en un local del centro; hay que preguntar dónde toca esa semana.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Piazza+Mercantile%2C+Bari%2C+Italia",
+   "fuente": "https://bari.esn.it/en/node/302"
+  },
+  {
+   "zona": "Praja y Riobo (Gallipoli, verano)",
+   "base": "gallipoli",
+   "plan": "fiesta",
+   "descripcion": "Dos de las grandes discotecas de verano de Gallipoli, el centro de la fiesta del Salento entre mayo y septiembre.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Praja+Gallipoli%2C+Italia",
+   "fuente": "https://www.livetheworld.com/post/party-in-salento-nightclubs-not-to-be-missed-f2st"
   }
  ],
  "alojamiento": [

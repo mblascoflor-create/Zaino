@@ -778,6 +778,14 @@
    "descripcion": "Aperitivo tranquilo con vistas al lago al atardecer.",
    "maps": "https://www.google.com/maps/search/?api=1&query=Varenna+lungolago%2C+Italia",
    "fuente": "https://www.lakecomo.is/"
+  },
+  {
+   "zona": "Discotecas de Desenzano y Bardolino",
+   "base": "desenzano",
+   "plan": "fiesta",
+   "descripcion": "Son los dos pueblos del Garda con más discotecas y ambiente joven; las discotecas abren casi toda la noche en verano.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Desenzano+del+Garda%2C+Italia",
+   "fuente": "https://garda-see.com/en/themes/holiday-tips/nightlife"
   }
  ],
  "alojamiento": [

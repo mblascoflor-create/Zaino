@@ -690,6 +690,22 @@
    "descripcion": "Calles y bares estudiantiles bajo el Palazzo Ducale, más animado en curso.",
    "maps": "https://www.google.com/maps/search/?api=1&query=Centro+storico%2C+Urbino%2C+Italia",
    "fuente": "https://www.google.com/maps/search/?api=1&query=Centro+storico%2C+Urbino%2C+Italia"
+  },
+  {
+   "zona": "Piazza del Papa (Ancona)",
+   "base": "ancona",
+   "plan": "copas",
+   "descripcion": "Plaza con terrazas donde se junta el ambiente estudiantil; Ancona es tranquila, así que es plan de terraceo más que de discotecas.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Piazza+del+Papa%2C+Ancona%2C+Italia",
+   "fuente": "https://erasmusplay.com/en/ancona/erasmus-in-ancona.html"
+  },
+  {
+   "zona": "Jueves universitarios de Urbino",
+   "base": "urbino",
+   "plan": "copas",
+   "descripcion": "Urbino es una ciudad de estudiantes y los jueves son su noche, con ruta de bares.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Urbino%2C+Italia",
+   "fuente": "https://activities.esn.org/activity/night-out-21801"
   }
  ],
  "alojamiento": [

@@ -684,6 +684,22 @@
    "descripcion": "Atardecer con una copa frente al mar; para salir de fiesta de verdad hay que bajar a Salerno o Sorrento.",
    "maps": "https://www.google.com/maps/search/?api=1&query=Marina+di+Praia%2C+Praiano%2C+Italia",
    "fuente": "https://www.positano.com/it/e/le-spiagge-di-praiano"
+  },
+  {
+   "zona": "Africana Famous Club (Praiano)",
+   "base": "praiano",
+   "plan": "fiesta",
+   "descripcion": "Club metido en una cueva casi a nivel del mar, abierto desde 1962; solo funciona en temporada.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Africana+Famous+Club%2C+Praiano%2C+Italia",
+   "fuente": "https://positano.com/en/e/amalfi-coast-nightlife"
+  },
+  {
+   "zona": "Fauno Notte Club (Sorrento)",
+   "base": "sorrento",
+   "plan": "fiesta",
+   "descripcion": "Discoteca en pleno centro de Sorrento con sets de DJ y noches temáticas.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Fauno+Notte+Club%2C+Sorrento%2C+Italia",
+   "fuente": "https://www.hotels.com/go/italy/it-ideas-for-a-great-evening-out-on-the-amalfi-coast"
   }
  ],
  "alojamiento": [

@@ -1,0 +1,182 @@
+/* El cuaderno de Zaino. Los controles y los datos del viaje conservan su estructura. */
+:root {
+  --cuaderno-azul: #19374e;
+  --cuaderno-oscuro: #132d41;
+  --cuaderno-papel: #f9f0dd;
+  --cuaderno-claro: #fffaf0;
+  --cuaderno-arcilla: #9c3d2c;
+  --cuaderno-verde: #405944;
+  --cuaderno-linea: #bfaa8b;
+}
+:root[data-theme=light] {
+  --paper:var(--cuaderno-papel); --card:var(--cuaderno-claro);
+  --line:var(--cuaderno-linea); --chip:#e9dfc9; --ink:var(--cuaderno-oscuro);
+}
+@media (prefers-color-scheme:light) {
+  :root:not([data-theme=dark]) {
+    --paper:var(--cuaderno-papel); --card:var(--cuaderno-claro);
+    --line:var(--cuaderno-linea); --chip:#e9dfc9; --ink:var(--cuaderno-oscuro);
+  }
+}
+:root { --f-a: Georgia, "Times New Roman", serif; }
+.d, .portada .hero-intro h1, .hero-prog h1, .prop-resumen h3 {
+  font-family:Georgia,serif; font-weight:400; font-style:normal;
+}
+.brand i,.a,em { font-style:normal; }
+.hero-intro .a { font-family:var(--f-d); }
+.top { border-block-end:1px solid var(--line); }
+.tabbar { border-block-start:1px solid var(--line); }
+#app :is(.card,.ticket,.trip,.prop,.perfil-hero,.note,.sheet,.route-sheet) { border-radius:3px; box-shadow:none; }
+#app :is(.home-how,.hero-prog,.resumen-cuaderno) { border-block-start:2px solid var(--line); }
+#app :is(.btn,.tabs button,.chip,.pill), .sheet :is(.btn,.chip,.pill) { border-radius:3px; box-shadow:none; }
+#app :is(.prop-il,.viaje-fotos img) { border-radius:1px; }
+#app .portada { isolation:isolate; border:none; background:var(--cuaderno-azul); }
+#app .portada .portada-cuadro { border:none; }
+#app .portada .hero-intro { color:var(--cuaderno-claro); }
+#app .portada .hero-intro h1 .r { color:#efba8e; }
+.home-paso { border-radius:0; border-top:1px solid var(--line); }
+#app .viaje-editorial { display:grid; border-radius:0; border:0; background:var(--cuaderno-azul); color:var(--cuaderno-claro); }
+#app .viaje-editorial:not(.compacta) { grid-template-columns: minmax(0,.95fr) minmax(0,1.05fr); align-items:center; gap:1rem; }
+#app .viaje-editorial :is(h1,p) { color:inherit; }
+#app .viaje-editorial p { color:#efba8e; }
+#app .viaje-editorial .viaje-grabado { aspect-ratio:auto; border-radius:0; }
+#app .viaje-editorial .viaje-grabado svg { display:block; height:auto; }
+
+.flow.flow-identidad {
+  --ink:var(--cuaderno-oscuro); --fondo-flujo:var(--cuaderno-papel);
+  --qbg:var(--cuaderno-papel) !important;
+  color:var(--cuaderno-oscuro); background:var(--cuaderno-papel);
+}
+.flow-identidad .hd { width:100%; max-width:650px; padding:.55rem .65rem; background:var(--cuaderno-azul); color:var(--cuaderno-claro); }
+.flow-identidad .hd .icb { color:inherit; background:none; border:1px solid #90a5b3; border-radius:2px; box-shadow:none; }
+.flow-identidad .who { background:none; color:inherit; }
+.flow-identidad .flow-progreso { display:flex; align-items:center; justify-content:space-between; gap:.7rem; max-width:650px; color:var(--cuaderno-azul); padding:.3rem .1rem; }
+.flow-identidad .flow-progreso progress { width:min(50%,14rem); height:.38rem; accent-color:var(--cuaderno-arcilla); }
+.flow-identidad .body,.flow-identidad .ft { width:100%; max-width:650px; }
+.flow-identidad .qt { font:400 clamp(1.95rem,7vw,2.9rem)/1.07 Georgia,serif; color:var(--cuaderno-oscuro); letter-spacing:-.043em; }
+.flow-identidad .qs { color:#415769; }
+.flow-identidad .body[data-step=swipe] .qt { margin-bottom:.2em; }
+.flow-identidad .opt,.flow-identidad .opciones-lugar .opt,.flow-identidad .destino-opt {
+  border-radius:2px; border:1px solid var(--cuaderno-linea); box-shadow:none;
+  background:var(--cuaderno-claro); color:var(--cuaderno-oscuro);
+}
+.flow-identidad .opt.on,.flow-identidad .opciones-lugar .opt.on {
+  background:#e9dfc9; border-color:var(--cuaderno-azul); outline:1px solid var(--cuaderno-azul);
+}
+.flow-identidad .opt .il,.flow-identidad .destino-arte { border-radius:0; }
+.flow-identidad .opciones-lugar .opt { padding:0; }
+.flow-identidad .opciones-lugar .opt-copy { padding:.55rem .55rem .68rem; }
+.flow-identidad .opciones-lugar .opt .tx,.flow-identidad .opciones-lugar .opt .cap { font:400 clamp(.95rem,4vw,1.34rem)/1.14 Georgia,serif; }
+.flow-identidad .opt-nota { margin:0; color:#415769; font-size:.86rem; }
+.flow-identidad .opciones-preferencia .opt .il { aspect-ratio:1.26; background:#eaddbf; }
+.flow-identidad .opciones-preferencia .opt .opt-cuadro {
+  inset:0; width:100%; height:100%; padding:0;
+  object-fit:cover; background:#eaddbf; border:0;
+}
+.flow-identidad .opciones-preferencia .opt[data-v=cultura] .opt-cuadro,
+.flow-identidad .opciones-preferencia .opt[data-v=museo] .opt-cuadro { object-fit:contain; background:#e9dfc9; }
+.flow-identidad .opciones-preferencia .opt .opt-foto { object-fit:cover; }
+.flow-identidad .opciones-preferencia .opt-con-obra .opt-copy { border-top:2px solid #ad8769; }
+.flow-identidad .opciones-preferencia.one .opt {
+  display:grid; grid-template-columns:clamp(5.3rem,27vw,8.5rem) minmax(0,1fr);
+  align-items:center;
+}
+.flow-identidad .opciones-preferencia.one .opt-con-obra .opt-copy { border-top:0; }
+.flow-identidad .opt .il:has(.editorial-opcion-dibujo) { background:#eaddbf; color:var(--cuaderno-arcilla); }
+.flow-identidad .opt .il .editorial-opcion-dibujo { width:100%; height:100%; }
+.flow-identidad .ft .btn,.flow-identidad :is(input,textarea,select,.seg,.chip) { border-radius:2px; }
+.flow-identidad :is(.seg button.on,.chip.on) { color:var(--cuaderno-claro); background:var(--cuaderno-azul); }
+.flow-identidad .opt-creditos .foto-info { top:.55rem; }
+.editorial-lamina { display:block; position:relative; width:100%; height:100%; overflow:hidden; background:var(--lamina); color:var(--cuaderno-oscuro); }
+.editorial-lamina > svg { display:block; width:100%; height:100%; }
+.editorial-lamina .editorial-curvas { position:absolute; inset:auto 0 0; height:41%; fill:none; stroke:#9c3d2c; stroke-width:1; stroke-opacity:.43; pointer-events:none; }
+.editorial-lugar-dibujo { position:absolute; bottom:.28rem; left:.35rem; padding:.15rem .32rem; background:#f9f0dd; color:#19374e; font:600 .64rem/1.1 var(--f-d); }
+.flow-identidad .opciones-lugar .opt .il .editorial-lamina svg { display:block; width:100%; height:100%; }
+.flow-identidad .opciones-lugar .opt .il .editorial-lamina .editorial-curvas { height:41%; }
+
+.flow-identidad .sw { padding:0; border:1px solid var(--cuaderno-linea); border-radius:0; background:var(--cuaderno-claro); }
+.flow-identidad .sw .top-il { aspect-ratio:1.75; border-radius:0; background:#eaddbf; }
+.flow-identidad .sw .in { padding:clamp(.65rem,3vw,1.25rem); }
+.flow-identidad .sw .in h3 { font:400 clamp(1.6rem,6.6vw,2.7rem)/1.06 Georgia,serif; letter-spacing:-.034em; }
+.flow-identidad .sw .sw-meta { position:relative; padding:.25rem 2rem .42rem 0; margin-bottom:.48rem; border-bottom:1px solid var(--cuaderno-linea); color:var(--cuaderno-arcilla); }
+.flow-identidad .sw .sw-meta .foto-info { top:0; }
+.flow-identidad .sw .sw-meta .sello-tema { border:0; background:none; color:var(--cuaderno-arcilla); padding:0; }
+.flow-identidad .sw .sw-meta .sello-tema svg { width:1.5rem; height:1.5rem; }
+.flow-identidad .sw .in .sw-estudio { float:none; display:grid; grid-template-columns:minmax(4rem,24%) 1fr; align-items:center; gap:.65rem; width:auto; margin:.75rem 0 0; padding:.45rem; border:1px solid var(--cuaderno-linea); border-radius:0; background:#eaddbf; }
+.flow-identidad .sw .sw-estudio img { width:100%; height:clamp(3.2rem,14vw,5.6rem); object-fit:contain; border:0; border-radius:0; }
+.flow-identidad .sw .sw-estudio figcaption { display:grid; padding:0; color:var(--cuaderno-azul); }
+.flow-identidad .swb button { display:flex; align-items:center; justify-content:center; gap:.2rem; border:1px solid var(--cuaderno-azul); border-radius:1px; box-shadow:none; }
+.flow-identidad .swb :is(#sw-no,#sw-si2) { color:var(--cuaderno-azul); background:var(--cuaderno-claro); }
+.flow-identidad .swb button svg { flex:none; width:1rem; height:1rem; }
+.flow-identidad .swb button:focus-visible { outline-offset:3px; }
+
+.agenda .day { border-radius:0; }
+.agenda .dh,.agenda .agenda-dia-portada { min-width:0; }
+.agenda .agenda-dia-portada {
+  display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr); align-items:center;
+  gap:clamp(.6rem,3vw,1.25rem); margin-block:0 .9rem; padding:clamp(.75rem,4vw,1.35rem);
+  background:var(--cuaderno-azul); color:var(--cuaderno-claro);
+}
+.agenda .agenda-dia-portada .dh { margin:0; }
+.agenda .agenda-dia-portada :is(.d,.lab) { color:#efba8e; }
+.agenda .agenda-dia-portada .pdia { color:inherit; background:none; border-color:#90a5b3; }
+.agenda .agenda-dia-portada .agenda-day-title { color:inherit; letter-spacing:-.037em; }
+.agenda .agenda-dia-portada .agenda-arte { width:100%; height:auto; min-width:0; aspect-ratio:1.48; border-color:#ccb796; }
+.agenda .agenda-dia-portada .agenda-arte-autor { color:#fff1d8; margin-top:.15rem; }
+.agenda .agenda-dia-portada .agenda-arte-autor ul { margin-block:.1rem; }
+.agenda .agenda-periodo { margin:.85rem 0 .45rem; color:var(--signal); }
+.agenda .slot,.agenda .slot.food,.agenda .slot[data-parada=traslado] { border-radius:0; border-inline-start:1px solid var(--cuaderno-arcilla); box-shadow:none; }
+.agenda .slot::before { border-color:var(--cuaderno-arcilla); }
+.agenda .agenda-slot>summary {
+  grid-template-columns:clamp(3.15rem,12vw,4.8rem) minmax(0,1fr) clamp(4.5rem,24vw,10rem) .8rem;
+  grid-template-areas:"hora titulo visual icono" ". contexto visual ." ". tarifa visual .";
+  column-gap:clamp(.3rem,1.4vw,.75rem);
+}
+.agenda .agenda-slot-hora { grid-area:hora; color:var(--signal); }
+.agenda .agenda-slot>summary strong { grid-area:titulo; font:400 clamp(1.1rem,4.5vw,1.56rem)/1.13 Georgia,serif; letter-spacing:-.018em; }
+.agenda .agenda-slot>summary::after { grid-area:icono; }
+.agenda .agenda-slot>summary .agenda-arte { grid-area:visual; width:100%; height:auto; min-width:0; aspect-ratio:1.35; }
+.agenda .agenda-slot>summary .agenda-contexto { grid-area:contexto; }
+.agenda .agenda-slot>summary .pill { grid-area:tarifa; }
+.agenda-arte {
+  position:relative; overflow:hidden; flex:none; display:block; border:1px solid var(--line);
+  border-radius:0; aspect-ratio:1.35; background:#eaddbf;
+}
+.agenda-arte .editorial-lamina { display:block; width:100%; height:100%; }
+.agenda-arte img { display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#eaddbf; }
+.agenda-arte .agenda-obra { object-fit:contain; }
+.agenda-arte:has(.agenda-foto) .agenda-obra { inset:auto .18rem .18rem auto; width:45%; height:60%; border:2px solid #fff4e0; }
+.agenda-arte-autor { cursor:auto; font-size:.75rem; color:var(--ink2); overflow-wrap:anywhere; }
+.agenda-arte-autor summary { cursor:pointer; }
+.agenda-arte-autor ul { padding-inline-start:1rem; }
+.agenda-comodines article,.agenda-proximo { border-radius:0; }
+.resumen-cuaderno .sumday .n { font:400 1.65rem/1.2 Georgia,serif; color:var(--signal); }
+.resumen-cuaderno .sumday { border-radius:0; border-bottom:1px solid var(--line); }
+.resumen-cuaderno .sumday .agenda-arte { width:clamp(4rem,21vw,8rem); height:auto; }
+.taller-postal .cardwrap { border-radius:0; box-shadow:none; padding:.45rem; }
+@media (max-width:570px) {
+  #app .viaje-editorial:not(.compacta) { grid-template-columns:1fr; }
+  .agenda .agenda-dia-portada { grid-template-columns:1fr; }
+  .agenda .agenda-dia-portada .agenda-arte { aspect-ratio:2.55; }
+  .agenda .agenda-slot>summary {
+    grid-template-columns:3rem minmax(0,1fr) minmax(4.1rem,25%) .65rem;
+    grid-template-areas:"hora titulo visual icono" ". tarifa visual ." ". contexto contexto contexto";
+  }
+}
+@media (max-width:355px) {
+  .flow-identidad .swb button { font-size:.73rem; }
+  .flow-identidad .swb button svg { width:.85rem; }
+}
+
+.flow-identidad .destino-arte .destino-obra,.prop-il>.prop-obra {
+  position:absolute; inset:auto .4rem .4rem auto; width:34%; height:68%; object-fit:contain;
+  border:3px solid #fff4e0; background:#eaddbf;
+}
+.agenda-alternativa button.card,.agenda-alternativa>summary {
+  display:flex; align-items:center; justify-content:space-between; gap:.7rem; width:100%;
+  text-align:left; cursor:pointer; padding:.65rem; border-radius:0;
+}
+.agenda-alternativa .agenda-alternativa-copy { display:grid; gap:.24rem; }
+.agenda-alternativa strong { font:400 1.2rem/1.15 Georgia,serif; }
+.agenda-alternativa .agenda-arte { width:clamp(4rem,24vw,6.8rem); height:auto; }
+.agenda-alternativa .agenda-arte-autor { margin-inline-start:.6rem; }

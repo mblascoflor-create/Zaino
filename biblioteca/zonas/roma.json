@@ -678,6 +678,14 @@
    "descripcion": "Barrio universitario con bares y fiestas de estudiantes.",
    "maps": "https://www.google.com/maps/search/?api=1&query=San+Lorenzo%2C+Roma%2C+Italia",
    "fuente": "https://www.google.com/maps/search/?api=1&query=San+Lorenzo%2C+Roma%2C+Italia"
+  },
+  {
+   "zona": "Testaccio (Via di Monte Testaccio)",
+   "base": "trastevere",
+   "plan": "fiesta",
+   "descripcion": "Es donde se concentran los clubes de Roma, con muchos bares y discotecas juntos; se le conoce por llenarse de Erasmus entre semana.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Via+di+Monte+Testaccio%2C+Roma%2C+Italia",
+   "fuente": "https://joven.iberia.com/testaccio-where-romes-young-people-flock/"
   }
  ],
  "alojamiento": [

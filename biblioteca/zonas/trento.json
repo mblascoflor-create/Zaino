@@ -784,6 +784,14 @@
    "descripcion": "Bares y après-ski en temporada de esquí.",
    "maps": "https://www.google.com/maps/search/?api=1&query=Madonna+di+Campiglio%2C+Italia",
    "fuente": "https://www.campigliodolomiti.it/"
+  },
+  {
+   "zona": "Pubs y discotecas del Garda (Riva)",
+   "base": "riva",
+   "plan": "fiesta",
+   "descripcion": "Alrededor del lago hay pubs abiertos hasta las 2 y discotecas que abren casi toda la noche, sobre todo en verano.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Riva+del+Garda%2C+Italia",
+   "fuente": "https://garda-see.com/en/themes/holiday-tips/nightlife/pubs-clubs-and-discos"
   }
  ],
  "alojamiento": [

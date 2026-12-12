@@ -811,6 +811,22 @@
    "descripcion": "Calle peatonal principal de Cortina, más sofisticada y cara.",
    "maps": "https://www.google.com/maps/search/?api=1&query=Corso+Italia%2C+Cortina+d%27Ampezzo%2C+Italia",
    "fuente": "https://cortina.dolomiti.org/"
+  },
+  {
+   "zona": "Après-ski de Val Gardena (Siglu, Luislkeller, La Stua)",
+   "base": "ortisei",
+   "plan": "fiesta",
+   "descripcion": "En temporada de esquí hay fiesta en las pistas y bares de après-ski en Ortisei y Selva, algunos con bandas en directo.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Ortisei%2C+Italia",
+   "fuente": "https://www.alto-adige.com/informazioni-utili/nightlife"
+  },
+  {
+   "zona": "Belvedere y Janbo (Cortina)",
+   "base": "cortina",
+   "plan": "fiesta",
+   "descripcion": "Cortina tiene bares y clubes para bailar, como el Belvedere, que es un chalet reconvertido en discoteca para gente joven.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Cortina+d%27Ampezzo%2C+Italia",
+   "fuente": "https://skisolutions.com/blog/best-apres-ski-in-italy"
   }
  ],
  "alojamiento": [

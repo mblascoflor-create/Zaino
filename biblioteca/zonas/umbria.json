@@ -581,6 +581,14 @@
    "descripcion": "Aperitivo de pueblo, sin salir de fiesta: tranquilo.",
    "maps": "https://www.google.com/maps/search/?api=1&query=Piazza+del+Popolo%2C+Orvieto%2C+Italia",
    "fuente": "https://www.italia.it/en/umbria/orvieto"
+  },
+  {
+   "zona": "Cantiere 21, Velvet y Urban (Perugia)",
+   "base": "perugia",
+   "plan": "fiesta",
+   "descripcion": "Según estudiantes Erasmus, son de los clubes con más ambiente internacional; están algo lejos del centro, pero tienen autobús gratuito. Comprobad que siguen abiertos.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Perugia%2C+Italia",
+   "fuente": "https://erasmusplay.com/en/perugia/erasmus-in-perugia.html"
   }
  ],
  "alojamiento": [

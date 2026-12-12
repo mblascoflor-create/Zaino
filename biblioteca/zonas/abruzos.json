@@ -838,6 +838,22 @@
     42.351,
     13.398
    ]
+  },
+  {
+   "zona": "Pescara Vecchia y Corso Manthonè",
+   "base": "pescara",
+   "plan": "copas",
+   "descripcion": "El casco viejo de Pescara es el centro de la vida nocturna de la ciudad, con bares, restaurantes y locales; en invierno es donde se traslada la noche desde la costa.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Corso+Manthone%2C+Pescara%2C+Italia",
+   "fuente": "https://www.turismo.abruzzo.it/en/pescara"
+  },
+  {
+   "zona": "Riviera de Pescara (4 Vele, La Prora…)",
+   "base": "pescara",
+   "plan": "fiesta",
+   "descripcion": "En verano la costa se llena de clubes de playa y discotecas, con DJs nacionales e internacionales.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Viale+della+Riviera%2C+Pescara%2C+Italia",
+   "fuente": "https://www.voloscontato.it/guide-per-viaggiatori/pescara-discoteche-e-locali-notturni.php"
   }
  ],
  "alojamiento": [

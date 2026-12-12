@@ -665,6 +665,30 @@
    "descripcion": "Paseo marítimo con bares y discotecas de la Riviera, solo en temporada.",
    "maps": "https://www.google.com/maps/search/?api=1&query=Lungomare%2C+R%C3%ADmini%2C+Italia",
    "fuente": "https://www.google.com/maps/search/?api=1&query=Lungomare%2C+R%C3%ADmini%2C+Italia"
+  },
+  {
+   "zona": "Piazza Scaravilli y Piazza Verdi",
+   "base": "bologna",
+   "plan": "fiesta",
+   "descripcion": "Los fines de semana hay DJ sets al aire libre en plena zona universitaria; es donde se junta el ambiente estudiantil y Erasmus.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Piazza+Scaravilli%2C+Bolonia%2C+Italia",
+   "fuente": "https://www.bolognawelcome.com/en/blog/student-friendly-bologna-"
+  },
+  {
+   "zona": "Kinki Club",
+   "base": "bologna",
+   "plan": "fiesta",
+   "descripcion": "Discoteca histórica a pocos metros de las Dos Torres; suele organizar fiestas Erasmus con ESN, así que mirad la programación antes de ir.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Kinki+Club%2C+Via+Zamboni+1%2C+Bolonia%2C+Italia",
+   "fuente": "https://housinganywhere.com/blog/studying/Top-10-Student-Bars-in-Bologna"
+  },
+  {
+   "zona": "Kindergarten",
+   "base": "bologna",
+   "plan": "fiesta",
+   "descripcion": "Club conocido entre estudiantes para alargar la noche hasta el amanecer.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Kindergarten%2C+Via+Calzoni+6%2C+Bolonia%2C+Italia",
+   "fuente": "https://www.idealista.it/en/news/erasmus-in-italy/2025/05/22/239103-student-life-in-bologna-study-live-and-have-fun-on-the-cheap"
   }
  ],
  "alojamiento": [

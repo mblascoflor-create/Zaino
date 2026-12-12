@@ -695,6 +695,22 @@
    "descripcion": "Paseo junto al mar al atardecer, con bebida en la mano.",
    "maps": "https://www.google.com/maps/search/?api=1&query=Lungomare+Caracciolo%2C+Napoli%2C+Italia",
    "fuente": "https://www.google.com/maps/search/?api=1&query=Lungomare+Caracciolo%2C+Napoli%2C+Italia"
+  },
+  {
+   "zona": "Piazza San Domenico Maggiore y Piazza del Gesù",
+   "base": "napoles",
+   "plan": "copas",
+   "descripcion": "Plazas del centro histórico donde se junta la gente joven y estudiante, con bares alrededor, sobre todo en primavera y verano.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Piazza+San+Domenico+Maggiore%2C+N%C3%A1poles%2C+Italia",
+   "fuente": "https://www.napolike.com/turismo/?p=101054"
+  },
+  {
+   "zona": "Bagnoli y Pozzuoli (clubs de playa, solo verano)",
+   "base": "napoles",
+   "plan": "fiesta",
+   "descripcion": "Clubes de playa y discotecas junto al mar que no cierran hasta el amanecer; solo funcionan en temporada de verano.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Bagnoli%2C+N%C3%A1poles%2C+Italia",
+   "fuente": "https://europenightlife.com/italy/naples/naples-nightlife"
   }
  ],
  "alojamiento": [

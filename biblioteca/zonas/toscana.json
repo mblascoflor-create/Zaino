@@ -689,6 +689,14 @@
    "descripcion": "Aperitivo junto al Arno y copas en la zona universitaria, con ambiente estudiantil casi toda la semana en curso.",
    "maps": "https://www.google.com/maps/search/?api=1&query=Piazza+delle+Vettovaglie%2C+Pisa%2C+Italia",
    "fuente": "https://www.visittuscany.com/it/idee/viaggio-nel-tempo-4-caffe-storici-in-toscana/"
+  },
+  {
+   "zona": "Santa Croce y Via de' Benci",
+   "base": "florencia",
+   "plan": "fiesta",
+   "descripcion": "La zona de Santa Croce concentra los clubes para salir de noche en Florencia; los bares llenan sobre las 21 h y las discotecas no arrancan antes de las 23 h.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Santa+Croce%2C+Florencia%2C+Italia",
+   "fuente": "https://lorenzigo.com/best-nightclubs-florence/"
   }
  ],
  "alojamiento": [

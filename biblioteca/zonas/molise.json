@@ -701,6 +701,14 @@
     41.56,
     14.659
    ]
+  },
+  {
+   "zona": "Victor Mixology Bar (Termoli)",
+   "base": "termoli",
+   "plan": "copas",
+   "descripcion": "Uno de los locales más conocidos de Termoli, en pleno centro, para empezar la noche antes de ir al paseo marítimo.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Victor+Mixology+Bar%2C+Termoli%2C+Italia",
+   "fuente": "https://www.voloscontato.it/guide-per-viaggiatori/termoli-discoteche-e-locali-notturni.php"
   }
  ],
  "alojamiento": [

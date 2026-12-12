@@ -57,7 +57,7 @@ def main():
         pg.click('#r-ok'); pg.wait_for_timeout(3500)
         pg.evaluate("document.querySelector('[data-sub=dias]') && document.querySelector('[data-sub=dias]').click()"); pg.wait_for_timeout(800)
         txt = pg.text_content('#app')
-        ok('Ruta propuesta por el equipo' in txt and 'Día 1' in txt, '3. Se guarda el plan y se vuelve a abrir en «Día a día» con el aviso de ruta propuesta')
+        ok('Horarios y billetes' in txt and 'Día 1' in txt, '3. Se guarda el plan y se vuelve a abrir en «Día a día» con el aviso de horarios sin confirmar', txt[:300])
         ok(pg.evaluate("ZSTORE.db.doc('viajes2/%s').get().then(s=>{const t=s.data();return !!(t.plan&&t.plan.tramos&&t.plan.tramos.length===2&&t.eleccion&&t.eleccion.tramos.length===2)})" % code), '3. El plan guardado lleva dos tramos y la elección los recuerda')
         Hn.shot(pg, 'multi-03-dia1')
         pg.evaluate("document.querySelector('[data-ir-dia=\"3\"]').click()"); pg.wait_for_timeout(500)

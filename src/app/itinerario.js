@@ -27,6 +27,11 @@ var ITINERARIO = (function(){
     var actividades = Object.fromEntries(Z.actividades.map(function(a){ return [a.id, detalle(a)]; }));
     var ruta = (plan.tramos||[]).map(function(t){ return t.nombre; }).join(' → ') || Z.corto;
     var lineas = [ruta+' · '+plan.dias.length+' días', 'Horas de la agenda orientativas. Confirma los horarios y las tarifas en las webs oficiales.'];
+    var dormir=(plan.ruta||[]).filter(function(r){ return r.desde<plan.dias.length; }).map(function(r){ var h=Math.min(r.hasta,plan.dias.length-1); return r.nombre+' (noche'+(h>r.desde?'s '+r.desde+'–'+h:' '+r.desde)+')'; });
+    if(dormir.length) lineas.push('Dónde dormís: '+dormir.join(' → '));
+    var reservar=[];
+    plan.dias.forEach(function(d){ d.slots.forEach(function(s){ var a=s.ref&&actividades[s.ref]; if(a&&a.reserva&&reservar.indexOf('Día '+d.n+': '+s.nombre)<0) reservar.push('Día '+d.n+': '+s.nombre); }); });
+    if(reservar.length) lineas.push('Reservar antes: '+reservar.join(' · '));
     plan.dias.forEach(function(d){
       var cr=ENG.cronograma(Z,plan,d);
       lineas.push('', 'Día '+d.n+(d.fecha?' · '+formatoDia(d.fecha):'')+' · '+d.titulo);

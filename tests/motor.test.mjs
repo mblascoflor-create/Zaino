@@ -66,6 +66,14 @@ const resumen = r => r.propuestas.map(p => p.tipo + ':' + nombre(p.zona) + ' ' +
   const r = res(viaje(3), R), Z = ZS.find(z => z.id === r.propuestas[0].zona), A = ENG.agregar(viaje(3), R);
   ok(COMPAT.ofertaZona(Z, A).s.fiesta >= 0.6, '7. Grupo de fiesta: el mejor destino es fuerte en noche', resumen(r)); }
 
+// 7b. «Depende del día»: quien quiere salir no obliga a salir todas las noches, ni quien quiere calma las prohíbe
+{ const R = ['m1','m2'].map((id, i) => P(id, ['Ana','Bea'][i], { prioridades: ['cultura'], noche: i ? 'calma' : 'mezcla', duelo1: i ? 'amanecer' : 'ambas' }));
+  const t = viaje(2, { dias: 6 }); const r = res(t, R), Z = ZS.find(z => z.id === r.propuestas[0].zona), A = ENG.agregar(t, R), plan = ENG.construirPlan(Z, A, t);
+  const noches = plan.dias.flatMap(d => d.slots.filter(s => s.momento === 'noche'));
+  const hayFiesta = noches.some(s => s.plan === 'fiesta' || s.plan === 'copas' || /salir/i.test(s.nombre));
+  ok(hayFiesta, '7b. Mezcla de noches: hay al menos una noche para salir aunque la mayoría prefiera calma', noches.map(s => s.nombre).join(' / '));
+  ok(noches.length >= 4 && !noches.every(s => s.plan === 'fiesta'), '7b. Mezcla de noches: no todas son de fiesta', String(noches.length)); }
+
 // 8. Naturaleza y cultura
 { const R = ['m1','m2'].map((id, i) => P(id, ['Ana','Bea'][i], { prioridades: ['naturaleza', 'cultura'], paisaje: ['montana', 'campo'], noche: 'calma' }));
   const t = viaje(2, { fechas: { modo: 'mes', mes: 6 } }); const r = res(t, R), Z = ZS.find(z => z.id === r.propuestas[0].zona), s = COMPAT.ofertaZona(Z, ENG.agregar(t, R)).s;
