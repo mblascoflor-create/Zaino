@@ -55,8 +55,9 @@ function crearEditorial({fotoCiudad,fotosEditorialesZona,fotoExactaPlan,destinos
     var actividades=new Map(Z.actividades.map(function(a){ return [a.id,a]; }));
     var local=plan.dias.map(function(d){
       var ciudad=ENG.ciudad(d.ciudad), base=(Z.bases||[]).find(function(b){ return b.id===(d.base||plan.base); });
-      var lugar=(ciudad||base||{}).nombre || d.lugar || Z.corto;
-      return {d:d,ciudad:ciudad?d.ciudad:ciudadDe(lugar),lugar:lugar};
+      var excursion=d.km&&d.lugar;
+      var lugar=excursion || (ciudad||base||{}).nombre || d.lugar || Z.corto;
+      return {d:d,ciudad:!excursion&&ciudad?d.ciudad:ciudadDe(lugar),lugar:lugar};
     });
     var fotos=new Set(), obras=new Set();
     var exactas=new Map();
@@ -73,7 +74,12 @@ function crearEditorial({fotoCiudad,fotosEditorialesZona,fotoExactaPlan,destinos
         var ciudad=ciudadDe(lugar);
         var tipo=tema(s,a), motivo=a&&ILUS.motivo(a);
         var cuadro=a ? archivo(a.id,ciudad,Z.id,tipo,obras) : null;
-        slots.set(s,{foto:tomaExacta(exactas.get(s),fotos),cuadro:cuadro,tipo:tipo,motivo:motivo,lugar:lugar,
+        var foto=tomaExacta(exactas.get(s),fotos);
+        if(!foto&&s.tren){
+          var tren=tomaExacta(fotoCiudad('reserva-tren'),fotos);
+          if(tren) foto=Object.assign({},tren,{contexto:'Foto de referencia'});
+        }
+        slots.set(s,{foto:foto,cuadro:cuadro,tipo:tipo,motivo:motivo,lugar:lugar,
           grabado:lamina(tipo,motivo,lugar,info.d.n+'-'+s.nombre)});
       });
     });
