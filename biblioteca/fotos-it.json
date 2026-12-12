@@ -966,5 +966,17 @@
     "license_url": "https://www.pexels.com/license/",
     "edicion": "Tamaño y encuadre adaptados",
     "encuadre": "50% 55%"
+  },
+  "cefalu-panorama": {
+    "path": "planes-it/cefalu-panorama.jpg",
+    "alt": "Panorama de los edificios históricos y el litoral de Cefalù",
+    "source": "https://www.pexels.com/it-it/foto/vista-panoramica-sulla-costa-di-cefalu-in-sicilia-italia-36343746/",
+    "author": "Dmitry Romanoff",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 52%",
+    "lugar": "Cefalù",
+    "zona": "sicilia"
   }
 }
