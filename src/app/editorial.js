@@ -9,7 +9,7 @@ function crearEditorial({fotoCiudad,fotosEditorialesZona,fotoExactaPlan,destinos
     var lista=ARTE_IT.map(function(a){
       var exacta=a.refs.includes(ref);
       var local=(ciudad && a.ciudad===ciudad) || (a.zona && a.zona===zonaId);
-      var peso=exacta?3:(local&&a.temas.includes(tema)?2:(!ref&&local?1:0));
+      var peso=ref ? (exacta?1:0) : (local?(a.temas.includes(tema)?2:1):0);
       return {a:a, peso:peso};
     }).filter(function(o){ return o.peso; }).sort(function(a,b){ return b.peso-a.peso; });
     var obra=lista.find(function(o){ return !usadas.has(o.a.path); });
@@ -83,16 +83,10 @@ function crearEditorial({fotoCiudad,fotosEditorialesZona,fotoExactaPlan,destinos
       dias.set(info.d,{foto:foto,cuadro:cuadro,lugar:info.lugar,
         grabado:lamina('camino',null,info.lugar,info.d.n+'-'+info.lugar)});
     });
-    local.forEach(function(info){
-      info.d.slots.forEach(function(s){
-        var ficha=slots.get(s);
-        if(!ficha.foto) ficha.foto=fotoLocal(ficha.lugar,'',Z,fotos,reservadas);
-      });
-    });
     return {dias:dias,slots:slots,
       extra:function(a){
         var ciudad=ciudadDe(a.donde), tipo=tema({},a), motivo=ILUS.motivo(a);
-        return {foto:tomaExacta(fotoExactaPlan(a,Z.id),fotos)||fotoLocal(a.donde,ciudad,Z,fotos,reservadas),cuadro:archivo(a.id,ciudad,Z.id,tipo,obras),
+        return {foto:tomaExacta(fotoExactaPlan(a,Z.id),fotos),cuadro:archivo(a.id,ciudad,Z.id,tipo,obras),
           tipo:tipo,motivo:motivo,lugar:a.donde,grabado:lamina(tipo,motivo,a.donde,a.id)};
       }
     };
@@ -186,7 +180,7 @@ function crearEditorial({fotoCiudad,fotosEditorialesZona,fotoExactaPlan,destinos
     var motivos={
       'duelo1/ambas':'<circle cx="23" cy="21" r="8"/><path d="M5 38h36m-21-26h6m-15 5-4-3m26 3 4-3M53 34h25l-4 17H57l-4-17Zm24 2h7c6 0 4 9-5 9M49 55h34M61 29c-4-5 4-7 0-13m8 13c-4-5 4-7 0-13"/>',
       'duelo2/ambas':'<path d="M8 54h32M12 52V30a12 12 0 0 1 24 0v22m-19 0v-6h14v6m-10-6 2-6 4-4c0-6-5-7-7-3l1 5-4 6M47 54h36m-31-1V30h26v23m-30-23 6-10h22l6 10m-29 0c0 6 8 6 8 0 0 6 8 6 8 0 0 6 8 6 8 0M55 46h20"/>',
-      'noche/mezcla':'<path d="M8 54h37m-34 0V22h29v32M10 22l15-12 16 12m-22 32V38h13v16m-11-29v6m8-6v6M49 55h35M56 35h9l-2 17h-5l-2-17Zm15-7h9l-2 24h-5l-2-24ZM62 16l2-4m9 6 4-4m4 8 4 1"/><circle cx="64" cy="25" r="2"/>'
+      'noche/mezcla':'<circle cx="23" cy="35" r="13"/><circle cx="23" cy="35" r="8"/><path d="M6 22v10m-3-10v7m6-7v7m32-7v10m-3-10v11h3M56 39V19l16-4v18m-16-9 16-4m6-2 2-4m0 16h4"/><ellipse cx="52" cy="41" rx="4.5" ry="3.4"/><ellipse cx="68" cy="35" rx="4.5" ry="3.4"/><path d="M4 54h78"/>'
     };
     var trazos=motivos[paso+'/'+valor];
     return trazos?'<svg class="editorial-opcion-dibujo" viewBox="0 0 90 65" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+trazos+'</svg>':'';
@@ -194,5 +188,5 @@ function crearEditorial({fotoCiudad,fotosEditorialesZona,fotoExactaPlan,destinos
   function esBoloniaFlorencia(ciudades){
     return ciudades.length===2 && ciudades[0]==='bologna' && ciudades[1]==='florencia';
   }
-  return {ciudadDe:ciudadDe,archivo:archivo,tomaExacta:tomaExacta,fotoLocal:fotoLocal,lamina:lamina,planVisual:planVisual,esBoloniaFlorencia:esBoloniaFlorencia,arteOpcion:arteOpcion,obraPreferencia:obraPreferencia,documento:documento};
+  return {ciudadDe:ciudadDe,archivo:archivo,tomaExacta:tomaExacta,lamina:lamina,planVisual:planVisual,esBoloniaFlorencia:esBoloniaFlorencia,arteOpcion:arteOpcion,obraPreferencia:obraPreferencia,documento:documento};
 }
