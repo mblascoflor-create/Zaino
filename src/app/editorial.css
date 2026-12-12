@@ -30,6 +30,13 @@
 #app :is(.home-how,.hero-prog,.resumen-cuaderno) { border-block-start:2px solid var(--line); }
 #app :is(.btn,.tabs button,.chip,.pill), .sheet :is(.btn,.chip,.pill) { border-radius:3px; box-shadow:none; }
 #app :is(.prop-il,.viaje-fotos img) { border-radius:1px; }
+.prop-il > .prop-foto { position:absolute; inset:0; z-index:1; }
+.prop-il > .prop-obra { z-index:2; }
+.prop-il .prop-tipo { z-index:3; }
+:is(.prop-il,.destino-arte,.top-il)[data-foto-error]:not(:has(img))::after {
+  content:'Foto no disponible'; position:absolute; inset:auto .5rem .4rem auto; z-index:2;
+  padding:.2rem .4rem; background:var(--cuaderno-papel); color:var(--cuaderno-oscuro); font-size:.72rem;
+}
 #app .portada { isolation:isolate; border:none; background:var(--cuaderno-azul); }
 #app .portada .portada-cuadro { border:none; }
 #app .portada .hero-intro { color:var(--cuaderno-claro); }
@@ -118,10 +125,10 @@
   background:var(--cuaderno-azul); color:var(--cuaderno-claro);
 }
 .agenda .agenda-dia-portada .dh { margin:0; }
-.agenda .agenda-dia-portada :is(.d,.lab) { color:#efba8e; }
+.agenda .day .agenda-dia-portada .dh :is(.d,.lab) { color:#efba8e; }
 .agenda .agenda-dia-portada .pdia { color:inherit; background:none; border-color:#90a5b3; }
 .agenda .agenda-dia-portada .agenda-day-title { color:inherit; letter-spacing:-.037em; }
-.agenda .agenda-dia-portada .agenda-arte { width:100%; height:auto; min-width:0; aspect-ratio:1.48; border-color:#ccb796; }
+.agenda .agenda-dia-portada .agenda-arte { width:100%; height:auto; min-width:0; max-width:none; aspect-ratio:1.48; border-color:#ccb796; }
 .agenda .agenda-dia-portada .agenda-arte-autor { color:#fff1d8; margin-top:.15rem; }
 .agenda .agenda-dia-portada .agenda-arte-autor ul { margin-block:.1rem; }
 .agenda .agenda-periodo { margin:.85rem 0 .45rem; color:var(--signal); }
@@ -135,7 +142,7 @@
 .agenda .agenda-slot-hora { grid-area:hora; color:var(--signal); }
 .agenda .agenda-slot>summary strong { grid-area:titulo; font:400 clamp(1.1rem,4.5vw,1.56rem)/1.13 Georgia,serif; letter-spacing:-.018em; }
 .agenda .agenda-slot>summary::after { grid-area:icono; }
-.agenda .agenda-slot>summary .agenda-arte { grid-area:visual; width:100%; height:auto; min-width:0; aspect-ratio:1.35; }
+.agenda .agenda-slot>summary .agenda-arte { grid-area:visual; width:100%; height:auto; min-width:0; max-width:none; aspect-ratio:1.35; }
 .agenda .agenda-slot>summary .agenda-contexto { grid-area:contexto; }
 .agenda .agenda-slot>summary .pill { grid-area:tarifa; }
 .agenda-arte {
@@ -145,14 +152,21 @@
 .agenda-arte .editorial-lamina { display:block; width:100%; height:100%; }
 .agenda-arte img { display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#eaddbf; }
 .agenda-arte .agenda-obra { object-fit:contain; }
+.agenda-foto-contexto { position:absolute; inset:auto 0 0; padding:.2rem .3rem; background:#1b3444; color:#fff5e3; font:600 .63rem/1.2 var(--f-b); }
+.agenda-arte:not(:has(.agenda-foto)) .agenda-foto-contexto { display:none; }
 .agenda-arte:has(.agenda-foto) .agenda-obra { inset:auto .18rem .18rem auto; width:45%; height:60%; border:2px solid #fff4e0; }
 .agenda-arte-autor { cursor:auto; font-size:.75rem; color:var(--ink2); overflow-wrap:anywhere; }
 .agenda-arte-autor summary { cursor:pointer; }
 .agenda-arte-autor ul { padding-inline-start:1rem; }
 .agenda-comodines article,.agenda-proximo { border-radius:0; }
+.rsv-visual { flex:none; width:clamp(5.5rem,24vw,8rem); }
+.rsv-visual .agenda-arte { max-width:none; }
+.rsv-visual .agenda-arte-autor { margin-top:.15rem; }
+.rsv-grabado { display:grid; height:100%; place-items:center; background:#eaddbf; color:#1b3444; }
+.rsv-grabado svg { width:52%; height:86%; }
 .resumen-cuaderno .sumday .n { font:400 1.65rem/1.2 Georgia,serif; color:var(--signal); }
 .resumen-cuaderno .sumday { border-radius:0; border-bottom:1px solid var(--line); }
-.resumen-cuaderno .sumday .agenda-arte { width:clamp(4rem,21vw,8rem); height:auto; }
+.resumen-cuaderno .sumday .agenda-arte { width:clamp(4rem,21vw,8rem); max-width:none; height:auto; }
 .taller-postal .cardwrap { border-radius:0; box-shadow:none; padding:.45rem; }
 @media (max-width:570px) {
   #app .viaje-editorial:not(.compacta) { grid-template-columns:1fr; }
