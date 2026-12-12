@@ -520,25 +520,30 @@ function titulo(st){
   if(!st.t) return '';
   return '<h2 class="qt">'+esc(st.t.join(' '))+'</h2>'+(st.s?'<p class="qs">'+esc(st.s)+'</p>':'');
 }
-// Estas imágenes describen la actividad. El conjunto es el mismo sea cual sea el destino.
+// Cada escena representa lo que se elige. El destino no interviene en la selección.
 var EJEMPLOS_IT = {
-  mar:['plan-boccadasse','polignano','plan-rimini-playa'],
-  naturaleza:[338149,435973,'plan-seceda','plan-sentiero-degli-dei'],
-  montana:['preferencia-excursion','plan-tre-cime',12150,'plan-seceda'],
+  mar:['preferencia-playa','polignano'],
+  cala:['polignano'],
+  naturaleza:['preferencia-bosque','preferencia-excursion','plan-seceda'],
+  montana:['preferencia-excursion','plan-tre-cime','plan-seceda',12150],
   ciudad:['plan-san-gregorio-armeno','plan-torre-asinelli','plan-lecce-barocco'],
-  arte:[198631,'plan-ravena-mosaicos',338443,'plan-uffizi','plan-bargello'],
-  historia:[360270,'plan-coliseo-foro','plan-herculano','plan-pompeya'],
-  comida:[816520,'preferencia-pasta','plan-quadrilatero',629763,'plan-pescheria-catania','plan-mercato-centrale','plan-ballaro'],
-  noche:[342668,411212],
-  baile:[437812,342668,411212],
-  aperitivo:[816519,629763],
-  aventura:['plan-sentiero-degli-dei','plan-seceda','plan-tre-cime'],
-  calma:[435973,727696,'plan-pitti-boboli'],
+  arte:['plan-ravena-mosaicos','plan-uffizi','plan-bargello',198631,338443],
+  historia:['plan-coliseo-foro','plan-herculano','plan-pompeya',360270],
+  comida:['preferencia-comida','preferencia-pasta'],
+  mercado:['plan-quadrilatero','plan-pescheria-catania','plan-mercato-centrale','plan-ballaro'],
+  noche:['preferencia-club3','preferencia-club2'],
+  baile:['preferencia-club'],
+  aperitivo:['preferencia-aperitivo-terraza','preferencia-aperitivo-mesa'],
+  terraza:['preferencia-terraza'],
+  cenaTranquila:['preferencia-cena'],
+  cenaGrupo:['preferencia-mesa-amigos','preferencia-cena-grupo'],
+  aventura:['preferencia-aventura'],
+  calma:['preferencia-descanso'],
   postal:['plan-manarola-atardecer',438100,348923],
   mirador:['portada','plan-oltrarno-atardecer',461529],
   barrios:['plan-lecce-barocco','plan-san-gregorio-armeno','plan-oltrarno-atardecer','plan-boccadasse'],
-  barco:['plan-gran-canal-vaporetto','amalfi'],
-  lido:['plan-rimini-playa'],
+  barco:['preferencia-barco'],
+  lido:['preferencia-tumbona','plan-rimini-playa'],
   escultura:['plan-bargello',198631,338443]
 };
 function ejemploPregunta(tipo, fotos, obras){
@@ -555,7 +560,13 @@ function ejemploPregunta(tipo, fotos, obras){
   return null;
 }
 function temaPreferencia(st,op){
-  if(st.id==='noche') return {fiesta:'baile',aperitivo:'aperitivo',calma:'calma'}[op.v]||'';
+  if(st.id==='noche'){
+    if(op.v==='aperitivo' && op.label.startsWith('Terraceo')) return 'terraza';
+    return {fiesta:'baile',aperitivo:'aperitivo',calma:'cenaTranquila'}[op.v]||'';
+  }
+  if(st.id==='duelo1' && op.v==='ultimo_bar') return 'terraza';
+  if(st.id==='duelo2' && op.v==='mercado') return 'mercado';
+  if(st.id==='capricho' && op.v==='cena') return 'cenaGrupo';
   return op.ejemplo||'';
 }
 function prepararEjemplos(pasos){
@@ -839,11 +850,11 @@ function pasosPreguntas(t, a){
   if(quiereNieve) L.push(paso_({id:'nieveAct', tipo:'single', bg:bg(), t:['En la nieve,','¿tú qué?'], s:'Cada uno lo suyo: así reparto los días.', layout:'three', opts:[
     {v:'esqui', label:'Esquiar', sub:'Pistas y remontes', art:'esqui'}, {v:'raquetas', label:'Raquetas', sub:'Andar por la nieve', art:'raquetas'}, {v:'trineo', label:'Trineo y risas', sub:'Sin saber esquiar', art:'trineo'}, {v:'relax', label:'Termas y chimenea', sub:'Nieve desde dentro', art:'relax'}]}));
   if(quiereMar && est2!=='invierno') L.push(paso_({id:'playa', tipo:'single', bg:bg(), t:['¿Qué playa','es la tuya?'], layout:'three', destinos:destinos, opts:[
-    {v:'cala', label:'Cala escondida', sub:'Aunque haya que andar', art:'cala', ejemplo:'mar'}, {v:'lido', label:'Hamaca y chiringuito', sub:'Cómodo y sin líos', art:'lido', ejemplo:'lido'}, {v:'barco', label:'Desde un barco', sub:'Islas y cuevas', art:'barco', ejemplo:'barco'}]}));
+    {v:'cala', label:'Cala escondida', sub:'Aunque haya que andar', art:'cala', ejemplo:'cala'}, {v:'lido', label:'Hamaca y chiringuito', sub:'Cómodo y sin líos', art:'lido', ejemplo:'lido'}, {v:'barco', label:'Desde un barco', sub:'Islas y cuevas', art:'barco', ejemplo:'barco'}]}));
   if(quiereCiudad) L.push(paso_({id:'ciudad', tipo:'single', bg:bg(), t:['En una ciudad,','¿por dónde tiras?'], layout:'three', destinos:destinos, opts:[
-    {v:'museos', label:'Museos y arte', sub:'Los grandes, con entrada', art:'museo', ejemplo:'arte'}, {v:'barrios', label:'Perderme por barrios', sub:'Callejear sin mapa', art:'barrio', ejemplo:'barrios'}, {v:'mercados', label:'Mercados y tiendas', sub:'Comer y curiosear', art:'mercado', ejemplo:'comida'}]}));
+    {v:'museos', label:'Museos y arte', sub:'Los grandes, con entrada', art:'museo', ejemplo:'arte'}, {v:'barrios', label:'Perderme por barrios', sub:'Callejear sin mapa', art:'barrio', ejemplo:'barrios'}, {v:'mercados', label:'Mercados y tiendas', sub:'Comer y curiosear', art:'mercado', ejemplo:'mercado'}]}));
   L.push(paso_({id:'momento', tipo:'single', bg:bg(), t:['¿Qué foto','te llevarías del viaje?'], s:'Tu momento del viaje. Intento que salga.', layout:'three', destinos:destinos, opts:[
-    {v:'atardecer', label:'Atardecer en un mirador', art:'atardecer', ejemplo:'mirador'}, {v:'cena', label:'Mesa larga comiendo', art:'trattoria', ejemplo:'comida'}, {v:'fiesta', label:'Una noche con ambiente', art:'fiesta', ejemplo:'noche'},
+    {v:'atardecer', label:'Atardecer en un mirador', art:'atardecer', ejemplo:'mirador'}, {v:'cena', label:'Mesa larga comiendo', art:'trattoria', ejemplo:'cenaGrupo'}, {v:'fiesta', label:'Una noche con ambiente', art:'fiesta', ejemplo:'noche'},
     {v:'cumbre', label:'Arriba del todo', art:'cumbre', ejemplo:'montana'}, {v:'agua', label:'Un baño junto al mar', art:'agua', ejemplo:'mar'}, {v:'ruinas', label:'Entre ruinas antiguas', art:'ruinas', ejemplo:'historia'}]}));
   L.push(paso_({id:'duelo2', tipo:'single', bg:bg(), t:['Una mañana libre:','¿qué te apetece más?'], s:'Si hay varios días, entran las dos cosas.', layout:'three', destinos:destinos, opts:[
     {v:'museo', label:'Un museo de los buenos', art:'museo', ejemplo:'escultura'}, {v:'mercado', label:'Un mercado y comer de pie', art:'mercado', ejemplo:'comida'}, {v:'ambas', label:'Un día cada cosa', sub:'Museo uno, mercado otro', art:'barrio', ejemplo:'barrios'}]}));
@@ -931,12 +942,10 @@ var ETQ_COSTE = {gratis:'Gratis', bajo:'Barato', medio:'Precio medio', alto:'Car
 var ETQ_DUR = {'1h':'Una hora', '2h':'Un par de horas', medio_dia:'Medio día', dia_completo:'Día entero'};
 // Se calcula con el mazo completo para conservar la foto al retroceder o reabrir el cuestionario.
 function fotosMazo(deck, Z, vistas, obrasVistas){
-  var exactas=deck.map(function(x){ return fotoExactaPlan(x,(Z||x._z).id); });
-  var reservadas=new Set(exactas.filter(Boolean).map(function(f){ return f.src; }));
   var usadas=new Set(vistas), obras=new Set(obrasVistas);
-  return deck.map(function(x,i){
+  return deck.map(function(x){
     var zz=Z||x._z, ciudad=EDITORIAL.ciudadDe(x.donde);
-    var foto=EDITORIAL.tomaExacta(exactas[i],usadas) || EDITORIAL.fotoLocal(x.donde,ciudad,zz,usadas,reservadas);
+    var foto=EDITORIAL.tomaExacta(fotoExactaPlan(x,zz.id),usadas);
     var motivo=ILUS.motivo(x), tipo=ILUS.tema(x);
     return {foto:foto,tipo:tipo,cuadro:EDITORIAL.archivo(x.id,ciudad,zz.id,tipo,obras),
       grabado:EDITORIAL.lamina(tipo,motivo,x.donde,x.id)};

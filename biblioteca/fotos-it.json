@@ -684,5 +684,165 @@
     "license": "CC BY-SA 2.5",
     "edicion": "Tamaño y encuadre adaptados",
     "encuadre": "50% 54%"
+  },
+  "preferencia-club": {
+    "path": "planes-it/preferencia-club.jpg",
+    "alt": "Personas bailando en una pista con luces cálidas",
+    "source": "https://www.pexels.com/photo/people-at-a-nightclub-5191742/",
+    "author": "Maor Attias",
+    "license_url": "https://www.pexels.com/license/",
+    "license": "Licencia de Pexels",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "52% 55%"
+  },
+  "preferencia-club3": {
+    "path": "planes-it/preferencia-club3.jpg",
+    "alt": "Público bailando entre los focos de una discoteca",
+    "source": "https://www.pexels.com/photo/people-dancing-in-the-club-4306898/",
+    "author": "Zachary DeBottis",
+    "license_url": "https://www.pexels.com/license/",
+    "license": "Licencia de Pexels",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 56%"
+  },
+  "preferencia-cena": {
+    "path": "planes-it/preferencia-cena.jpg",
+    "alt": "Cena servida, con un plato de pasta, copas y la mesa puesta",
+    "source": "https://www.pexels.com/photo/a-person-eating-pasta-at-a-dining-table-6126312/",
+    "author": "Rachel Claire",
+    "license_url": "https://www.pexels.com/license/",
+    "license": "Licencia de Pexels",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "51% 66%"
+  },
+  "preferencia-terraza": {
+    "path": "planes-it/preferencia-terraza.jpg",
+    "alt": "Personas compartiendo una mesa en una terraza con luz cálida",
+    "source": "https://www.pexels.com/photo/cozy-evening-in-italian-street-cafe-36781923/",
+    "author": "Mert Tuncer",
+    "license_url": "https://www.pexels.com/license/",
+    "license": "Licencia de Pexels",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 62%"
+  },
+  "preferencia-cena-grupo": {
+    "path": "planes-it/preferencia-cena-grupo.jpg",
+    "alt": "Comensales a la mesa en el patio iluminado de un restaurante italiano",
+    "source": "https://www.pexels.com/photo/a-restaurant-is-lit-up-at-night-with-people-sitting-at-tables-28210542/",
+    "author": "Jasinto Shabani",
+    "license_url": "https://www.pexels.com/license/",
+    "license": "Licencia de Pexels",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 52%"
+  },
+  "preferencia-aventura": {
+    "path": "planes-it/preferencia-aventura.jpg",
+    "alt": "Escaladores en una pared de roca de los Dolomitas",
+    "source": "https://www.pexels.com/photo/view-of-people-climbing-a-steep-rocky-wall-in-mountains-15184765/",
+    "author": "Powrock Mountain Guides",
+    "license_url": "https://www.pexels.com/license/",
+    "license": "Licencia de Pexels",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "54% 53%"
+  },
+  "preferencia-playa": {
+    "path": "planes-it/preferencia-playa.jpg",
+    "alt": "Playa de arena clara y agua turquesa en Cerdeña",
+    "source": "https://www.pexels.com/photo/scenic-view-of-cala-brandinchi-beach-in-sardinia-29773796/",
+    "author": "Davide Robetti",
+    "license_url": "https://www.pexels.com/license/",
+    "license": "Licencia de Pexels",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 58%"
+  },
+  "preferencia-tumbona": {
+    "path": "planes-it/preferencia-tumbona.jpg",
+    "alt": "Sombrilla y tumbonas frente al agua turquesa en una playa de Cerdeña",
+    "source": "https://www.pexels.com/photo/brown-beach-umbrella-2567550/",
+    "author": "Alba Chiara Oldoini",
+    "license_url": "https://www.pexels.com/license/",
+    "license": "Licencia de Pexels",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "49% 53%"
+  },
+  "preferencia-descanso": {
+    "path": "planes-it/preferencia-descanso.jpg",
+    "alt": "Una persona descansa en una hamaca entre los árboles",
+    "source": "https://www.pexels.com/photo/person-lying-on-hammock-between-trees-at-daytime-1229753/",
+    "author": "Max Andrey",
+    "license_url": "https://www.pexels.com/license/",
+    "license": "Licencia de Pexels",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 55%"
+  },
+  "preferencia-barco": {
+    "path": "planes-it/preferencia-barco.jpg",
+    "alt": "Embarcaciones junto a los acantilados en el mar de Capri",
+    "source": "https://www.pexels.com/photo/aerial-view-of-capri-coastline-with-boats-36702047/",
+    "author": "Vlada",
+    "license_url": "https://www.pexels.com/license/",
+    "license": "Licencia de Pexels",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 56%"
+  },
+  "preferencia-bosque": {
+    "path": "planes-it/preferencia-bosque.jpg",
+    "alt": "Excursionista en un sendero rodeado de árboles altos",
+    "source": "https://www.pexels.com/photo/hiker-walking-through-misty-forest-path-36504701/",
+    "author": "Jiferson Mondragon",
+    "license_url": "https://www.pexels.com/license/",
+    "license": "Licencia de Pexels",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 56%"
+  },
+  "preferencia-aperitivo-mesa": {
+    "path": "planes-it/preferencia-aperitivo-mesa.jpg",
+    "alt": "Una copa de aperitivo servida junto a un cuenco de picoteo en una terraza",
+    "source": "https://www.pexels.com/photo/refreshing-aperol-spritz-at-outdoor-cafe-in-sicily-36786940/",
+    "author": "Ilma Elsberga",
+    "license_url": "https://www.pexels.com/license/",
+    "license": "Licencia de Pexels",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "51% 58%"
+  },
+  "preferencia-aperitivo-terraza": {
+    "path": "planes-it/preferencia-aperitivo-terraza.jpg",
+    "alt": "Aperitivo con copa y platos pequeños en una mesa al aire libre",
+    "source": "https://www.pexels.com/photo/refreshing-aperitif-with-aperol-spritz-outdoors-31188287/",
+    "author": "Helena Jankovičová Kováčová",
+    "license_url": "https://www.pexels.com/license/",
+    "license": "Licencia de Pexels",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "52% 62%"
+  },
+  "preferencia-comida": {
+    "path": "planes-it/preferencia-comida.jpg",
+    "alt": "Raviolis servidos con hierbas y nueces en dos platos",
+    "source": "https://www.pexels.com/photo/appetizing-dish-with-ravioli-served-in-plates-in-restaurant-6605646/",
+    "author": "Geraud pfeiffer",
+    "license_url": "https://www.pexels.com/license/",
+    "license": "Licencia de Pexels",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "51% 55%"
+  },
+  "preferencia-mesa-amigos": {
+    "path": "planes-it/preferencia-mesa-amigos.jpg",
+    "alt": "Varias personas comparten platos y pasta en una misma mesa",
+    "source": "https://www.pexels.com/photo/assorted-pasta-meal-on-plates-3184180/",
+    "author": "fauxels",
+    "license_url": "https://www.pexels.com/license/",
+    "license": "Licencia de Pexels",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 51%"
+  },
+  "preferencia-club2": {
+    "path": "planes-it/preferencia-club2.jpg",
+    "alt": "Personas bailando al fondo de una pista iluminada",
+    "source": "https://commons.wikimedia.org/wiki/File:Weekend_Nightclub_Berlin_Dance_Floor.jpg",
+    "author": "foldscheap",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "license": "CC0 1.0",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 63%"
   }
 }
