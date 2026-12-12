@@ -154,10 +154,10 @@ var ENG = (function(){
     var x = Object.assign({}, r);
     if(x.prioridades && x.prioridades.length && !(x.intereses && x.intereses.length)) x.intereses = x.prioridades.map(function(d){ return DIM2INT[d]; }).filter(Boolean).filter(function(v,i,a){ return a.indexOf(v)===i; });
     if(x.clima && !x.calor) x.calor = x.clima==='fresco' ? 'fresco' : (x.clima==='calor' ? 'playa' : null);
-    if(x.duelo1 && !x.madrugar) x.madrugar = x.duelo1==='amanecer' ? 'si' : 'no';
+    if(x.duelo1 && !x.madrugar) x.madrugar = (x.duelo1==='amanecer' || x.duelo1==='ambas') ? 'si' : 'no';
     if(x.presMax && !x.presupuestoCifra) x.presupuestoCifra = x.presIdeal || x.presMax;
     if(x.prioridades && x.prioridades.length && !(x.paisaje && x.paisaje.length)){ var PA={playa:'mar', montana:'montana', ciudad:'ciudad', naturaleza:'campo'}; x.paisaje = x.prioridades.map(function(d){ return PA[d]; }).filter(Boolean); }
-    if(x.duelo2 && !x.ciudad) x.ciudad = x.duelo2==='museo' ? 'museos' : 'mercados';
+    if(x.duelo2 && x.duelo2!=='ambas' && !x.ciudad) x.ciudad = x.duelo2==='museo' ? 'museos' : 'mercados';
     return x;
   }
   function agregar(trip, resps){
@@ -167,6 +167,8 @@ var ENG = (function(){
     A.intereses = frac(R.map(function(r){ return r.intereses||[]; }));
     A.noche = frac(R.map(function(r){ return r.noche; }));
     A.nocheM = mayoria(R.map(function(r){ return r.noche; }));
+    // «Depende del día» cuenta un poco como salir y un poco como noche tranquila: no excluye ninguna de las dos
+    (function(){ var m=A.noche.mezcla||0; if(m){ A.noche.fiesta=(A.noche.fiesta||0)+0.6*m; A.noche.calma=(A.noche.calma||0)+0.4*m; } })();
     var ritmos = R.map(function(r){ return +r.ritmo||2; });
     A.ritmo = ritmos.length ? ritmos.reduce(function(a,b){return a+b;},0)/ritmos.length : 2;
     A.madrugar = mayoria(R.map(function(r){ return r.madrugar; })) || 'si';
@@ -675,8 +677,16 @@ var ENG = (function(){
     /* ----- noches: aperitivo antes de cenar, salir después ----- */
     var usoNoche={}, usadosN={};
     function pickNoche(base, filtro){ var best=null, bs=-1e9; deNoche.forEach(function(a){ if(usadosN[a.id] || a.duracion==='dia_completo' || distItem(a, base.id)>8 || !filtro(a)) return; if(SC[a.id]>bs){ bs=SC[a.id]; best=a; } }); return best; }
+    // Una preferencia por noche: quien quiere salir no tiene por qué salir todas las noches, ni quien prefiere calma renunciar a una noche de fiesta
+    function prefNoche(i){
+      var nF=A.noche.fiesta||0, nC=A.noche.calma||0, nA=A.noche.aperitivo||0, base=A.nocheM||'aperitivo';
+      if(base==='mezcla') base = nF>=nC ? 'fiesta' : (nA>=nC ? 'aperitivo' : 'calma');
+      if(base!=='fiesta' && nF>=0.2 && i%3===1) return 'fiesta';
+      if(base==='fiesta' && (nC>=0.25 || nA>=0.25) && i%3===2) return nA>=nC ? 'aperitivo' : 'calma';
+      return base;
+    }
     function planNoche(i, base){
-      var pref = A.nocheM || 'aperitivo', bn=nombreBase(base);
+      var pref = prefNoche(i), bn=nombreBase(base);
       var mias = Z.noche.filter(function(n){ return distItem(n, base.id)<=10; });
       function solapa(nm){ var x=norm(nm); return Object.keys(usoNoche).some(function(k){ var y=norm(k.replace(/^act:/,'')); return y.length>=6 && (x.indexOf(y)>-1 || y.indexOf(x)>-1); }); }
       if(pref==='fiesta' || pref==='aperitivo'){
@@ -942,7 +952,7 @@ var ENG = (function(){
 
   /* ---------- 7. Lo que opinó cada uno (texto humano) ---------- */
   var T = {
-    noche:{fiesta:'salir de fiesta', aperitivo:'aperitivo y alguna copa', calma:'noches tranquilas'},
+    noche:{fiesta:'salir de fiesta', aperitivo:'aperitivo y alguna copa', calma:'noches tranquilas', mezcla:'alguna noche de fiesta y otras tranquilas'},
     madrugar:{si:'madrugar y aprovechar', no:'dormir sin despertador'},
     coche:{conduzco:'se ofrece a conducir', carnet:'tiene carnet pero prefiere no conducir', no:'no conduce'},
     dormir:{piso:'piso para todos', hostel:'hostel con ambiente', hotel:'hotel con habitaciones'},
@@ -997,12 +1007,12 @@ var ENG = (function(){
       var r = (A.resps||[]).filter(function(x){ return x.nombre===p.nombre; })[0]||{};
       if(p.suyo) out.push(p.nombre+': el día '+p.suyo.dia+' es su plan, '+minus(corto(p.suyo.nombre))+(p.suyo.why?' ('+porque(p.suyo.why)+')':'')+'.');
       else if(p.mios.length) out.push(p.nombre+': le toca '+minus(corto(p.mios[0].nombre))+' el día '+p.mios[0].dia+(p.mios[0].why?' ('+porque(p.mios[0].why)+')':'')+'.');
-      if(!p.suyo && !p.mios.length){ if(r.noche && r.noche===A.nocheM) out.push(p.nombre+': las noches '+({fiesta:'de salir',aperitivo:'de aperitivo',calma:'tranquilas'})[r.noche]+' van por lo que pidió.'); else if(r.ritmo && Math.abs(r.ritmo-A.ritmo)<0.6) out.push(p.nombre+': el ritmo del viaje es el suyo.'); }
+      if(!p.suyo && !p.mios.length){ if(r.noche && r.noche===A.nocheM) out.push(p.nombre+': las noches '+({fiesta:'de salir',aperitivo:'de aperitivo',calma:'tranquilas',mezcla:'variadas'})[r.noche]+' van por lo que pidió.'); else if(r.ritmo && Math.abs(r.ritmo-A.ritmo)<0.6) out.push(p.nombre+': el ritmo del viaje es el suyo.'); }
       if(r.momento){ var ok=false; plan.dias.forEach(function(dd){ dd.slots.forEach(function(sl){ if(ok) return; var a=sl.ref&&acts[sl.ref]; if(r.momento==='fiesta' && sl.momento==='noche' && A.nocheM==='fiesta') ok=true; if(!a) return; if(r.momento==='atardecer' && (a.tipo==='postal'||KW.atardecer.test(txt(a)))) ok=true; if(r.momento==='cena' && a.tipo==='gastronomia') ok=true; if(r.momento==='cumbre' && (a.tipo==='naturaleza'||a.tipo==='aventura') && KW.cumbre.test(txt(a))) ok=true; if(r.momento==='agua' && (a.tipo==='playa'||a.tipo==='agua')) ok=true; if(r.momento==='ruinas' && a.tipo==='cultura') ok=true; if(r.momento==='fiesta' && (a.tipo==='fiesta'||a.tipo==='musica')) ok=true; }); }); if(!ok) out.push('Lo de '+MOM[r.momento]+' que pidió '+p.nombre+' no ha encajado en estos días: si lo veis en «Cambiar», metedlo.'); }
       if(p.falta.length) out.push(p.falta[0]);
     });
     var c=A.noche.__c||{}, n=A.n||1, nm=A.nocheM;
-    if(nm && n>1) out.push('Noches '+({fiesta:'de salir',aperitivo:'de aperitivo',calma:'tranquilas'})[nm]+' ('+(c[nm]||0)+' de '+n+') y ritmo '+(A.ritmo>=2.5?'a tope':(A.ritmo<1.6?'tranquilo':'equilibrado'))+(A.madrugar==='no'?', sin madrugones':'')+'.');
+    if(nm && n>1) out.push('Noches '+({fiesta:'de salir',aperitivo:'de aperitivo',calma:'tranquilas',mezcla:'variadas'})[nm]+' ('+(c[nm]||0)+' de '+n+') y ritmo '+(A.ritmo>=2.5?'a tope':(A.ritmo<1.6?'tranquilo':'equilibrado'))+(A.madrugar==='no'?', sin madrugones':'')+'.');
     if(A.dieta){ var d=[]; if(A.dieta.vegetariano) d.push(joinY(A.dieta.vegetariano)+' no come carne'); if(A.dieta.sin_gluten) d.push(joinY(A.dieta.sin_gluten)+' va sin gluten'); if(A.dieta.sin_pescado) d.push(joinY(A.dieta.sin_pescado)+' no come pescado'); if(A.dieta.sin_alcohol) d.push(joinY(A.dieta.sin_alcohol)+' no bebe'); if(d.length) out.push('Las comidas tienen en cuenta que '+joinY(d)+'.'); }
     var caps=(A.resps||[]).filter(function(r){ return r.capricho==='barco'||r.capricho==='experiencia'; });
     var capH={}; caps.forEach(function(r){ var hit=null; plan.dias.forEach(function(dd){ dd.slots.forEach(function(sl){ if(hit || !sl.ref || !acts[sl.ref]) return; var a=acts[sl.ref]; if((r.capricho==='barco' && KW.barco.test(txt(a))) || (r.capricho==='experiencia' && a.reserva && (COSTE_N[a.coste]||1)>=2)) hit={n:dd.n, nombre:sl.nombre}; }); }); if(hit){ var kk=hit.n+'|'+hit.nombre; (capH[kk]=capH[kk]||{h:hit, q:[]}).q.push(r.nombre); } });

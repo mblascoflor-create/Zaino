@@ -31,10 +31,10 @@ var COMPAT = (function(){
       if(p==='campo'){ sube('naturaleza',1.5); sube('gastronomia',1); sube('relax',1); }
     });
     (r.intereses||[]).forEach(function(k){ sube(INT2DIM[k], 2); });
-    if(r.noche==='fiesta') sube('fiesta',2); else if(r.noche==='aperitivo'){ suma('gastronomia',0.5); sube('fiesta',0.5); } else if(r.noche==='calma') sube('relax',1.5);
+    if(r.noche==='fiesta') sube('fiesta',2); else if(r.noche==='aperitivo'){ suma('gastronomia',0.5); sube('fiesta',0.5); } else if(r.noche==='calma') sube('relax',1.5); else if(r.noche==='mezcla'){ sube('fiesta',1.5); sube('relax',1); }
     if(r.momento && MOM[r.momento]) suma(MOM[r.momento], 1);
-    if(r.duelo1==='amanecer'){ suma('montana',0.5); suma('aventura',0.5); } else if(r.duelo1==='ultimo_bar') suma('fiesta',1);
-    if(r.duelo2==='museo') suma('cultura',1); else if(r.duelo2==='mercado'){ suma('gastronomia',1); suma('ciudad',0.5); }
+    if(r.duelo1==='amanecer'){ suma('montana',0.5); suma('aventura',0.5); } else if(r.duelo1==='ultimo_bar') suma('fiesta',1); else if(r.duelo1==='ambas'){ suma('montana',0.25); suma('aventura',0.25); suma('fiesta',0.5); }
+    if(r.duelo2==='museo') suma('cultura',1); else if(r.duelo2==='mercado'){ suma('gastronomia',1); suma('ciudad',0.5); } else if(r.duelo2==='ambas'){ suma('cultura',0.5); suma('gastronomia',0.5); suma('ciudad',0.25); }
     if(r.nieveAct==='relax') suma('relax',1); else if(r.nieveAct) { suma('aventura',0.5); suma('montana',1); }
     if(r.capricho==='barco') suma('playa',0.5);
     (r.prioridades||[]).forEach(function(d){ if(w[d]!==undefined) w[d]=3; });

@@ -841,8 +841,8 @@ function pasosPreguntas(t, a){
   L.push(paso_({id:'momento', tipo:'single', bg:bg(), t:['¿Qué foto','te llevarías del viaje?'], s:'Tu momento del viaje. Intento que salga.', layout:'three', destinos:destinos, opts:[
     {v:'atardecer', label:'Atardecer en un mirador', art:'atardecer', ejemplo:'mirador'}, {v:'cena', label:'Mesa larga comiendo', art:'trattoria', ejemplo:'comida'}, {v:'fiesta', label:'Una noche con ambiente', art:'fiesta', ejemplo:'noche'},
     {v:'cumbre', label:'Arriba del todo', art:'cumbre', ejemplo:'montana'}, {v:'agua', label:'Un baño junto al mar', art:'agua', ejemplo:'mar'}, {v:'ruinas', label:'Entre ruinas antiguas', art:'ruinas', ejemplo:'historia'}]}));
-  L.push(paso_({id:'duelo2', tipo:'single', bg:bg(), t:['Una mañana libre:','¿qué prefieres?'], layout:'duelo', destinos:destinos, opts:[
-    {v:'museo', label:'Un museo de los buenos', art:'museo', ejemplo:'escultura'}, {v:'mercado', label:'Un mercado y comer de pie', art:'mercado', ejemplo:'comida'}]}));
+  L.push(paso_({id:'duelo2', tipo:'single', bg:bg(), t:['Una mañana libre:','¿qué te apetece más?'], s:'Si hay varios días, entran las dos cosas.', layout:'three', destinos:destinos, opts:[
+    {v:'museo', label:'Un museo de los buenos', art:'museo', ejemplo:'escultura'}, {v:'mercado', label:'Un mercado y comer de pie', art:'mercado', ejemplo:'comida'}, {v:'ambas', label:'Un día cada cosa', sub:'Museo uno, mercado otro', art:'barrio', ejemplo:'barrios'}]}));
   L.push(paso_({id:'andar', tipo:'single', bg:bg(), t:['¿Cuánto','quieres andar?'], layout:'three', opts:[
     {v:'poco', label:'Lo justo', sub:'Paseos y transporte', art:'andar1'}, {v:'medio', label:'Rutas cortas', sub:'Un par de horas', art:'andar2'}, {v:'mucho', label:'Lo que haga falta', sub:'Senderos y subidas', art:'andar3'}]}));
   if(ZF && ZF.bases.length>1){
@@ -851,7 +851,7 @@ function pasosPreguntas(t, a){
   }
   var vieneMar = (a.prioridades||[]).indexOf('playa')>-1;
   L.push(paso_({id:'noche', tipo:'single', bg:bg(), t: vieneMar ? ['Y cuando se va el sol,','¿qué?'] : ['¿Cómo son','vuestras noches?'], opts:[
-    {v:'fiesta', label:'Salir hasta que cierren', art:'fiesta'}, {v:'aperitivo', label:/no bebe|alcohol/.test(obs)?'Terraceo y algo rico':'Aperitivo y alguna copa', art:'aperitivo'}, {v:'calma', label:'Cena larga y a dormir', art:'calma'}], layout:'three'}));
+    {v:'fiesta', label:'Salir hasta que cierren', sub:'Discotecas, pubs y ambiente joven', art:'fiesta'}, {v:'aperitivo', label:/no bebe|alcohol/.test(obs)?'Terraceo y algo rico':'Aperitivo y alguna copa', art:'aperitivo'}, {v:'calma', label:'Cena larga y a dormir', art:'calma'}, {v:'mezcla', label:'Depende del día', sub:'Alguna noche de fiesta y otras tranquilas', art:'estrella'}], s:'Si el viaje tiene varios días, puedes mezclar: lo que elijas no obliga a repetirlo todas las noches.', layout:'rows'}));
   var necesitaCoche = !sinCoche && (!ZF || ZF.coche.necesidad!=='innecesario');
   var preguntaCoche = paso_({id:'coche', tipo:'single', bg:null, t:['¿Te toca','conducir?'], s: ZF && ZF.coche.necesidad==='imprescindible' ? 'En '+ZF.corto+' el coche abre medio mapa.' : (a.origen && a.origen.pais==='it' ? 'Si no, tiramos de tren y bus.' : 'Decide si alquilamos coche y qué planes entran.'), layout:'rows', opts:[
     {v:'conduzco', label:'Conduzco yo', sub:'Tengo carnet y me animo', art:'llave'}, {v:'carnet', label:'Tengo carnet, pero paso', sub:'Si hace falta, me turno', art:'carnet'}, {v:'no', label:'Sin carnet', sub:'Transporte público y a pie', art:'tren'}]});
@@ -866,8 +866,8 @@ function pasosPreguntas(t, a){
   var aventurero = (a.prioridades||[]).indexOf('aventura')>-1 || (a.supers||[]).length>2;
   L.push(paso_({id:'ritmo', tipo:'single', num:true, bg:bg(), t:aventurero?['Con tanto plan,','¿a qué ritmo?']:['¿A qué ritmo','vas de viaje?'], layout:'three', opts:[
     {v:1, label:'Sin prisas', sub:'Trayectos cortos y tiempo para sentarme', art:'ritmo1'}, {v:2, label:'Equilibrado', sub:'Dos planes con tiempo para descansar', art:'ritmo2'}, {v:3, label:'Con energía', sub:'Me apetece moverme y ver más sitios', art:'ritmo3'}]}));
-  L.push(paso_({id:'duelo1', tipo:'single', bg:bg(), t:['Solo puedes una:','¿cuál?'], layout:'duelo', opts:[
-    {v:'amanecer', label:'Ver amanecer desde arriba', art:'sol'}, {v:'ultimo_bar', label:'Cerrar el último bar', art:'copa'}]}));
+  L.push(paso_({id:'duelo1', tipo:'single', bg:bg(), t:['Si el viaje da','para las dos…'], s:'Elegir una no descarta la otra: con varios días, se reparten en días distintos.', layout:'three', opts:[
+    {v:'amanecer', label:'Ver amanecer desde arriba', sub:'Madrugón con premio', art:'sol'}, {v:'ultimo_bar', label:'Cerrar el último bar', sub:'Noche larga', art:'copa'}, {v:'ambas', label:'Las dos, cada una su día', sub:'Una noche de fiesta y otro día de amanecer', art:'estrella'}]}));
   if(!ZF && necesitaCoche){ preguntaCoche.bg=bg(); L.push(preguntaCoche); }
   var presBajo = t.presupuesto && t.presupuesto<300;
   L.push(paso_({id:'dormir', tipo:'single', bg:bg(), t:['¿Cómo','dormimos?'], layout:'three', opts:[
