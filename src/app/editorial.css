@@ -30,6 +30,13 @@
 #app :is(.home-how,.hero-prog,.resumen-cuaderno) { border-block-start:2px solid var(--line); }
 #app :is(.btn,.tabs button,.chip,.pill), .sheet :is(.btn,.chip,.pill) { border-radius:3px; box-shadow:none; }
 #app :is(.prop-il,.viaje-fotos img) { border-radius:1px; }
+.prop-il > .prop-foto { position:absolute; inset:0; z-index:1; }
+.prop-il > .prop-obra { z-index:2; }
+.prop-il .prop-tipo { z-index:3; }
+:is(.prop-il,.destino-arte,.top-il)[data-foto-error]:not(:has(img))::after {
+  content:'Foto no disponible'; position:absolute; inset:auto .5rem .4rem auto; z-index:2;
+  padding:.2rem .4rem; background:var(--cuaderno-papel); color:var(--cuaderno-oscuro); font-size:.72rem;
+}
 #app .portada { isolation:isolate; border:none; background:var(--cuaderno-azul); }
 #app .portada .portada-cuadro { border:none; }
 #app .portada .hero-intro { color:var(--cuaderno-claro); }

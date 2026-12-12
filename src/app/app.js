@@ -237,6 +237,7 @@ function render(keepScroll){
   if(foco){ try{ sel = [document.activeElement.selectionStart, document.activeElement.selectionEnd]; }catch(e){} }
   var abiertos=$$('.agenda-slot[open]', $app).map(function(d){ return d.id; });
   $app.innerHTML = html;
+  $$('.prop-il img',$app).forEach(function(img){ alFallarImagen(img,function(){ img.remove(); }); });
   abiertos.forEach(function(id){ var d=document.getElementById(id); if(d) d.open=true; });
   conectar();
   Object.keys(escritos).forEach(function(k){ var i=document.getElementById(k); if(i && !i.value) i.value = escritos[k]; });
@@ -294,8 +295,16 @@ function encuadreFoto(foto){
   return /^\d{1,3}% \d{1,3}%$/.test(foto.encuadre||'') ? ' style="object-position:'+foto.encuadre+'"' : '';
 }
 function alFallarImagen(img, restaurar){
-  img.addEventListener('error', restaurar, {once:true});
-  if(img.complete && !img.naturalWidth) restaurar();
+  function fallo(){
+    if(!img.isConnected) return;
+    var marco=img.closest('.il, .destino-arte, .prop-il, .agenda-arte, .top-il, .sw-estudio');
+    if(marco) marco.dataset.fotoError='true';
+    var src=img.currentSrc||img.getAttribute('src')||'';
+    console.warn('Zaino: no se pudo cargar una imagen',src.startsWith('data:')?'imagen incrustada':src);
+    restaurar();
+  }
+  img.addEventListener('error',fallo,{once:true});
+  if(img.complete && !img.naturalWidth) fallo();
 }
 function creditoCuadro(cuadro){
   return cuadro&&cuadro.fuente?'<li>'+esc(cuadro.titulo)+' · '+esc(cuadro.autor)+' · <a href="'+esc(cuadro.fuente)+'" target="_blank" rel="noopener">The Met</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a></li>':'';
@@ -523,6 +532,9 @@ function titulo(st){
 // Cada escena representa lo que se elige. El destino no interviene en la selección.
 var EJEMPLOS_IT = {
   mar:['preferencia-playa','polignano'],
+  bano:['preferencia-bano'],
+  amanecer:['preferencia-amanecer'],
+  paseoBarco:['preferencia-paseo-barco'],
   cala:['polignano'],
   naturaleza:['preferencia-bosque','preferencia-excursion','plan-seceda'],
   montana:['preferencia-excursion','plan-tre-cime','plan-seceda',12150],
@@ -564,8 +576,10 @@ function temaPreferencia(st,op){
     if(op.v==='aperitivo' && op.label.startsWith('Terraceo')) return 'terraza';
     return {fiesta:'baile',aperitivo:'aperitivo',calma:'cenaTranquila'}[op.v]||'';
   }
+  if(st.id==='duelo1' && op.v==='amanecer') return 'amanecer';
   if(st.id==='duelo1' && op.v==='ultimo_bar') return 'terraza';
   if(st.id==='duelo2' && op.v==='mercado') return 'mercado';
+  if(st.id==='capricho' && op.v==='barco') return 'paseoBarco';
   if(st.id==='capricho' && op.v==='cena') return 'cenaGrupo';
   return op.ejemplo||'';
 }
@@ -855,7 +869,7 @@ function pasosPreguntas(t, a){
     {v:'museos', label:'Museos y arte', sub:'Los grandes, con entrada', art:'museo', ejemplo:'arte'}, {v:'barrios', label:'Perderme por barrios', sub:'Callejear sin mapa', art:'barrio', ejemplo:'barrios'}, {v:'mercados', label:'Mercados y tiendas', sub:'Comer y curiosear', art:'mercado', ejemplo:'mercado'}]}));
   L.push(paso_({id:'momento', tipo:'single', bg:bg(), t:['¿Qué foto','te llevarías del viaje?'], s:'Tu momento del viaje. Intento que salga.', layout:'three', destinos:destinos, opts:[
     {v:'atardecer', label:'Atardecer en un mirador', art:'atardecer', ejemplo:'mirador'}, {v:'cena', label:'Mesa larga comiendo', art:'trattoria', ejemplo:'cenaGrupo'}, {v:'fiesta', label:'Una noche con ambiente', art:'fiesta', ejemplo:'noche'},
-    {v:'cumbre', label:'Arriba del todo', art:'cumbre', ejemplo:'montana'}, {v:'agua', label:'Un baño junto al mar', art:'agua', ejemplo:'mar'}, {v:'ruinas', label:'Entre ruinas antiguas', art:'ruinas', ejemplo:'historia'}]}));
+    {v:'cumbre', label:'Arriba del todo', art:'cumbre', ejemplo:'montana'}, {v:'agua', label:'Un baño junto al mar', art:'agua', ejemplo:'bano'}, {v:'ruinas', label:'Entre ruinas antiguas', art:'ruinas', ejemplo:'historia'}]}));
   L.push(paso_({id:'duelo2', tipo:'single', bg:bg(), t:['Una mañana libre:','¿qué te apetece más?'], s:'Si hay varios días, entran las dos cosas.', layout:'three', destinos:destinos, opts:[
     {v:'museo', label:'Un museo de los buenos', art:'museo', ejemplo:'escultura'}, {v:'mercado', label:'Un mercado y comer de pie', art:'mercado', ejemplo:'comida'}, {v:'ambas', label:'Un día cada cosa', sub:'Museo uno, mercado otro', art:'barrio', ejemplo:'barrios'}]}));
   L.push(paso_({id:'andar', tipo:'single', bg:bg(), t:['¿Cuánto','quieres andar?'], layout:'three', opts:[
@@ -1172,7 +1186,8 @@ function fichaPropuesta(t, p, res, me, soyJefe){
   var h = '<article class="prop card'+(conf.pocas?' prop-pocas':'')+'" data-prop="'+esc(p.zona)+'">';
   var ciudad=destinosVisual(null,Z)[0], foto=fotoEditorialZona(Z), cuadro=EDITORIAL.archivo(null,ciudad,Z.id,'camino',new Set());
   var creditos=(foto?'<li>'+esc(foto.alt)+' · '+foto.credito+'</li>':'')+creditoCuadro(cuadro);
-  h += '<div class="prop-il" style="background:'+Z.bg+'">'+(foto?'<img src="'+esc(foto.src)+'" alt="'+esc(foto.alt)+'" loading="lazy" decoding="async">':ART.vista(Z,false))+
+  h += '<div class="prop-il" style="background:'+Z.bg+'">'+ART.vista(Z,false)+
+    (foto?'<img class="prop-foto" src="'+esc(foto.src)+'" alt="'+esc(foto.alt)+'" loading="lazy" decoding="async"'+encuadreFoto(foto)+'>':'')+
     (cuadro?'<img class="prop-obra" src="'+esc(cuadro.src)+'" alt="'+esc(cuadro.titulo)+'" loading="lazy" decoding="async">':'')+(creditos?botonCreditos(creditos):'')+
     '<span class="prop-tipo">'+ART.q(ICON_TIPO[p.tipo]||'mapa')+esc(p.titulo)+'</span></div>';
   h += '<div class="stack prop-contenido"><div class="prop-resumen"><div><h3 class="d">'+esc(p.nombre)+'</h3><p class="a">'+esc(p.lema||'')+'</p></div><div class="prop-encaje"><div class="pct'+(conf.pocas?' prov':'')+'" aria-label="'+(conf.pocas?'Compatibilidad orientativa del '+p.compat+' por ciento. '+conf.hechos+' de '+conf.total+' han respondido':'Compatibilidad del grupo: '+p.compat+' por ciento')+'">'+conf.prefijo+p.compat+'<small>%</small></div><span aria-hidden="true">Encaje del grupo</span></div></div>';

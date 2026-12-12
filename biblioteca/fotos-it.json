@@ -844,5 +844,35 @@
     "license": "CC0 1.0",
     "edicion": "Tamaño y encuadre adaptados",
     "encuadre": "50% 63%"
+  },
+  "preferencia-bano": {
+    "path": "planes-it/preferencia-bano.jpg",
+    "alt": "Personas bañándose entre aguas turquesas en una cala siciliana",
+    "source": "https://www.pexels.com/photo/swimming-in-water-28245152/",
+    "author": "Bianca Mallia",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "52% 62%"
+  },
+  "preferencia-amanecer": {
+    "path": "planes-it/preferencia-amanecer.jpg",
+    "alt": "Cúpulas y tejados a la primera luz del amanecer",
+    "source": "https://www.pexels.com/photo/historic-domes-of-rome-at-sunrise-36369379/",
+    "author": "Valentina Bešker",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 54%"
+  },
+  "preferencia-paseo-barco": {
+    "path": "planes-it/preferencia-paseo-barco.jpg",
+    "alt": "Gente disfrutando de un paseo en barco junto a la costa",
+    "source": "https://www.pexels.com/photo/boats-on-the-water-15413329/",
+    "author": "Efrem Efre",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 57%"
   }
 }
