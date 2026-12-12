@@ -664,5 +664,25 @@
     "encuadre": "50% 63%",
     "zona": "napoles",
     "lugar": "Nápoles"
+  },
+  "preferencia-excursion": {
+    "path": "planes-it/preferencia-excursion.jpg",
+    "alt": "Excursionistas por el sendero de cresta de Seceda",
+    "source": "https://commons.wikimedia.org/wiki/File:Hikers_on_the_Seceda_ridge_trail_facing_the_Odle_peaks_-_2026-09-22_-_DSC00112.jpg",
+    "author": "Norbert Nagel",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "license": "CC BY-SA 4.0",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 63%"
+  },
+  "preferencia-pasta": {
+    "path": "planes-it/preferencia-pasta.jpg",
+    "alt": "Corte a mano de pasta fresca para hacer tagliatelle",
+    "source": "https://commons.wikimedia.org/wiki/File:Hand-cutting-pasta.jpg",
+    "author": "Nnaluci",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.5/",
+    "license": "CC BY-SA 2.5",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 54%"
   }
 }

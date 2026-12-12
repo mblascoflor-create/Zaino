@@ -8,7 +8,7 @@ function crearEditorial({fotoCiudad,fotosEditorialesZona,fotoExactaPlan,destinos
   function archivo(ref, ciudad, zonaId, tema, usadas){
     var lista=ARTE_IT.map(function(a){
       var exacta=a.refs.includes(ref);
-      var local=a.ciudad===ciudad || (a.zona && a.zona===zonaId);
+      var local=(ciudad && a.ciudad===ciudad) || (a.zona && a.zona===zonaId);
       var peso=exacta?3:(local&&a.temas.includes(tema)?2:(!ref&&local?1:0));
       return {a:a, peso:peso};
     }).filter(function(o){ return o.peso; }).sort(function(a,b){ return b.peso-a.peso; });
@@ -17,6 +17,11 @@ function crearEditorial({fotoCiudad,fotosEditorialesZona,fotoExactaPlan,destinos
     var a=obra.a;
     usadas.add(a.path);
     return {src:'fotos/arte-it/'+a.path,titulo:a.titulo,autor:a.autor,fuente:a.fuente};
+  }
+  function obraPreferencia(id){
+    var a=ARTE_IT.find(function(obra){ return obra.id===id; });
+    return a ? {path:a.path,src:(typeof zainoDemoFotos!=='undefined' && zainoDemoFotos['arte-it/'+a.path]) || 'fotos/arte-it/'+a.path,
+      titulo:a.titulo,autor:a.autor,fuente:a.fuente} : null;
   }
   function fotoLibre(fotos, usadas, reservadas){
     var foto=fotos.find(function(f){ return f && !usadas.has(f.src) && !reservadas.has(f.src); });
@@ -189,5 +194,5 @@ function crearEditorial({fotoCiudad,fotosEditorialesZona,fotoExactaPlan,destinos
   function esBoloniaFlorencia(ciudades){
     return ciudades.length===2 && ciudades[0]==='bologna' && ciudades[1]==='florencia';
   }
-  return {ciudadDe:ciudadDe,archivo:archivo,tomaExacta:tomaExacta,fotoLocal:fotoLocal,lamina:lamina,planVisual:planVisual,esBoloniaFlorencia:esBoloniaFlorencia,arteOpcion:arteOpcion,documento:documento};
+  return {ciudadDe:ciudadDe,archivo:archivo,tomaExacta:tomaExacta,fotoLocal:fotoLocal,lamina:lamina,planVisual:planVisual,esBoloniaFlorencia:esBoloniaFlorencia,arteOpcion:arteOpcion,obraPreferencia:obraPreferencia,documento:documento};
 }
