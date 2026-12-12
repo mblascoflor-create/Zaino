@@ -1,12 +1,12 @@
-import { fotografia, simbolo, texto } from './identidad-comun.js';
+import { fotografia, sello, simbolo, texto } from './identidad-comun.js';
 
 export function renderPregunta({
-  id, actual, total, ciudad, categoria, titulo, descripcion, foto, motivo, opciones, respuesta,
+  id, actual, total, ciudad, categoria, titulo, descripcion, foto, motivo, opciones, respuesta, arte, marcaSrc,
 }) {
   const clave = texto(id);
   return [
     '<article class="zdi zdi-pregunta" aria-labelledby="' + clave + '-titulo">',
-    '<header class="zdi-pregunta-cabecera"><span class="zdi-sello">Zaino</span>',
+    '<header class="zdi-pregunta-cabecera">' + sello(marcaSrc),
     '<div class="zdi-progreso"><span>Pregunta ' + texto(actual) + ' de ' + texto(total) + '</span>',
     '<progress aria-label="Progreso del cuestionario" value="' + texto(actual) + '" max="' + texto(total) + '"></progress></div></header>',
     '<div class="zdi-pregunta-marco">',
@@ -22,6 +22,6 @@ export function renderPregunta({
       opcion.valor === respuesta ? ' checked' : '', '><span>',
       simbolo(opcion.simbolo), '<span>' + texto(opcion.etiqueta) + '</span></span></label>',
     ].join('')),
-    '</fieldset></div></div></article>',
+    '</fieldset></div></div>', fotografia(arte, 'zdi-pregunta-arte'), '</article>',
   ].join('');
 }

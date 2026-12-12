@@ -19,14 +19,24 @@ export function fotografia(foto, clase = '') {
   const src = imagen(foto?.src);
   if (!src) return '';
   const fuente = enlace(foto.fuente);
+  const licenciaUrl = enlace(foto.licenciaUrl);
   return '<figure class="zdi-foto ' + texto(clase) + '"><img src="' + src + '" alt="' + texto(foto.alt) + '">'
-    + (foto.autor && foto.licencia ? '<figcaption>' + (fuente ? '<a href="' + fuente + '">' : '')
-      + texto(foto.autor) + ' · ' + texto(foto.licencia) + (fuente ? '</a>' : '') + '</figcaption>' : '')
+    + (foto.autor && foto.licencia ? '<figcaption>' + (foto.titulo ? '<strong>' + texto(foto.titulo) + '</strong> ' : '')
+      + (fuente ? '<a href="' + fuente + '">' + texto(foto.autor) + '</a>' : texto(foto.autor)) + ' · '
+      + (licenciaUrl ? '<a href="' + licenciaUrl + '">' + texto(foto.licencia) + '</a>' : texto(foto.licencia))
+      + (foto.edicion ? ' · ' + texto(foto.edicion) : '') + '</figcaption>' : '')
     + '</figure>';
 }
 
+export function sello(marcaSrc) {
+  const esIconoLocal = marcaSrc === '/icons/favicon.svg';
+  const esIconoIncrustado = typeof marcaSrc === 'string' && /^data:image\/svg\+xml;base64,[a-z0-9+/=]+$/i.test(marcaSrc);
+  return '<span class="zdi-sello">' + (esIconoLocal || esIconoIncrustado
+    ? '<img alt="" src="' + texto(marcaSrc) + '" width="34" height="34">' : '') + 'Zaino</span>';
+}
+
 const TRAZOS = {
-  puerto: '<path d="M2 32h32M3 9h30M3 6h30M5 32V11h26v21M7 32V21a5.5 5.5 0 0 1 11 0v11m1 0V21a5 5 0 0 1 10 0v11M3 14h30"/>',
+  portico: '<path d="M2 32h32M3 9h30M3 6h30M5 32V11h26v21M7 32V21a5.5 5.5 0 0 1 11 0v11m1 0V21a5 5 0 0 1 10 0v11M3 14h30"/>',
   arte: '<path d="M5 32h26M7 30V13a11 11 0 0 1 22 0v17M12 30v-4h12v4M14 26l1-5 5-2v-3l1-2-2-1c0-4-1-5-3-5-3 0-5 2-4 5l2 5-3 4v4"/>',
   jardin: '<path d="M4 31h28M11 31v-9M25 31V13M6 22c1-8 3-13 5-16 3 4 5 11 5 16-2 2-8 2-10 0Zm14-6c1-6 3-12 5-15 3 3 5 9 5 15-2 2-8 2-10 0Z"/>',
   tren: '<rect x="7" y="5" width="22" height="23" rx="4"/><path d="M7 16h22M18 5v11m-6 12-4 5m16-5 4 5M12 22h2m8 0h2"/>',

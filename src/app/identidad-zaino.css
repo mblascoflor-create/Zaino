@@ -18,7 +18,9 @@
 .zdi :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .zdi-rotulo { font-size: .73rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
 .zdi-sello {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
   color: inherit;
   font: bold 1.62rem/1 Georgia, serif;
   letter-spacing: -.075em;
@@ -26,6 +28,7 @@
 .zdi-foto { min-width: 0; }
 .zdi-foto img { display: block; width: 100%; }
 .zdi-foto figcaption { padding: .35rem .65rem; font-size: .7rem; }
+.zdi-foto figcaption strong { display: block; font-size: .82rem; }
 .zdi-motivo svg { display: block; width: 2.45rem; height: auto; }
 .zdi-pregunta-cabecera {
   display: flex;
@@ -39,6 +42,18 @@
 .zdi-progreso { display: grid; width: min(7.5rem, 44%); gap: .28rem; font-size: .72rem; }
 .zdi-progreso progress { display: block; width: 100%; height: .33rem; accent-color: #efb484; }
 .zdi-pregunta-marco { display: grid; grid-template-columns: 1.04fr 1fr; }
+.zdi-pregunta-marco:not(:has(> .zdi-pregunta-foto)) { grid-template-columns: 1fr; }
+.zdi-pregunta-arte {
+  display: grid;
+  grid-template-columns: clamp(5.8rem, 19vw, 11rem) 1fr;
+  align-items: center;
+  gap: .9rem;
+  padding: .7rem clamp(1.05rem, 4vw, 2.9rem);
+  border-top: 1px solid var(--linea);
+  background: #eaddbf;
+}
+.zdi-pregunta-arte img { height: clamp(6.6rem, 19vw, 10.2rem); object-fit: contain; object-position: center; border: 1px solid var(--linea); }
+.zdi-pregunta-arte figcaption { padding: 0; }
 .zdi-pregunta-foto { background: var(--azul); color: var(--papel-claro); }
 .zdi-pregunta-foto img { height: clamp(22rem, 43vw, 34rem); object-fit: cover; object-position: 50% 49%; }
 .zdi-pregunta-texto { display: grid; align-content: center; padding: clamp(1.05rem, 4vw, 2.9rem); }
@@ -91,7 +106,7 @@
 .zdi-dia-foto figcaption { padding-inline: 0; }
 .zdi-dia-nota {
   max-width: 61ch;
-  margin: 0 !important;
+  margin: 0;
   padding: .8rem clamp(.85rem, 5vw, 3.2rem) 0;
   color: var(--arcilla);
   font-size: .79rem;
@@ -128,6 +143,18 @@
 .zdi-parada-tipo svg { width: 1.3rem; height: 1.3rem; }
 .zdi-parada h3 { margin: .2rem 0 .35rem; font: normal 1.48rem/1.1 Georgia, serif; }
 .zdi-parada p { max-width: 57ch; }
+.zdi-parada .zdi-parada-foto {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .85fr);
+  align-items: center;
+  gap: .62rem;
+  width: min(100%, 30rem);
+  margin: .75rem 0 0;
+  padding: .45rem;
+  border: 1px solid var(--linea);
+}
+.zdi-parada-foto img { max-height: 11rem; object-fit: contain; background: #eaddbf; }
+.zdi-parada-foto figcaption { padding: 0; overflow-wrap: anywhere; }
 .zdi-parada .zdi-parada-ficha { margin-top: .35rem; font-size: .81rem; font-weight: 650; }
 .zdi-parada-enlaces { padding: 0; margin: .55rem 0 0; display: flex; flex-wrap: wrap; gap: .3rem 1rem; list-style: none; font-size: .84rem; font-weight: 720; }
 .zdi-parada details { margin-top: .52rem; color: var(--verde); font-size: .86rem; }
@@ -137,4 +164,56 @@
   .zdi-dia-cabecera { grid-template-columns: 1fr; }
   .zdi-dia-foto { padding: 0 1.25rem .25rem; }
   .zdi-dia-foto img { height: clamp(8rem, 34vw, 13rem); }
+}
+
+.zdi-postal {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  border: .48rem solid var(--azul);
+  padding: clamp(.85rem, 3vw, 2rem);
+  gap: clamp(.8rem, 2.4vw, 1.5rem);
+}
+.zdi-postal-texto { display: grid; align-content: center; padding: 0 clamp(0rem, 1.5vw, .65rem); }
+.zdi-postal .zdi-sello { width: fit-content; margin-bottom: clamp(.8rem, 3vw, 2rem); color: var(--azul); }
+.zdi-postal .zdi-postal-ciudades { color: var(--arcilla); }
+.zdi-postal h1 {
+  margin: .25rem 0 .7rem;
+  font-size: clamp(2.35rem, 5.2vw, 4.65rem);
+  letter-spacing: -.052em;
+}
+.zdi-postal-bajada { max-width: 33ch; }
+.zdi-postal .zdi-postal-detalle {
+  width: fit-content;
+  margin-top: 1.05rem;
+  border-block: 1px solid var(--linea);
+  padding: .3rem 0;
+  color: var(--verde);
+  font-size: .79rem;
+  font-weight: 720;
+}
+.zdi-postal-arte { display: grid; align-items: center; min-width: 0; }
+.zdi-grabado { display: block; width: 100%; height: auto; }
+.zdi-indice { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .3rem 1.6rem; padding: .7rem 1rem; }
+.zdi-indice a { padding: .35rem; font-size: .84rem; font-weight: 720; }
+@media (max-width: 650px) {
+  .zdi-postal { grid-template-columns: 1fr; }
+  .zdi-postal .zdi-sello { margin-bottom: .85rem; }
+}
+@page { size: A4; margin: 14mm; }
+@media print {
+  .zdi { color: #172f42; background: white; font-size: 10pt; }
+  .zdi-postal { grid-template-columns: 1fr 1.15fr; align-items: center; padding: 7mm; border-width: 1.5pt; break-inside: avoid; }
+  .zdi-postal h1 { font-size: 25pt; }
+  .zdi-dia-cabecera { grid-template-columns: 1.18fr 1fr; color: #172f42; background: white; border-top: 1.5pt solid #19374e; break-inside: avoid; }
+  .zdi-dia-intro .zdi-rotulo { color: #9c3d2c; }
+  .zdi-dia-intro { padding: 4mm 2mm; }
+  .zdi-dia h2 { font-size: 21pt; }
+  .zdi-dia-foto img { max-height: 32mm; }
+  .zdi-parada-foto img { max-height: 25mm; }
+  .zdi-indice { display: none; }
+  .zdi-dia + .zdi-dia { break-before: page; }
+  .zdi-paradas { padding: 2mm; }
+  .zdi-parada { break-inside: avoid; }
+  .zdi-parada-contenido { padding-block: 3mm; }
+  .zdi-parada-contenido::before { background: white; }
 }
