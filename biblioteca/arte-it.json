@@ -170,5 +170,17 @@
       "historia"
     ],
     "fuente": "https://www.metmuseum.org/art/collection/search/336850"
+  },
+  {
+    "path": "pistrucci-minerva.jpg",
+    "titulo": "Busto de Minerva",
+    "autor": "Elena Pistrucci",
+    "id": 198631,
+    "refs": [],
+    "temas": [
+      "arte",
+      "historia"
+    ],
+    "fuente": "https://www.metmuseum.org/art/collection/search/198631"
   }
 ]

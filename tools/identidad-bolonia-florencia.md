@@ -15,9 +15,11 @@ Usar identificadores únicos formados por letras, números y guiones para pregun
 
 ## Integración con las preguntas y la agenda de la app
 
-`EDITORIAL.arteOpcion(paso, valor)` devuelve la ilustración para `duelo1/ambas`, `duelo2/ambas` y `noche/mezcla`. El render de las opciones la utiliza cuando la rama de contenido incluye esos valores. Admite tres opciones en rejilla y cuatro en filas. `EDITORIAL.planVisual(zona, plan)` asigna imágenes y obras sin repetir recursos entre los días y las paradas del viaje. Solo usa fotos del lugar o de la localidad indicada en los créditos. Si se agotan, muestra un grabado.
+`EDITORIAL.arteOpcion(paso, valor)` devuelve la ilustración para `duelo1/ambas`, `duelo2/ambas` y `noche/mezcla`. El render de las opciones la utiliza cuando la rama de contenido incluye esos valores. Admite tres opciones en rejilla y cuatro en filas. `EDITORIAL.planVisual(zona, plan)` asigna imágenes y obras sin repetir recursos entre los días y las paradas del viaje. Las fotos de localidad se reservan para la cabecera de cada día. En la tarjeta de una parada se muestra una imagen de la actividad concreta, una obra documentada que la represente o una ilustración del tipo de plan.
 
 La descarga aplica el diseño al resultado de `ITINERARIO.documento(texto)` e incrusta las imágenes para consultarlo fuera de línea. El contenido original, incluidos horarios, tarifas y destinos de sus enlaces, lo sigue construyendo `ITINERARIO.exportar`.
+
+En las preguntas de gustos, `EJEMPLOS_IT` selecciona imágenes que muestran el plan descrito, con grupos separados para mercado, cena, aperitivo, baile y descanso. La selección de destino no interviene en la elección visual. El nombre del lugar, el título de la pieza y la atribución se consultan en los créditos. El selector de destino y las fichas de actividades reales conservan su contexto geográfico.
 
 ## Referencias de la postal
 
