@@ -628,6 +628,22 @@
    "descripcion": "Plaza con bares y mucha gente joven, con ambiente de calle.",
    "maps": "https://www.google.com/maps/search/?api=1&query=Colonne+di+San+Lorenzo%2C+Mil%C3%A1n%2C+Italia",
    "fuente": "https://www.google.com/maps/search/?api=1&query=Colonne+di+San+Lorenzo%2C+Mil%C3%A1n%2C+Italia"
+  },
+  {
+   "zona": "The Club Milano (Corso Garibaldi)",
+   "base": "milan-centro",
+   "plan": "fiesta",
+   "descripcion": "Club en Brera con público joven e internacional, de referencia para estudiantes locales y Erasmus.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=The+Club+Milano%2C+Corso+Garibaldi+97%2C+Mil%C3%A1n%2C+Italia",
+   "fuente": "https://xceed.me/en/milano/club/the-club"
+  },
+  {
+   "zona": "Alcatraz (Via Valtellina)",
+   "base": "milan-centro",
+   "plan": "fiesta",
+   "descripcion": "Sala grande y más alternativa, con electrónica y ambiente hasta tarde; la red ESN la cita entre los sitios de noches internacionales.",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Alcatraz%2C+Via+Valtellina+25%2C+Mil%C3%A1n%2C+Italia",
+   "fuente": "https://milano-bicocca.esn.it/node/783"
   }
  ],
  "alojamiento": [
