@@ -6,7 +6,9 @@
     "author": "Alexandros Papadopoulos",
     "license": "CC BY 2.0",
     "license_url": "https://creativecommons.org/licenses/by/2.0/",
-    "edicion": "Encuadre adaptado"
+    "edicion": "Encuadre adaptado",
+    "lugar": "Bolonia",
+    "zona": "emilia-romana-gastronomica"
   },
   "bologna": {
     "path": "bologna.jpg",
@@ -326,7 +328,9 @@
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
     "license": "CC BY-SA 4.0",
     "edicion": "Tamaño y encuadre adaptados",
-    "encuadre": "50% 47%"
+    "encuadre": "50% 47%",
+    "lugar": "Bolonia",
+    "zona": "emilia-romana-gastronomica"
   },
   "plan-bargello": {
     "path": "planes-it/bargello.webp",
@@ -376,7 +380,9 @@
     "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
     "license": "CC BY-SA 3.0",
     "edicion": "Tamaño y encuadre adaptados",
-    "encuadre": "50% 64%"
+    "encuadre": "50% 64%",
+    "lugar": "Bolonia",
+    "zona": "emilia-romana-gastronomica"
   },
   "plan-pompeya": {
     "path": "planes-it/pompeya.webp",
@@ -844,5 +850,121 @@
     "license": "CC0 1.0",
     "edicion": "Tamaño y encuadre adaptados",
     "encuadre": "50% 63%"
+  },
+  "preferencia-bano": {
+    "path": "planes-it/preferencia-bano.jpg",
+    "alt": "Personas bañándose entre aguas turquesas en una cala siciliana",
+    "source": "https://www.pexels.com/photo/swimming-in-water-28245152/",
+    "author": "Bianca Mallia",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "52% 62%"
+  },
+  "preferencia-amanecer": {
+    "path": "planes-it/preferencia-amanecer.jpg",
+    "alt": "Cúpulas y tejados a la primera luz del amanecer",
+    "source": "https://www.pexels.com/photo/historic-domes-of-rome-at-sunrise-36369379/",
+    "author": "Valentina Bešker",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 54%"
+  },
+  "preferencia-paseo-barco": {
+    "path": "planes-it/preferencia-paseo-barco.jpg",
+    "alt": "Gente disfrutando de un paseo en barco junto a la costa",
+    "source": "https://www.pexels.com/photo/boats-on-the-water-15413329/",
+    "author": "Efrem Efre",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 57%"
+  },
+  "plan-cefalu": {
+    "path": "planes-it/plan-cefalu.jpg",
+    "alt": "Casco histórico y costa de Cefalù",
+    "source": "https://www.pexels.com/photo/view-of-the-cefalu-coast-sicily-italy-26737200/",
+    "author": "İrem Çilingir",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 55%",
+    "lugar": "Cefalù",
+    "zona": "sicilia"
+  },
+  "plan-quattro-canti-pretoria": {
+    "path": "planes-it/plan-quattro-canti-pretoria.jpg",
+    "alt": "Las fachadas barrocas del cruce de Quattro Canti en Palermo",
+    "source": "https://www.pexels.com/photo/quattro-canti-14213562/",
+    "author": "Inmaculada Peña",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 51%",
+    "lugar": "Palermo",
+    "zona": "sicilia"
+  },
+  "plan-santa-maria-novella": {
+    "path": "planes-it/plan-santa-maria-novella.jpg",
+    "alt": "Fachada de Santa Maria Novella en Florencia",
+    "source": "https://www.pexels.com/photo/basilica-of-santa-maria-novella-in-florence-39964940/",
+    "author": "Marek Jóźwik",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 49%",
+    "lugar": "Florencia",
+    "zona": "toscana"
+  },
+  "reserva-tren": {
+    "path": "planes-it/reserva-tren.jpg",
+    "alt": "Viajeros en el andén entre dos trenes en Italia",
+    "source": "https://www.pexels.com/photo/view-of-passenger-trains-at-the-station-on-both-sides-of-a-platform-17191791/",
+    "author": "giovanni",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 52%"
+  },
+  "reserva-vuelo": {
+    "path": "planes-it/reserva-vuelo.jpg",
+    "alt": "Avión de pasajeros en el aeropuerto de Orio al Serio",
+    "source": "https://www.pexels.com/photo/plane-on-an-airport-18856658/",
+    "author": "Alex Kalinin",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 55%"
+  },
+  "reserva-bus": {
+    "path": "planes-it/reserva-bus.jpg",
+    "alt": "Un autobús circula entre edificios históricos en Italia",
+    "source": "https://www.pexels.com/photo/bus-on-a-street-in-italy-18983631/",
+    "author": "Cosmin Gavris",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 63%"
+  },
+  "reserva-vuelo-ventana": {
+    "path": "planes-it/reserva-vuelo-ventana.jpg",
+    "alt": "El ala de un avión sobre las nubes, desde la ventanilla",
+    "source": "https://www.pexels.com/photo/view-of-the-clouds-from-an-airplane-window-7902922/",
+    "author": "Vlada Karpovich",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 49%"
+  },
+  "plan-pizza-sfogliatella": {
+    "path": "planes-it/plan-pizza-sfogliatella.jpg",
+    "alt": "Puesto de comida callejera con pizza en Nápoles",
+    "source": "https://www.pexels.com/photo/street-food-stall-selling-pizza-and-cuoppo-in-naples-36548399/",
+    "author": "Francesco Querente",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 55%"
   }
 }
