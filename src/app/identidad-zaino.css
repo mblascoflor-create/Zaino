@@ -1,0 +1,82 @@
+.zdi {
+  --azul: #19374e;
+  --azul-oscuro: #132d41;
+  --papel: #f9f0dd;
+  --papel-claro: #fffaf0;
+  --arcilla: #9c3d2c;
+  --verde: #405944;
+  --linea: #bfaa8b;
+  color: var(--azul-oscuro);
+  background: var(--papel);
+  font: normal 1rem/1.53 system-ui, sans-serif;
+  text-align: start;
+}
+.zdi *, .zdi *::before, .zdi *::after { box-sizing: border-box; }
+.zdi h1, .zdi h2, .zdi h3, .zdi p, .zdi figure { margin: 0; }
+.zdi h1, .zdi h2 { font-family: Georgia, serif; font-weight: 400; line-height: 1.06; }
+.zdi a { color: inherit; text-underline-offset: .2em; }
+.zdi :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.zdi-rotulo { font-size: .73rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+.zdi-sello {
+  display: inline-block;
+  color: inherit;
+  font: bold 1.62rem/1 Georgia, serif;
+  letter-spacing: -.075em;
+}
+.zdi-foto { min-width: 0; }
+.zdi-foto img { display: block; width: 100%; }
+.zdi-foto figcaption { padding: .35rem .65rem; font-size: .7rem; }
+.zdi-motivo svg { display: block; width: 2.45rem; height: auto; }
+.zdi-pregunta-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: .9rem clamp(.8rem, 3vw, 1.9rem);
+  background: var(--azul);
+  color: var(--papel-claro);
+}
+.zdi-progreso { display: grid; width: min(7.5rem, 44%); gap: .28rem; font-size: .72rem; }
+.zdi-progreso progress { display: block; width: 100%; height: .33rem; accent-color: #efb484; }
+.zdi-pregunta-marco { display: grid; grid-template-columns: 1.04fr 1fr; }
+.zdi-pregunta-foto { background: var(--azul); color: var(--papel-claro); }
+.zdi-pregunta-foto img { height: clamp(22rem, 43vw, 34rem); object-fit: cover; object-position: 50% 49%; }
+.zdi-pregunta-texto { display: grid; align-content: center; padding: clamp(1.05rem, 4vw, 2.9rem); }
+.zdi-pregunta-lugar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .55rem;
+  padding-bottom: .57rem;
+  border-bottom: 1px solid var(--linea);
+  color: var(--arcilla);
+}
+.zdi-pregunta h1 { margin: .55rem 0 .68rem; font-size: clamp(2.4rem, 6vw, 4.65rem); letter-spacing: -.045em; overflow-wrap: anywhere; }
+.zdi-pregunta-texto > p { max-width: 36ch; }
+.zdi-respuestas { min-width: 0; margin: 1.38rem 0 0; padding: 0; border: 0; }
+.zdi-respuestas legend { margin-bottom: .54rem; padding: 0; font-size: .84rem; font-weight: 700; }
+.zdi-respuesta {
+  display: inline-block;
+  position: relative;
+  margin: 0 .24rem .26rem 0;
+  font-size: .78rem;
+  font-weight: 690;
+  cursor: pointer;
+}
+.zdi-respuesta input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.zdi-respuesta > span {
+  display: flex;
+  align-items: center;
+  gap: .28rem;
+  min-height: 2.75rem;
+  padding: .2rem .48rem;
+  border: 1px solid var(--azul);
+}
+.zdi-respuesta svg { width: 1.1rem; height: 1.1rem; }
+.zdi-respuesta input:focus-visible + span { outline: 2px solid var(--azul); outline-offset: 2px; }
+.zdi-respuesta input:checked + span { color: var(--papel-claro); background: var(--azul); }
+@media (max-width: 650px) {
+  .zdi-pregunta-marco { grid-template-columns: 1fr; }
+  .zdi-pregunta-foto img { height: clamp(12.25rem, 54vw, 19rem); object-position: 50% 53%; }
+  .zdi-pregunta-texto { align-content: start; }
+}
