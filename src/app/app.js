@@ -287,7 +287,7 @@ function fotoZona(Z, eager){
 function fotoCiudad(id){
   var f=typeof FOTOS_IT!=='undefined' && FOTOS_IT[id];
   if(!f) return null;
-  return {src:typeof zainoDemoFotos!=='undefined'&&zainoDemoFotos[f.path] || 'fotos/'+f.path, alt:f.alt, encuadre:f.encuadre,
+  return {src:typeof zainoDemoFotos!=='undefined'&&zainoDemoFotos[f.path] || 'fotos/'+f.path, alt:f.alt, encuadre:f.encuadre, contexto:f.contexto,
     lugar:f.lugar, zona:f.zona,
     credito:'<a href="'+esc(f.source)+'" target="_blank" rel="noopener">'+esc(f.author)+'</a> · <a href="'+esc(f.license_url)+'" target="_blank" rel="noopener">'+esc(f.license)+'</a>'+(f.edicion?' · '+esc(f.edicion):'')};
 }
@@ -405,15 +405,24 @@ function vistaViajes(){
     wire(function(){ on('#b-crear','click',crearViaje); on('#b-unirse','click',function(){ hojaCodigo(); }); on('#b-home-cuenta','click',function(){ hojaCuenta(false); }); });
     return html;
   }
-  html += '<div class="row trips-heading"><h2 class="d">Mis viajes</h2><button class="btn sm ghost" id="b-unirse2">Unirme</button></div><div class="stack">';
+  html += '<div class="row trips-heading"><h2 class="d">Mis viajes</h2><button class="btn sm ghost" id="b-unirse2">Unirme</button></div><div class="stack viajes-grid">';
   L.forEach(function(v){
-    var Z = v.zona && zona(v.zona);
-    html += '<button class="card trip" data-open="'+esc(v.code)+'" style="'+(Z?'--zbg:'+Z.bg:'')+'"><div class="th">'+(Z?ART.vista(Z,false):'<svg viewBox="0 0 100 100" width="100%" height="100%"><rect width="100" height="100" fill="#EFC65B"/><text x="50" y="62" text-anchor="middle" font-size="44" font-weight="900" font-family="Arial">?</text></svg>')+'</div>'+
-      '<div class="bd"><span class="lab">'+(v.rol==='jefe'?'Lo organizas tú':'Vas con el grupo')+' · '+esc(v.code)+'</span><b>'+esc(v.titulo||'Viaje')+'</b><span class="muted" style="font-size:13px">'+esc(v.estado||'Abre el viaje para ver cómo va')+'</span></div></button>';
+    var Z=v.zona&&zona(v.zona), foto=Z&&fotoEditorialZona(Z);
+    html += '<article class="viaje-ficha"><button class="card trip" data-open="'+esc(v.code)+'" style="'+(Z?'--zbg:'+Z.bg:'')+'"><div class="th" aria-hidden="true">'+
+      (Z?ART.vista(Z,false):EDITORIAL.lamina('camino',null,'',v.code))+
+      (foto?'<img src="'+esc(foto.src)+'" alt="" loading="lazy" decoding="async"'+encuadreFoto(foto)+'>':'')+'</div>'+
+      '<div class="bd"><span class="lab">'+(v.rol==='jefe'?'Lo organizas tú':'Vas con el grupo')+' · '+esc(v.code)+'</span><b>'+esc(v.titulo||'Viaje')+'</b><span class="muted" style="font-size:13px">'+esc(v.estado||'Abre el viaje para ver cómo va')+'</span></div></button>'+
+      (foto?infoFoto(foto.alt,foto.credito):'')+'</article>';
   });
   html += '</div><button class="btn full" id="b-crear2" style="margin-top:16px">Crear otro viaje</button>'+enlaceGuia();
   if(db&&ZSTORE.modo==='supabase'&&!cuenta.correo) html += '<button class="lnk" id="b-guardar-cuenta">Vincular correo para recuperar estos viajes</button>';
-  wire(function(){ on('[data-open]','click',function(e,b){ abrirViaje(b.dataset.open); }); on('#b-crear2','click',crearViaje); on('#b-unirse2','click',function(){ hojaCodigo(); }); on('#b-guardar-cuenta','click',function(){ hojaCuenta(true); }); });
+  wire(function(){
+    $$('.viaje-ficha .th img').forEach(function(img){ alFallarImagen(img,function(){ img.remove(); }); });
+    on('[data-open]','click',function(e,b){ abrirViaje(b.dataset.open); });
+    on('#b-crear2','click',crearViaje);
+    on('#b-unirse2','click',function(){ hojaCodigo(); });
+    on('#b-guardar-cuenta','click',function(){ hojaCuenta(true); });
+  });
   return html;
 }
 // Enlace a la guía SEO (dist/organizar-viaje-en-grupo.html). Solo en la web publicada: la versión de prueba (artefacto) no tiene esa página.
@@ -504,13 +513,16 @@ function Flow(o){
     var list=L();
     if(idx>=list.length){ el.remove(); document.body.style.overflow=''; S.flow=false; o.onDone(ans); return; }
     var st=list[idx], total=list.length;
+    var vista=st.opts&&st.opts.some(function(op){ return !!temaPreferencia(st,op); });
     el.style.setProperty('--qbg', st.bg || o.bg || '#EFC65B');
     el.className='flow flow-identidad'+(st.id==='swipe'?' flow-planes':'');
     prepararEjemplos(list);
     void el.offsetWidth; el.classList.add('enter');
     el.innerHTML='<div class="hd"><button class="icb" id="fl-back" aria-label="Atrás" '+(hist.length?'':'disabled')+'>←</button><span class="who" title="'+esc(o.who||'')+'">'+esc(o.who||'')+'</span><button class="icb" id="fl-x" aria-label="Cerrar">×</button></div>'+
       '<div class="flow-progreso" role="status" aria-atomic="true"><span>Paso '+(idx+1)+' de '+total+'</span><progress aria-label="Progreso del cuestionario" value="'+(idx+1)+'" max="'+total+'"></progress></div>'+
-      '<div class="body" data-step="'+esc(st.id)+'">'+titulo(st)+(st.html?st.html(ans):'')+'</div>'+(st.ft===false?'':'<div class="ft">'+(st.skip?'<button class="btn ghost" id="fl-skip">'+esc(st.skip)+'</button>':'')+(st.cta!==null?'<button class="btn ink" id="fl-ok">'+esc(st.cta||'Seguir')+'</button>':'')+'</div>');
+      '<div class="body" data-step="'+esc(st.id)+'"><div class="flow-enunciado">'+titulo(st)+
+      (vista?'<figure class="flow-vista" aria-hidden="true"><div class="flow-vista-arte"></div><figcaption></figcaption></figure>':'')+
+      '</div><div class="flow-contenido">'+(st.html?st.html(ans):'')+'</div></div>'+(st.ft===false?'':'<div class="ft">'+(st.skip?'<button class="btn ghost" id="fl-skip">'+esc(st.skip)+'</button>':'')+(st.cta!==null?'<button class="btn ink" id="fl-ok">'+esc(st.cta||'Seguir')+'</button>':'')+'</div>');
     $('#fl-x',el).addEventListener('click', function(){ if(o.confirmClose){ if(!el.querySelector('.cfx')){ var b=document.createElement('div'); b.className='note cfx'; b.style.cssText='background:#FBF4E6;color:#30231F;margin-top:8px'; b.innerHTML='Tus respuestas se guardan en este móvil. <button class="lnk" id="fl-x2">Salir</button>'; $('.body',el).prepend(b); $('#fl-x2',el).addEventListener('click',cerrar); } } else cerrar(); });
     $('#fl-back',el).addEventListener('click', back);
     var ok=$('#fl-ok',el), sk=$('#fl-skip',el);
@@ -519,11 +531,28 @@ function Flow(o){
     if(ok) ok.addEventListener('click', function(){ if(st.before && st.before(ans, el)===false) return; if(!valido()) return; next(); });
     if(sk) sk.addEventListener('click', function(){ if(st.onSkip) st.onSkip(ans); next(); });
     if(st.wire) st.wire(el, ans, {next:next, refresh:refresh, rerender:show, paso:st, save:function(){ if(o.onStep) o.onStep(ans, idx); }});
+    if(vista) vistaPregunta(el);
     refresh();
     var body=$('.body',el); body.scrollTop=0;
   }
   show();
   return {el:el, close:cerrar};
+}
+function vistaPregunta(el){
+  var panel=$('.flow-vista',el), opciones=$('.opciones-preferencia',el);
+  if(!opciones) return;
+  var actual;
+  function mostrar(boton){
+    if(!boton||actual===boton) return;
+    actual=boton;
+    var arte=$('.il',boton).cloneNode(true), img=$('img',arte);
+    $('.flow-vista-arte',panel).replaceChildren(arte);
+    $('figcaption',panel).textContent=$('.tx',boton).textContent;
+    if(img){ img.loading='lazy'; alFallarImagen(img,function(){ img.remove(); }); }
+  }
+  mostrar($('.opt.on',opciones)||$('.opt:has(img)',opciones)||$('.opt',opciones));
+  opciones.addEventListener('focusin',function(e){ mostrar(e.target.closest('.opt')); });
+  opciones.addEventListener('pointerover',function(e){ if(e.pointerType==='mouse') mostrar(e.target.closest('.opt')); });
 }
 function titulo(st){
   if(!st.t) return '';
@@ -957,15 +986,20 @@ var ETQ_DUR = {'1h':'Una hora', '2h':'Un par de horas', medio_dia:'Medio día', 
 // Se calcula con el mazo completo para conservar la foto al retroceder o reabrir el cuestionario.
 function fotosMazo(deck, Z, vistas, obrasVistas){
   var usadas=new Set(vistas), obras=new Set(obrasVistas);
-  return deck.map(function(x){
-    var zz=Z||x._z, ciudad=EDITORIAL.ciudadDe(x.donde);
-    var foto=EDITORIAL.tomaExacta(fotoExactaPlan(x,zz.id),usadas);
-    var motivo=ILUS.motivo(x), tipo=ILUS.tema(x);
+  var exactas=deck.map(function(x){ return fotoExactaPlan(x,(Z||x._z).id); });
+  var reservadas=new Set(exactas.filter(Boolean).map(function(f){ return f.src; }));
+  // Las fotos de preguntas anteriores son ejemplos. La foto del lugar real tiene prioridad en su ficha.
+  reservadas.forEach(function(src){ usadas.delete(src); });
+  return deck.map(function(x,i){
+    var zz=Z||x._z, ciudad=EDITORIAL.ciudadDe(x.donde), tipo=ILUS.tema(x);
+    var foto=EDITORIAL.tomaExacta(exactas[i],usadas);
+    var paseo=x.tipo==='postal'||(x.tipo==='cultura'&&/casco|centro hist[oó]rico|barrio|callej|paseo|plaza/i.test(x.nombre));
+    if(!foto&&paseo) foto=EDITORIAL.fotoLocal(x.donde,ciudad,zz,usadas,reservadas);
     return {foto:foto,tipo:tipo,cuadro:EDITORIAL.archivo(x.id,ciudad,zz.id,tipo,obras),
-      grabado:EDITORIAL.lamina(tipo,motivo,x.donde,x.id)};
+      grabado:EDITORIAL.lamina(tipo,ILUS.motivo(x),x.donde,x.id)};
   });
 }
-function iconoVoto(trazo){
+function iconoTrazo(trazo){
   return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+trazo+'"/></svg>';
 }
 function swipeDeck(el, deck, a, F, Z){
@@ -990,8 +1024,10 @@ function swipeDeck(el, deck, a, F, Z){
   function card(x, visual){
     var zz=Z||x._z, media=visual.foto, cuadro=visual.cuadro;
     var creditos=(media?'<li>'+esc(media.alt)+' · '+media.credito+'</li>':'')+creditoCuadro(cuadro);
+    var contexto=media&&media.contexto;
     return '<article class="sw"><figure class="sw-media"><div class="top-il"><div class="sw-landscape">'+visual.grabado+'</div>'+
-      (media?'<img class="sw-photo" src="'+esc(media.src)+'" alt="'+esc(media.alt)+'" decoding="async" draggable="false"'+encuadreFoto(media)+'>':'')+'</div>'+
+      (media?'<img class="sw-photo" src="'+esc(media.src)+'" alt="'+esc(media.alt)+'" decoding="async" draggable="false"'+encuadreFoto(media)+'>':'')+
+      (contexto?'<span class="sw-contexto">'+esc(contexto)+'</span>':'')+'</div>'+
       '</figure>'+
       '<span class="stamp st-l">ME GUSTA</span><span class="stamp st-r">PASO</span><span class="stamp st-s">IMPRESCINDIBLE</span>'+
       '<div class="in"><div class="sw-meta">'+ILUS.sello(visual.tipo)+'<span>'+esc(x.donde||zz.corto)+'</span>'+
@@ -1003,9 +1039,9 @@ function swipeDeck(el, deck, a, F, Z){
   function show(){
     if(i>=deck.length){ F.next(); return; }
     host.innerHTML = '<div class="deck">'+card(deck[i],fotos[i])+'</div><div class="sw-controles"><div class="swb" role="group" aria-label="Tu valoración">'+
-      '<button type="button" id="sw-no">'+iconoVoto('M5 12h14')+' Paso</button>'+
-      '<button type="button" id="sw-si">'+iconoVoto('m5 12 4 4 10-10')+' Me gusta</button>'+
-      '<button type="button" id="sw-si2">'+iconoVoto('m12 4 2.5 5.5L20 12l-5.5 2.5L12 20l-2.5-5.5L4 12l5.5-2.5L12 4Z')+' Imprescindible</button></div>'+
+      '<button type="button" id="sw-no">'+iconoTrazo('M5 12h14')+' Paso</button>'+
+      '<button type="button" id="sw-si">'+iconoTrazo('m5 12 4 4 10-10')+' Me gusta</button>'+
+      '<button type="button" id="sw-si2">'+iconoTrazo('m12 4 2.5 5.5L20 12l-5.5 2.5L12 20l-2.5-5.5L4 12l5.5-2.5L12 4Z')+' Imprescindible</button></div>'+
       '<p class="sw-tools"><span class="cap" role="status">Plan '+(i+1)+' de '+deck.length+'</span>'+
       (i>0&&votes[ids[i-1]]?'<button type="button" class="lnk" id="sw-deshacer">Deshacer</button>':'')+
       '</p></div>';
@@ -1234,7 +1270,7 @@ function seccionPropuestas(t, me, soyJefe){
   h += '<details class="card"><summary><b>Cómo se decide el destino</b></summary><ul class="lst" style="margin-top:8px"><li>La opinión de cada persona pesa igual: nadie manda más que otro.</li><li>Lo que marcáis como «imprescindible» cuenta el doble que un «me gusta».</li><li>Lo que alguien marca como innegociable descarta los destinos que casi no lo tienen.</li><li>El porcentaje de cada persona dice cuánto encaja el destino con lo que pidió; el primero es el que mejor reparte, no el que más gusta a la mayoría.</li></ul></details>';
   if(bloques.length) h += '<div class="card"><div class="lab">Cómo es vuestro grupo</div><ul class="lst">'+bloques.join('')+'</ul></div>';
   if(!res.propuestas.length) h += '<div class="card note"><b>Ningún destino cumple todo lo que habéis marcado.</b><p style="margin:6px 0 0">Mirad abajo por qué se descartan. Lo más habitual: un presupuesto máximo muy bajo o algo marcado como innegociable.</p></div>';
-  res.propuestas.forEach(function(p){ h += fichaPropuesta(t, p, res, me, soyJefe); });
+  if(res.propuestas.length) h += '<div class="propuestas-grid">'+res.propuestas.map(function(p){ return fichaPropuesta(t,p,res,me,soyJefe); }).join('')+'</div>';
   if((res.descartados||[]).length && (t.destinos||[]).length!==1) h += '<details class="card"><summary><b>Descartados y por qué</b></summary><ul class="lst" style="margin-top:8px">'+res.descartados.map(function(d){ var z=zona(d.zona); return z?'<li><b>'+esc(z.corto)+'</b>: '+esc((d.motivos||[]).join('; '))+'</li>':''; }).join('')+'</ul></details>';
   if(soyJefe) h += '<div class="card stack"><div class="lab">Varias ciudades</div><p style="margin:0;font-size:14px">¿Preferís recorrer dos o tres ciudades en tren, como Bolonia y Florencia? Armad la ruta y el plan se reparte entre ellas.</p><button class="btn ghost" id="b-ruta" type="button">Armar una ruta con varias ciudades</button></div>';
   if(res.sinComprobarPresupuesto) h += '<p class="muted" style="font-size:12px;margin:0">En algún destino no tenemos datos de alojamiento, así que no hemos podido comprobar el presupuesto máximo. Revisadlo antes de reservar.</p>';
@@ -1552,15 +1588,21 @@ function subDias(t, Z, A){
     if(siguiente>=0){
       var proximo=d.slots[siguiente], cron=cr.slots[siguiente], act=porId[proximo.ref];
       var comoLlegar=act&&act.maps || proximo.maps || cron.tramo&&cron.tramo.maps;
-      h += '<div class="agenda-proximo"><div class="agenda-vistazo"><div><div class="lab">Siguiente en la agenda · '+esc(cron.hora)+'</div><strong>'+esc(proximo.nombre)+'</strong></div></div>'+
+      h += '<div class="agenda-proximo"><div class="agenda-vistazo">'+miniaturaAgenda(cuaderno.slots.get(proximo))+'<div><div class="lab">Siguiente en la agenda · '+esc(cron.hora)+'</div><strong>'+esc(proximo.nombre)+'</strong></div></div>'+
         (comoLlegar?'<a class="ext map" target="_blank" rel="noopener" href="'+esc(comoLlegar)+'">Cómo llegar</a>':'')+'</div>';
     }
-    var bloqueAnterior;
+    var bloqueAnterior, iconos={
+      Desplazamientos:'M6 4h12v13H6z M6 9h12 M9 13h.1m5.9 0h.1 M6 21l3-4m6 0 3 4',
+      'Mañana':'M3 17h18 M6 17a6 6 0 1 1 12 0 M12 2v3 M4 8l2 2m12 0 2-2',
+      Tarde:'M12 5v-2m0 18v-2 M5 12H3m18 0h-2 M7 7 5 5m14 14-2-2M7 17l-2 2M19 5l-2 2 M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8',
+      Noche:'M20 15.5A8 8 0 0 1 8.5 4 8 8 0 1 0 20 15.5Z M17 4v5m-2.5-2.5h5'
+    };
+    h += '<div class="agenda-paradas">';
     d.slots.forEach(function(s, si){
       var bloque=s.k==='llegada'||s.k==='traslado'||s.k==='vuelta'?'Desplazamientos':
         ((s.momento==='noche'&&!s.antes)||s.momento==='cena'?'Noche':
           (s.antes||['comida','tarde','merienda'].includes(s.momento)?'Tarde':'Mañana'));
-      if(bloque!==bloqueAnterior) h += '<h3 class="agenda-periodo">'+bloque+'</h3>';
+      if(bloque!==bloqueAnterior) h += (bloqueAnterior?'</section>':'')+'<section class="agenda-bloque"><h3 class="agenda-periodo"><span aria-hidden="true">'+iconoTrazo(iconos[bloque])+'</span>'+bloque+'</h3>';
       bloqueAnterior=bloque;
       var a = s.ref && porId[s.ref], o = cr.slots[si] || {};
       if(o.tramo) h += '<div class="tramo">'+tramoTxt(o.tramo)+'</div>';
@@ -1618,6 +1660,7 @@ function subDias(t, Z, A){
       if(s.por_que) h += '<span class="why'+(s.de?' de':'')+'">'+(s.de?'<span class="av xs">'+esc(inicial(s.de))+'</span>':'')+esc(s.por_que)+'</span>';
       h += '</div></details></div>';
     });
+    h += (bloqueAnterior?'</section>':'')+'</div>';
     if(cr.regreso) h += '<div class="tramo">Vuelta al alojamiento: ≈ '+kmTxt(cr.regreso.km)+' km · <a target="_blank" rel="noopener" href="'+esc(cr.regreso.maps)+'">ver ruta</a></div>';
     h += '<div class="agenda-actions"><button class="btn xs ghost" data-anadir="'+di+'">+ Añadir un plan</button></div>';
     var comodines=ENG.alternativas(Z,A,plan,{momento:'tarde'},d.base||plan.base,null,function(a){
