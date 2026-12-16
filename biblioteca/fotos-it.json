@@ -1182,5 +1182,27 @@
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
     "edicion": "Tamaño y encuadre adaptados",
     "encuadre": "50% 47%"
+  },
+  "postal-torre-asinelli": {
+    "path": "planes-it/postal-torre-asinelli.jpg",
+    "alt": "Las Dos Torres de Bolonia desde Piazza di Porta Ravegnana",
+    "source": "https://www.pexels.com/photo/historic-two-towers-of-bologna-italy-29481123/",
+    "author": "Ivan Dražić",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 33%"
+  },
+  "postal-palermo": {
+    "path": "planes-it/postal-palermo.jpg",
+    "alt": "Cúpula de la catedral entre los tejados de Palermo",
+    "source": "https://www.pexels.com/photo/dome-of-palermo-cathedral-over-buildings-in-city-18495421/",
+    "author": "Efrem Efre",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 48%",
+    "lugar": "Palermo",
+    "zona": "sicilia"
   }
 }
