@@ -978,5 +978,231 @@
     "encuadre": "50% 52%",
     "lugar": "Cefalù",
     "zona": "sicilia"
+  },
+  "plan-clase-pasta": {
+    "path": "planes-it/plan-clase-pasta.jpg",
+    "alt": "Dos cocineros preparan pasta fresca en una cocina boloñesa",
+    "source": "https://www.pexels.com/photo/italian-chefs-preparing-pasta-in-bologna-restaurant-36770275/",
+    "author": "Carlos André Viana",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 62%",
+    "contexto": "Elaboración de pasta en Bolonia"
+  },
+  "plan-mondello": {
+    "path": "planes-it/plan-mondello.jpg",
+    "alt": "Playa de Mondello con sus montañas al fondo",
+    "source": "https://www.pexels.com/photo/sunny-beach-at-mondello-with-mountain-view-36532228/",
+    "author": "Mariam Sukiasyan",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 55%"
+  },
+  "plan-procida-corricella": {
+    "path": "planes-it/plan-procida-corricella.jpg",
+    "alt": "Barcas y casas de colores en Marina Corricella, Procida",
+    "source": "https://www.pexels.com/photo/picturesque-view-of-procida-harbor-in-italy-29186114/",
+    "author": "Ciro Palomba",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 54%"
+  },
+  "plan-san-marco-ducal": {
+    "path": "planes-it/plan-san-marco-ducal.jpg",
+    "alt": "Palacio Ducal y plaza de San Marco, Venecia",
+    "source": "https://www.pexels.com/photo/view-of-piazza-san-marco-and-doges-palace-in-venice-italy-17219947/",
+    "author": "Helena Jankovičová Kováčová",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "52% 56%"
+  },
+  "plan-san-pedro": {
+    "path": "planes-it/plan-san-pedro.jpg",
+    "alt": "Basílica de San Pedro desde la Via della Conciliazione",
+    "source": "https://www.pexels.com/photo/photo-of-saint-peter-s-square-with-view-of-the-basilica-6220448/",
+    "author": "Tom D’Arby",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 45%"
+  },
+  "plan-trevi-panteon": {
+    "path": "planes-it/plan-trevi-panteon.jpg",
+    "alt": "Esculturas barrocas y agua de la Fontana de Trevi, Roma",
+    "source": "https://www.pexels.com/photo/iconic-trevi-fountain-in-rome-italy-at-daytime-29319313/",
+    "author": "Alina Rossoshanska",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 47%"
+  },
+  "plan-quartieri-spagnoli": {
+    "path": "planes-it/plan-quartieri-spagnoli.jpg",
+    "alt": "Calle con banderas y ropa tendida en los Quartieri Spagnoli de Nápoles",
+    "source": "https://www.pexels.com/photo/flags-over-street-in-town-17320765/",
+    "author": "Consuelo Borroni",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "48% 58%"
+  },
+  "plan-cafe-historico-florencia": {
+    "path": "planes-it/plan-cafe-historico-florencia.jpg",
+    "alt": "Terraza de un café en una calle histórica de Florencia",
+    "source": "https://www.pexels.com/photo/elegant-street-cafe-scene-in-florence-italy-36770267/",
+    "author": "Carlos André Viana",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 62%",
+    "contexto": "Café en Florencia"
+  },
+  "plan-monreale": {
+    "path": "planes-it/plan-monreale.jpg",
+    "alt": "Mosaicos e interior de la catedral de Monreale, Sicilia",
+    "source": "https://www.pexels.com/photo/interior-of-the-monreale-cathedral-monreale-sicily-italy-17056515/",
+    "author": "Andrea Mosti",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 49%"
+  },
+  "plan-zamboni-universidad": {
+    "path": "planes-it/plan-zamboni-universidad.jpg",
+    "alt": "Pórtico de San Giacomo en Via Zamboni, en el barrio universitario de Bolonia",
+    "source": "https://commons.wikimedia.org/wiki/File:Via_Zamboni_Bologna.jpg",
+    "author": "Maretta Angelini",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 59%"
+  },
+  "plan-osterie-bolonia": {
+    "path": "planes-it/plan-osterie-bolonia.jpg",
+    "alt": "Tagliatelle al ragù en la Trattoria Tony, Bolonia",
+    "source": "https://commons.wikimedia.org/wiki/File:Tagliatelle_al_rag%C3%B9_Trattoria_Tony.jpg",
+    "author": "Alex Sirac",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 56%",
+    "contexto": "Tagliatelle al ragù en Bolonia"
+  },
+  "plan-isola-bella": {
+    "path": "planes-it/plan-isola-bella.jpg",
+    "alt": "Isola Bella y su lengua de arena en Taormina",
+    "source": "https://www.pexels.com/photo/aerial-view-of-isola-bella-island-in-taormina-sicily-37105275/",
+    "author": "Alejandro De Roa",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "52% 56%"
+  },
+  "plan-egadi": {
+    "path": "planes-it/plan-egadi.jpg",
+    "alt": "Barcas y casas del puerto de Favignana",
+    "source": "https://www.pexels.com/photo/boats-in-a-harbor-in-italy-19070812/",
+    "author": "Christian Iso",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 56%"
+  },
+  "plan-san-fruttuoso": {
+    "path": "planes-it/plan-san-fruttuoso.jpg",
+    "alt": "Cala de San Fruttuoso en la costa de Liguria",
+    "source": "https://www.pexels.com/it-it/foto/serena-vista-sulla-spiaggia-di-san-fruttuoso-liguria-36749057/",
+    "author": "Kateryna Tartachna",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 55%"
+  },
+  "plan-normanni-palatina": {
+    "path": "planes-it/plan-normanni-palatina.jpg",
+    "alt": "Mosaicos y arcos en la Capilla Palatina de Palermo",
+    "source": "https://www.pexels.com/photo/arches-inside-the-cappella-palatina-chapel-9523803/",
+    "author": "Riccardo De Marco",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "51% 49%"
+  },
+  "plan-etna": {
+    "path": "planes-it/plan-etna.jpg",
+    "alt": "Senderistas entre el terreno volcánico del Etna",
+    "source": "https://www.pexels.com/photo/hiking-adventure-on-mount-etna-sicily-38466372/",
+    "author": "Der_ Hördt",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 54%"
+  },
+  "plan-ruta-focaccia": {
+    "path": "planes-it/plan-ruta-focaccia.jpg",
+    "alt": "Focaccia y café en una mesa de Génova",
+    "source": "https://www.pexels.com/photo/authentic-italian-breakfast-at-genoa-cafe-35672320/",
+    "author": "Jasmin kaemmerer",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 55%",
+    "contexto": "Focaccia en Génova"
+  },
+  "plan-mann": {
+    "path": "planes-it/plan-mann.jpg",
+    "alt": "Escultura romana expuesta en el Museo Arqueológico de Nápoles",
+    "source": "https://www.pexels.com/photo/ancient-roman-statue-in-red-background-museum-setting-36899688/",
+    "author": "Burcu Elmas",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 43%"
+  },
+  "plan-pignasecca": {
+    "path": "planes-it/plan-pignasecca.jpg",
+    "alt": "Puestos del mercado de la Pignasecca, Nápoles",
+    "source": "https://commons.wikimedia.org/wiki/File:Pignasecca_market%2C_Naples_20230622_02.jpg",
+    "author": "Argo Navis",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 56%"
+  },
+  "plan-palazzi-rolli": {
+    "path": "planes-it/plan-palazzi-rolli.jpg",
+    "alt": "Fachadas de los palacios de la Via Garibaldi, Génova",
+    "source": "https://commons.wikimedia.org/wiki/File:Via_Garibaldi_Genova.JPG",
+    "author": "Superchilum",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 47%"
+  },
+  "postal-torre-asinelli": {
+    "path": "planes-it/postal-torre-asinelli.jpg",
+    "alt": "Las Dos Torres de Bolonia desde Piazza di Porta Ravegnana",
+    "source": "https://www.pexels.com/photo/historic-two-towers-of-bologna-italy-29481123/",
+    "author": "Ivan Dražić",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 33%"
+  },
+  "postal-palermo": {
+    "path": "planes-it/postal-palermo.jpg",
+    "alt": "Cúpula de la catedral entre los tejados de Palermo",
+    "source": "https://www.pexels.com/photo/dome-of-palermo-cathedral-over-buildings-in-city-18495421/",
+    "author": "Efrem Efre",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 48%",
+    "lugar": "Palermo",
+    "zona": "sicilia"
   }
 }
