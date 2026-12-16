@@ -1967,9 +1967,27 @@ function hojaGestionGrupo(t){
 }
 
 /* ---------- TARJETA para stories ---------- */
+function especificacionPostal(t,Z,modo){
+  var plan=t.plan, spec=ENG.postalSpec(plan,Z,modo,t,null);
+  if(modo!=='momentos') return spec;
+  var noches=plan.dias.flatMap(function(d){
+    return d.slots.map(function(s){
+      var foto=EDITORIAL.fotoNocheLocal(Z,plan,d,s);
+      if(!fotoParaPostal(foto)) return null;
+      return {dia:d.n,nombre:EDITORIAL.nombreParada(s),lugar:foto.lugar,foto:foto,destacada:s.por_que==='La noche grande del viaje'};
+    }).filter(Boolean);
+  });
+  var noche=noches.find(function(m){ return m.destacada; })||noches[0];
+  if(!noche) return spec;
+  var indice=spec.momentos.findIndex(function(m){ return m.dia===noche.dia; });
+  if(spec.momentos.length<3) spec.momentos.push(noche);
+  else if(indice>=0) spec.momentos[indice]=noche;
+  spec.momentos.sort(function(a,b){ return a.dia-b.dia; });
+  return spec;
+}
 function subTarjeta(t, Z, A){
   var modo=S.postalModo==='momentos'?'momentos':'portada';
-  var spec=ENG.postalSpec(t.plan,Z,modo,t,null), destino=spec.destino;
+  var spec=especificacionPostal(t,Z,modo), destino=spec.destino;
   return '<section class="taller-postal postal-estudio"><header class="postal-intro"><h2 class="d">Postales del viaje</h2>'+
     '<div class="postal-formatos" role="group" aria-label="Formato de la postal">'+
     [['portada','Portada','El destino y las fechas'],['momentos','Tres momentos','Una selección del itinerario']].map(function(x){
@@ -2032,19 +2050,20 @@ function cargarPieza(pieza){
 }
 function fotoParaPostal(foto){
   if(!foto) return null;
-  var cc0=/^https:\/\/creativecommons\.org\/publicdomain\/zero\/1\.0\/?$/.test(foto.licencia||'');
+  var cc0=/^https:\/\/creativecommons\.org\/publicdomain\/zero\/1\.0(?:\/(?:deed\.[a-z-]+)?)?$/i.test(foto.licencia||'');
   var pexels=foto.licencia==='https://www.pexels.com/license/';
   // El PNG conserva solamente fotos que permiten reutilización sin un enlace adjunto.
   if(!cc0&&!pexels) return null;
-  return {src:foto.src,credito:foto.autor+' · '+(cc0?'Wikimedia Commons / CC0':'Pexels'),encuadre:foto.encuadre};
+  return {src:foto.src,credito:foto.autor+' · '+(cc0?'Wikimedia Commons / CC0':'Pexels'),encuadre:foto.encuadre,contexto:foto.contexto};
 }
 async function mediosPostal(Z, plan, spec){
   var obraIds=new Set(), fotosUsadas=new Set(), ciudades=destinosVisual(plan,Z);
   var porId=new Map(Z.actividades.map(function(a){ return [a.id,a]; }));
+  var cuaderno=EDITORIAL.planVisual(Z,plan);
   var fichas=spec.momentos.map(function(m){
     var d=plan.dias.find(function(dia){ return dia.n===m.dia; });
     var s=d&&d.slots.find(function(o){ return o.k==='act'&&ENG._corto(o.nombre)===m.nombre; });
-    return {momento:m,actividad:s&&porId.get(s.ref)};
+    return {momento:m,actividad:s&&porId.get(s.ref),visual:cuaderno.slots.get(s),zona:d&&d.zona||Z.id};
   });
   function tomar(fotos){
     var foto=fotos.map(fotoParaPostal).find(function(f){ return f&&!fotosUsadas.has(f.src); });
@@ -2052,10 +2071,14 @@ async function mediosPostal(Z, plan, spec){
     return foto||null;
   }
   var fotosMomentos=fichas.map(function(f){
-    return f.actividad?tomar([fotoCiudad('postal-'+f.actividad.id),fotoExactaPlan(f.actividad,Z.id)]):null;
+    var a=f.actividad;
+    return tomar([f.momento.foto,a&&fotoCiudad('postal-'+a.id),a&&fotoExactaPlan(a,f.zona),f.visual&&f.visual.foto]);
   });
   var fotosItinerario=plan.dias.flatMap(function(d){
-    return d.slots.map(function(s){ var a=porId.get(s.ref); return a&&fotoExactaPlan(a,Z.id); });
+    return d.slots.map(function(s){
+      var foto=cuaderno.slots.get(s).foto;
+      return foto&&!foto.referencia&&s.k!=='comida'?foto:null;
+    });
   });
   var lugares=new Set(ciudades.map(function(id){ return ENG.norm((CIUDADES_IT[id]||{}).nombre||''); }));
   plan.dias.forEach(function(d){
@@ -2063,29 +2086,34 @@ async function mediosPostal(Z, plan, spec){
     d.slots.forEach(function(s){ var a=porId.get(s.ref); if(a&&a.donde) lugares.add(ENG.norm(a.donde)); });
   });
   var vistas=fotosEditorialesZona(Z).filter(function(f){ return f.lugar&&lugares.has(ENG.norm(f.lugar)); });
-  var fotoPortada=tomar(ciudades.flatMap(function(id){ return [fotoCiudad('postal-'+id),fotoCiudad(id)]; }).concat(fotosItinerario,vistas));
-  var ciudadArte=ciudades[ciudades.length-1]||EDITORIAL.ciudadDe(((Z.bases||[]).find(function(b){ return b.id===plan.base; })||{}).nombre);
+  var base=(Z.bases||[]).find(function(b){ return b.id===plan.base; });
+  var nombreBase=base&&base.nombre.split('(')[0].trim();
+  var fotosBase=nombreBase&&!EDITORIAL.ciudadDe(nombreBase)?
+    fotosItinerario.filter(function(f){ return f&&f.lugar&&ENG.norm(nombreBase).replace(/^isla de /,'')===ENG.norm(f.lugar); }):[];
+  var fotoBase=base&&fotoCiudad('postal-'+base.id);
+  var fotoPortada=tomar([fotoBase].concat(fotosBase,ciudades.flatMap(function(id){ return [fotoCiudad('postal-'+id),fotoCiudad(id)]; }),fotosItinerario,vistas));
+  var ciudadArte=ciudades[ciudades.length-1]||EDITORIAL.ciudadDe(nombreBase);
   var obra=EDITORIAL.archivo(null,ciudadArte,Z.id,'arte',obraIds);
   var motivoLocal=plan.dias.flatMap(function(d){ return d.slots; }).map(function(s){ var a=porId.get(s.ref); return a&&ILUS.motivo(a); }).find(Boolean);
   var ilustracion=EDITORIAL.esBoloniaFlorencia(ciudades)?ARTE_BOLONIA_FLORENCIA:(motivoLocal?ILUS.lugar(motivoLocal):ILUS.grabado('camino'));
   var [img,cuadro,grabado,momentos]=await Promise.all([
     cargarPieza(fotoPortada),cargarPieza(obra),cargarGrabado(ilustracion),
     Promise.all(fichas.map(async function(f,i){
-      var a=f.actividad, tipo=a?ILUS.tema(a):'camino', motivo=a&&ILUS.motivo(a);
+      var a=f.actividad, tipo=f.momento.foto?'noche':(a?ILUS.tema(a):'camino'), motivo=a&&ILUS.motivo(a);
       var foto=fotosMomentos[i], img=await cargarPieza(foto);
-      if(img) return {img:img,credito:foto.credito,encuadre:foto.encuadre};
+      if(img) return {img:img,credito:foto.credito,encuadre:foto.encuadre,contexto:foto.contexto};
       var arte=a&&EDITORIAL.archivo(a.id,EDITORIAL.ciudadDe(a.donde),Z.id,tipo,obraIds);
       var local=await cargarPieza(arte);
       if(local) return {img:local,credito:arte.autor+' · The Met / CC0',obra:true};
       return {img:await cargarGrabado(motivo?ILUS.lugar(motivo):ILUS.grabado(tipo))};
     }))
   ]);
-  return {foto:img&&{img:img,credito:fotoPortada.credito,encuadre:fotoPortada.encuadre},
+  return {foto:img&&{img:img,credito:fotoPortada.credito,encuadre:fotoPortada.encuadre,contexto:fotoPortada.contexto},
     obra:cuadro&&{img:cuadro,credito:obra.autor+' · The Met / CC0',titulo:obra.titulo,obra:true},
     grabado:{img:grabado,obra:true},momentos:momentos};
 }
 async function dibujarTarjeta(cv, Z, t, modo){
-  var plan=t.plan, spec=ENG.postalSpec(plan,Z,modo,t,null);
+  var plan=t.plan, spec=especificacionPostal(t,Z,modo);
   var [media,marcaImg]=await Promise.all([mediosPostal(Z,plan,spec),cargarGrabado(MARCA.simbolo()),cargarFuentes()]);
   var ctx=cv.getContext('2d'), papel='#f8eedb', claro='#fff9ed', tinta='#19374e', arcilla='#8c402e', cobre='#f0bd95';
   var serif='Georgia, serif', mono='"IBM Plex Mono", monospace', x=74, ancho=932;
@@ -2138,7 +2166,7 @@ async function dibujarTarjeta(cv, Z, t, modo){
   var principal=media.foto||media.obra||media.grabado;
   var alto=hayMomentos?385:855;
   pieza(principal,x,474,ancho,alto);
-  if(principal.credito) texto(principal.credito,x,474+alto+31,21,mono,tinta,hayMomentos?ancho:530,600);
+  if(principal.credito) texto([principal.contexto,principal.credito].filter(Boolean).join(' · '),x,474+alto+31,21,mono,tinta,hayMomentos?ancho:530,600);
   if(hayMomentos){
     if(media.foto&&media.obra){
       bloque(claro,768,594,224,247);
@@ -2151,6 +2179,7 @@ async function dibujarTarjeta(cv, Z, t, modo){
       raya('#c8ad8d',x,y-22,ancho);
       pieza(arte,x,y,298,180);
       if(arte.credito) texto(arte.credito,x,y+208,18,mono,tinta,304);
+      if(arte.contexto) texto(arte.contexto,x,y+234,18,mono,tinta,304);
       texto('DÍA '+m.dia+(m.lugar?' · '+m.lugar.toUpperCase():''),x+332,y+35,23,mono,arcilla,ancho-332,600);
       parrafo(m.nombre,x+332,y+94,48,ancho-332,2,tinta);
     });

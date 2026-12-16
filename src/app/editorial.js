@@ -33,15 +33,55 @@ function crearEditorial({fotoCiudad,fotosEditorialesZona,fotoExactaPlan,destinos
   }
   function fotoLocal(lugar, ciudad, Z, usadas, reservadas){
     var id=ciudad || ciudadDe(lugar);
-    var nombre=ENG.norm(lugar || (CIUDADES_IT[id]||{}).nombre||'');
+    var nombreCiudad=CIUDADES_IT[id]&&CIUDADES_IT[id].nombre;
+    var nombre=nombreSitio(nombreCiudad||lugar);
     var zona=(CIUDADES_IT[id]||{}).zona || Z.id;
     var principal=fotoCiudad(id);
-    var lista=fotosEditorialesZona({id:zona}).filter(function(f){ return f.lugar && nombre && ENG.norm(f.lugar)===nombre; });
+    var lista=fotosEditorialesZona({id:zona}).filter(function(f){ return f.lugar && nombreSitio(f.lugar)===nombre; });
     var foto=fotoLibre([principal].concat(lista),usadas,reservadas);
-    return foto ? Object.assign({},foto,{contexto:'Vista de '+(foto.lugar||lugar||(CIUDADES_IT[id]||{}).nombre)}) : null;
+    return foto ? Object.assign({},foto,{contexto:'Vista de '+(foto.lugar||nombreCiudad||lugar)}) : null;
   }
   function tema(s,a){
-    return a ? ILUS.tema(a) : (s.tren?'tren':({comida:'mesa',noche:'noche',libre:'pausa',llegada:'equipaje',vuelta:'equipaje'}[s.k]||'camino'));
+    if(a) return ILUS.tema(a);
+    if(s.tren) return 'tren';
+    if(s.momento==='noche') return /aperitivo|cena|sobremesa|helado/i.test(s.nombre)?'mesa':'noche';
+    return {comida:'mesa',libre:'pausa',llegada:'equipaje',vuelta:'equipaje'}[s.k]||'camino';
+  }
+  function nombreSitio(lugar){
+    return ENG.slug(String(lugar||'').split('(')[0]).replace(/^isla-de-/,'').replace(/-centro-historico$/,'');
+  }
+  function ciudadDeBase(base,zona){
+    if(!base) return '';
+    return Object.keys(CIUDADES_IT).find(function(id){ var c=CIUDADES_IT[id]; return c.zona===zona && c.base===base.id; })||'';
+  }
+  function nombreParada(s){
+    return String(s.nombre||'').split(' · ').pop();
+  }
+  function fotoNocheLocal(Z, plan, d, s){
+    if(s.momento!=='noche'||s.sol||(s.k!=='libre'&&s.k!=='noche')) return null;
+    var nombre=nombreParada(s);
+    var abierto=nombre.match(/^(?:Salir|Aperitivo|Paseo de noche) por (.+)$/i);
+    var base=(Z.bases||[]).find(function(b){ return b.id===(d.base||plan.base); });
+    var punto=s.k==='noche' && (Z.noche||[]).find(function(n){ return n.zona===nombre && (!s.maps||n.maps===s.maps); });
+    var lugar=abierto?abierto[1]:(punto&&base&&punto.base===base.id?base.nombre:'');
+    if(!lugar) return null;
+    var sitio=nombreSitio(lugar);
+    var ciudad=base&&sitio===nombreSitio(base.nombre) && ENG.ciudad(ciudadDeBase(base,d.zona||Z.id));
+    return fotoCiudad('noche-'+sitio)||(ciudad?fotoCiudad('noche-'+nombreSitio(ciudad.nombre)):null);
+  }
+  function fotoReferencia(s){
+    var nombre=nombreParada(s), ids=[];
+    if(s.tren) ids=['reserva-tren'];
+    else if(/^(Vuelo a |Vuelta desde )/.test(nombre)&&/\([A-Z]{3}\)/.test(nombre)) ids=['reserva-vuelo','reserva-vuelo-ventana'];
+    else if(s.k==='comida'&&(s.libre||s.sugerencia)){
+      ids=s.momento==='cena'?['preferencia-cena-grupo','preferencia-cena']:['preferencia-mesa-amigos','preferencia-comida'];
+    }else if(s.momento==='noche'){
+      if(s.plan==='aperitivo'||/^Aperitivo por /i.test(nombre)) ids=['preferencia-aperitivo-terraza','preferencia-aperitivo-mesa'];
+      else if(s.plan==='copas') ids=['preferencia-terraza'];
+      else if(s.plan==='fiesta') ids=['preferencia-club','preferencia-club3'];
+      else if(/^(cena larga y brindis|sobremesa larga)/i.test(nombre)) ids=['preferencia-cena','preferencia-cena-grupo'];
+    }
+    return ids.map(fotoCiudad).filter(Boolean).map(function(f){ return Object.assign({},f,{contexto:'Foto de ambiente',referencia:true}); });
   }
   function lamina(tipo, motivo, lugar, clave){
     var n=ENG.hash(String(clave));
@@ -57,28 +97,27 @@ function crearEditorial({fotoCiudad,fotosEditorialesZona,fotoExactaPlan,destinos
       var ciudad=ENG.ciudad(d.ciudad), base=(Z.bases||[]).find(function(b){ return b.id===(d.base||plan.base); });
       var excursion=d.km&&d.lugar;
       var lugar=excursion || (ciudad||base||{}).nombre || d.lugar || Z.corto;
-      return {d:d,ciudad:!excursion&&ciudad?d.ciudad:ciudadDe(lugar),lugar:lugar};
+      return {d:d,ciudad:excursion?ciudadDe(lugar):(ciudad?d.ciudad:ciudadDe(lugar)||ciudadDeBase(base,d.zona||Z.id)),lugar:lugar};
     });
     var fotos=new Set(), obras=new Set();
     var exactas=new Map();
     local.forEach(function(info){ info.d.slots.forEach(function(s){
       var a=actividades.get(s.ref);
-      var f=a&&fotoExactaPlan(a, Z.id);
+      var f=a?fotoExactaPlan(a,info.d.zona||Z.id):(s.ref&&fotoCiudad('plan-'+s.ref));
+      if(s.k==='comida'&&!s.libre&&!s.sugerencia) f=f||fotoCiudad('plato-'+ENG.slug(s.nombre));
+      f=f||fotoNocheLocal(Z,plan,info.d,s);
       if(f) exactas.set(s,f);
     }); });
     var reservadas=new Set(Array.from(exactas.values(),function(f){ return f.src; }));
     var dias=new Map(), slots=new Map();
     local.forEach(function(info){
       info.d.slots.forEach(function(s){
-        var a=actividades.get(s.ref), lugar=a&&a.donde||s.lugar||info.lugar;
+        var a=actividades.get(s.ref), exacta=exactas.get(s);
+        var lugar=a&&a.donde||s.lugar||(exacta&&exacta.lugar)||info.lugar;
         var ciudad=ciudadDe(lugar);
         var tipo=tema(s,a), motivo=a&&ILUS.motivo(a);
         var cuadro=a ? archivo(a.id,ciudad,Z.id,tipo,obras) : null;
-        var foto=tomaExacta(exactas.get(s),fotos);
-        if(!foto&&s.tren){
-          var tren=tomaExacta(fotoCiudad('reserva-tren'),fotos);
-          if(tren) foto=Object.assign({},tren,{contexto:'Foto de referencia'});
-        }
+        var foto=tomaExacta(exacta,fotos)||fotoLibre(fotoReferencia(s),fotos,reservadas);
         slots.set(s,{foto:foto,cuadro:cuadro,tipo:tipo,motivo:motivo,lugar:lugar,
           grabado:lamina(tipo,motivo,lugar,info.d.n+'-'+s.nombre)});
       });
@@ -89,8 +128,10 @@ function crearEditorial({fotoCiudad,fotosEditorialesZona,fotoExactaPlan,destinos
       dias.set(info.d,{foto:foto,cuadro:cuadro,lugar:info.lugar,
         grabado:lamina('camino',null,info.lugar,info.d.n+'-'+info.lugar)});
     });
-    slots.forEach(function(arte){
-      if(!arte.foto && !arte.cuadro && ['cultura','historia','camino'].includes(arte.tipo)){
+    slots.forEach(function(arte,s){
+      var paseo=s.k==='libre' && /paseo|[uú]ltima vuelta|d[ií]a sin plan/i.test(s.nombre);
+      var visita=s.k==='act' && ['cultura','historia','camino'].includes(arte.tipo);
+      if(!arte.foto && !arte.cuadro && s.momento!=='noche' && (visita||paseo)){
         arte.foto=fotoLocal(arte.lugar,ciudadDe(arte.lugar),Z,fotos,reservadas);
       }
     });
@@ -199,5 +240,5 @@ function crearEditorial({fotoCiudad,fotosEditorialesZona,fotoExactaPlan,destinos
   function esBoloniaFlorencia(ciudades){
     return ciudades.length===2 && ciudades[0]==='bologna' && ciudades[1]==='florencia';
   }
-  return {ciudadDe:ciudadDe,archivo:archivo,tomaExacta:tomaExacta,fotoLocal:fotoLocal,lamina:lamina,planVisual:planVisual,esBoloniaFlorencia:esBoloniaFlorencia,arteOpcion:arteOpcion,obraPreferencia:obraPreferencia,documento:documento};
+  return {ciudadDe:ciudadDe,archivo:archivo,tomaExacta:tomaExacta,fotoLocal:fotoLocal,fotoNocheLocal:fotoNocheLocal,nombreParada:nombreParada,lamina:lamina,planVisual:planVisual,esBoloniaFlorencia:esBoloniaFlorencia,arteOpcion:arteOpcion,obraPreferencia:obraPreferencia,documento:documento};
 }
