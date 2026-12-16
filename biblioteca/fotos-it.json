@@ -1008,7 +1008,9 @@
     "license": "Licencia de Pexels",
     "license_url": "https://www.pexels.com/license/",
     "edicion": "Tamaño y encuadre adaptados",
-    "encuadre": "50% 54%"
+    "encuadre": "50% 54%",
+    "lugar": "Procida",
+    "zona": "napoles"
   },
   "plan-san-marco-ducal": {
     "path": "planes-it/plan-san-marco-ducal.jpg",
@@ -1204,5 +1206,157 @@
     "encuadre": "50% 48%",
     "lugar": "Palermo",
     "zona": "sicilia"
+  },
+  "noche-procida": {
+    "path": "planes-it/noche-procida.jpg",
+    "alt": "Casas y barcas del puerto de Procida al anochecer",
+    "source": "https://www.pexels.com/photo/charming-port-town-with-colorful-buildings-at-dusk-34487899/",
+    "author": "Nati",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 56%",
+    "lugar": "Procida",
+    "contexto": "Procida al anochecer"
+  },
+  "noche-bolonia": {
+    "path": "planes-it/noche-bolonia.jpg",
+    "alt": "Un callejón de Bolonia con terrazas y luces encendidas",
+    "source": "https://www.pexels.com/photo/cozy-cafe-alley-with-festive-lights-in-bologna-36770269/",
+    "author": "Carlos André Viana",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 48%",
+    "lugar": "Bolonia",
+    "contexto": "Bolonia al anochecer"
+  },
+  "noche-florencia": {
+    "path": "planes-it/noche-florencia.jpg",
+    "alt": "Una calle del centro histórico de Florencia al anochecer",
+    "source": "https://www.pexels.com/photo/historic-street-scene-in-florence-italy-at-dusk-30735877/",
+    "author": "Fatih Altuntaş",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 56%",
+    "lugar": "Florencia",
+    "contexto": "Florencia al anochecer"
+  },
+  "noche-napoles": {
+    "path": "planes-it/noche-napoles.jpg",
+    "alt": "Terrazas de una calle de Nápoles al anochecer",
+    "source": "https://www.pexels.com/photo/charming-evening-street-in-naples-italy-33798680/",
+    "author": "Fran Zaina",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 56%",
+    "lugar": "Nápoles",
+    "contexto": "Nápoles al anochecer"
+  },
+  "noche-venecia": {
+    "path": "planes-it/noche-venecia.jpg",
+    "alt": "Un canal veneciano con góndolas y fachadas iluminadas",
+    "source": "https://www.pexels.com/photo/buildings-in-venice-14151337/",
+    "author": "Matteo Angeloni",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 57%",
+    "lugar": "Venecia",
+    "contexto": "Venecia al anochecer"
+  },
+  "noche-palermo": {
+    "path": "planes-it/noche-palermo.jpg",
+    "alt": "Fachadas históricas de Palermo al anochecer",
+    "source": "https://www.pexels.com/photo/historic-cityscape-view-from-a-balcony-in-palermo-30403921/",
+    "author": "Sofia Maria Di Rosa",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 54%",
+    "lugar": "Palermo",
+    "contexto": "Palermo al anochecer"
+  },
+  "noche-roma": {
+    "path": "planes-it/noche-roma.jpg",
+    "alt": "Vista aérea del centro histórico de Roma al anochecer",
+    "source": "https://www.pexels.com/photo/aerial-view-of-historic-rome-cityscape-at-dusk-35489466/",
+    "author": "Luca Betti",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 56%",
+    "lugar": "Roma",
+    "contexto": "Roma al anochecer"
+  },
+  "plato-pizza-napolitana": {
+    "path": "planes-it/plato-pizza-napolitana.jpg",
+    "alt": "Pizza margherita con tomate y mozzarella",
+    "source": "https://www.pexels.com/photo/a-pizza-on-a-marble-table-with-cheese-and-sauce-27650917/",
+    "author": "Doğukan Melik Sevindik",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 56%",
+    "contexto": "Margherita al horno de leña"
+  },
+  "plato-cacio-e-pepe-carbonara-amatriciana": {
+    "path": "planes-it/plato-cacio-e-pepe-carbonara-amatriciana.jpg",
+    "alt": "Un plato de espaguetis a la carbonara",
+    "source": "https://www.pexels.com/photo/delicious-creamy-spaghetti-carbonara-dish-31779533/",
+    "author": "Adriano Bragi",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 55%",
+    "contexto": "Una de las opciones · carbonara"
+  },
+  "plato-cannolo-siciliano": {
+    "path": "planes-it/plato-cannolo-siciliano.jpg",
+    "alt": "Cannoli sicilianos servidos en un plato",
+    "source": "https://www.pexels.com/photo/sicilian-cannolli-on-plate-16774301/",
+    "author": "Deane Bayas",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 57%",
+    "contexto": "Cannoli sicilianos"
+  },
+  "plato-spritz-y-aperitivo": {
+    "path": "planes-it/plato-spritz-y-aperitivo.jpg",
+    "alt": "Una copa de spritz en una terraza de Venecia",
+    "source": "https://www.pexels.com/photo/refreshing-aperol-spritz-in-venetian-cafe-28518459/",
+    "author": "K",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 50%",
+    "contexto": "Spritz en Venecia"
+  },
+  "plan-castello-aragonese": {
+    "path": "planes-it/plan-castello-aragonese.jpg",
+    "alt": "El Castello Aragonese sobre un islote rocoso de Ischia",
+    "source": "https://www.pexels.com/photo/scenic-view-of-aragonese-castle-in-ischia-italy-36470107/",
+    "author": "Ree A",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 54%",
+    "lugar": "Ischia Ponte",
+    "contexto": "Castello Aragonese, Ischia"
+  },
+  "postal-procida": {
+    "path": "planes-it/postal-procida.jpg",
+    "alt": "Casas y barcas de Procida con el Vesubio al fondo",
+    "source": "https://www.pexels.com/photo/vivid-coastal-view-of-procida-italy-31711503/",
+    "author": "Raffaele Felaco",
+    "license": "Licencia de Pexels",
+    "license_url": "https://www.pexels.com/license/",
+    "edicion": "Tamaño y encuadre adaptados",
+    "encuadre": "50% 54%",
+    "lugar": "Procida",
+    "contexto": "Procida y el Vesubio"
   }
 }
